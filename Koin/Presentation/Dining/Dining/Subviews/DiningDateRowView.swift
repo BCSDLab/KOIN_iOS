@@ -44,6 +44,8 @@ struct DiningDateRowView: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("dining-date-\(configuration.date.formatDateToYYMMDD())")
+        .accessibilityAddTraits(configuration.isSelected ? .isSelected : [])
     }
 }
 

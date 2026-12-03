@@ -8,6 +8,7 @@
 import Foundation
 
 struct DiningList: Equatable {
+    let date: Date
     let diningType: DiningType
     var items: [DiningItem]
 }

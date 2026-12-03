@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/dining-ui.yml'
       - '.maestro/dining.yaml'
+      - '.maestro/dining/**'
       - 'Koin/Presentation/Dining/**'
       - 'Koin/Presentation/Home/Home/SubViews/DiningView/**'
 
@@ -70,7 +71,7 @@ jobs:
           echo 'Stage simulator app not found' >&2
           exit 1
 
-      - name: Verify guest dining entry and meal change
+      - name: Verify guest dining entry, meal and date results
         env:
           MAESTRO_VERSION: '2.2.0'
         run: |
