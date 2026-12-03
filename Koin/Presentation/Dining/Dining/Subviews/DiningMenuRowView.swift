@@ -204,12 +204,13 @@ extension DiningMenuRowView {
             ],
             spacing: 0
         ) {
-            ForEach(Array(item.menu.enumerated()), id: \.offset) { _, menu in
+            ForEach(Array(item.menu.enumerated()), id: \.offset) { index, menu in
                 Text(menu)
                     .font(.appFont(.pretendardRegular, size: 14))
                     .foregroundStyle(Color.appColor(.neutral800))
                     .padding(.vertical, 4)
                     .lineLimit(1)
+                    .accessibilityIdentifier("dining-dish-\(item.id)-\(index)")
             }
         }
     }
