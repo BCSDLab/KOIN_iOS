@@ -1260,6 +1260,7 @@
 		E1A70C012D9A4F1100AGSEL1 /* AgreementSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A70C002D9A4F1100AGSEL0 /* AgreementSelection.swift */; };
 		E3DB42C328CC0291FC430D89 /* RecruitApplicantDataDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC1A22BED5A1C53E5ED9903 /* RecruitApplicantDataDto.swift */; };
 		E5DD3F6BE6C501B7B3BD659C /* RecruitPostRoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F670021A95E0AA103E8F7BED /* RecruitPostRoleView.swift */; };
+		E7CE0A700000000000000003 /* ExyteChat in Frameworks */ = {isa = PBXBuildFile; productRef = E7CE0A700000000000000002 /* ExyteChat */; };
 		E7EB12C06B3F32702DE1BDDB /* RecruitNotificationListDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70B18A7091B73080A7AEDDDE /* RecruitNotificationListDto.swift */; };
 		F0F216EDAA69B52CBEC0E606 /* RecruitPostViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 288BC1E04044DC3FB48524FC /* RecruitPostViewModel.swift */; };
 		F7F814BB370C922B6D8AA6EF /* RecruitStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFEC522ED41CF624AD3CB3A6 /* RecruitStepView.swift */; };
@@ -2592,6 +2593,7 @@
 				7CB061B52F321D1B00E83CA9 /* RxSwift in Frameworks */,
 				7CB061992F32186800E83CA9 /* SnapKit in Frameworks */,
 				7CB061A42F321BEB00E83CA9 /* Then in Frameworks */,
+				E7CE0A700000000000000003 /* ExyteChat in Frameworks */,
 				7CB061B72F321DEC00E83CA9 /* RxCocoa in Frameworks */,
 				7CB061AD2F321C7800E83CA9 /* KakaoSDKShare in Frameworks */,
 				7CB0619C2F321A5300E83CA9 /* FirebaseAnalytics in Frameworks */,
@@ -6887,6 +6889,7 @@
 				7CB061972F32186800E83CA9 /* XCRemoteSwiftPackageReference "SnapKit" */,
 				7CB0619A2F321A5300E83CA9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				7CB061A22F321BEB00E83CA9 /* XCRemoteSwiftPackageReference "Then" */,
+				E7CE0A700000000000000001 /* XCRemoteSwiftPackageReference "Chat" */,
 				7CB061A52F321C3100E83CA9 /* XCRemoteSwiftPackageReference "Cosmos" */,
 				7CB061A82F321C4900E83CA9 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				7CB061AB2F321C7800E83CA9 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */,
@@ -8704,6 +8707,14 @@
 				version = 27.1.0;
 			};
 		};
+		E7CE0A700000000000000001 /* XCRemoteSwiftPackageReference "Chat" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/exyte/Chat";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.3.7;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -8791,6 +8802,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7CC2E0E130805838006C6719 /* XCRemoteSwiftPackageReference "swiftui-introspect" */;
 			productName = SwiftUIIntrospect;
+		};
+		E7CE0A700000000000000002 /* ExyteChat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E7CE0A700000000000000001 /* XCRemoteSwiftPackageReference "Chat" */;
+			productName = ExyteChat;
 		};
 /* End XCSwiftPackageProductDependency section */
 
