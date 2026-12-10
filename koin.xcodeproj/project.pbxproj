@@ -45,6 +45,7 @@
 		678D20761DEF461CA6D4728A /* RecruitDataTextSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2FBEEB767094CE8B219095B /* RecruitDataTextSectionView.swift */; };
 		682DA9853EC4F396EFEEF876 /* RecruitListDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AA98431B25CB5914BC2598 /* RecruitListDto.swift */; };
 		6BA9C2160EA141CAB0AAAC80 /* ChatMessagePostRequestDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFD9F96C87E8498DA5CECBEB /* ChatMessagePostRequestDto.swift */; };
+		6CE9DB042F321AAA00AC6100 /* StompFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CE9DB022F321AAA00AC6100 /* StompFrame.swift */; };
 		6EC607BEBC86484983458E0E /* DefaultChatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FB0DE13DA74F78A6922A2A /* DefaultChatRepository.swift */; };
 		7231A38A9BEC1DFBB8C2D978 /* RecruitProfileRequestDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C8CD337DB4DF4456561F92 /* RecruitProfileRequestDto.swift */; };
 		74B27E3E1D4CD1DA57C65077 /* DateColumns.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC1F6A16FAFCF525CD431C6 /* DateColumns.swift */; };
@@ -1363,6 +1364,7 @@
 		655A1346A5104A1B95518A26 /* FetchChatRoomUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchChatRoomUseCase.swift; sourceTree = "<group>"; };
 		673826738C364FB68ECE18FE /* RecruitDataContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecruitDataContentView.swift; sourceTree = "<group>"; };
 		675B2652128682A102A19CB8 /* DateAndTimeColumns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateAndTimeColumns.swift; sourceTree = "<group>"; };
+		6CE9DB022F321AAA00AC6100 /* StompFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StompFrame.swift; sourceTree = "<group>"; };
 		70B18A7091B73080A7AEDDDE /* RecruitNotificationListDto.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecruitNotificationListDto.swift; sourceTree = "<group>"; };
 		71B13E077479AB081D3DB06C /* BusRouteTagLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusRouteTagLabel.swift; sourceTree = "<group>"; };
 		73F70BC5F3AA1A34663C32CA /* RecruitPostMeetingTypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecruitPostMeetingTypeView.swift; sourceTree = "<group>"; };
@@ -2713,6 +2715,15 @@
 				70B18A7091B73080A7AEDDDE /* RecruitNotificationListDto.swift */,
 			);
 			path = Recruit;
+			sourceTree = "<group>";
+		};
+		6CE9DB002F321AAA00AC6100 /* WebSocket */ = {
+			isa = PBXGroup;
+			children = (
+				D2B2193C2D66828200EAF5B1 /* WebSocketManager.swift */,
+				6CE9DB022F321AAA00AC6100 /* StompFrame.swift */,
+			);
+			path = WebSocket;
 			sourceTree = "<group>";
 		};
 		7C016541300A9FF80013DD7B /* Department */ = {
@@ -6295,7 +6306,6 @@
 				0FCD163C2BA80EAA00C23A2F /* KeychainWorker.swift */,
 				D2D422602BAC2D7300A8AF04 /* EncodingWorker.swift */,
 				D224217F2C8ADE6200E8B480 /* PasswordValidator.swift */,
-				D2B2193C2D66828200EAF5B1 /* WebSocketManager.swift */,
 				D261BB972D79418600A67F06 /* UserDataManager.swift */,
 			);
 			path = Workers;
@@ -6729,6 +6739,7 @@
 				7C16AA362F3E0DBE0071ABE6 /* Interceptor.swift */,
 				D2FB235D2BFDAB980098BA2B /* API */,
 				D2FB235F2BFDABBB0098BA2B /* Router.swift */,
+				6CE9DB002F321AAA00AC6100 /* WebSocket */,
 			);
 			path = Network;
 			sourceTree = "<group>";
@@ -8120,6 +8131,7 @@
 				D2D7C0D52C28298500C85A85 /* FetchLandListUseCase.swift in Sources */,
 				7C17EEB22EBF7175008BCA89 /* FetchSearchShopUseCase.swift in Sources */,
 				D2B2193D2D66828300EAF5B1 /* WebSocketManager.swift in Sources */,
+				6CE9DB042F321AAA00AC6100 /* StompFrame.swift in Sources */,
 				7C7CCE702F866E9400E3A54B /* AppPath.swift in Sources */,
 				7C61D3472F220EA2005FAC3A /* EditLostItemCategoryView.swift in Sources */,
 				7CED92462EF3DC2800457128 /* OrderCategoryCollectionViewCell.swift in Sources */,
