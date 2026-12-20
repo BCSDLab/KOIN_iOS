@@ -23,8 +23,6 @@ enum CallVanAPI {
     case complete(Int)
     case fetchCallVanData(Int)
     case report(Int, CallVanReportRequestDto)
-    case fetchCallVanChat(Int)
-    case postCallVanChat(Int, CallVanChatRequestDto)
     case fetchCallVanSummary(Int)
     case fetchRestriction
 }
@@ -51,8 +49,6 @@ extension CallVanAPI: Router, URLRequestConvertible {
         case .complete(let postId): return "/callvan/posts/\(postId)/complete"
         case .fetchCallVanData(let postId): return "/callvan/posts/\(postId)"
         case .report(let postId, _): return "/callvan/posts/\(postId)/reports"
-        case .fetchCallVanChat(let postId): return "/callvan/posts/\(postId)/chat"
-        case .postCallVanChat(let postId, _): return "/callvan/posts/\(postId)/chat"
         case .fetchCallVanSummary(let postId): return "/callvan/posts/\(postId)/summary"
         case .fetchRestriction: return "/callvan/restriction"
         }
@@ -74,8 +70,6 @@ extension CallVanAPI: Router, URLRequestConvertible {
         case .complete: return .put
         case .fetchCallVanData: return .get
         case .report: return .post
-        case .fetchCallVanChat: return .get
-        case .postCallVanChat: return .post
         case .fetchCallVanSummary: return .get
         case .fetchRestriction: return .get
         }
@@ -84,7 +78,7 @@ extension CallVanAPI: Router, URLRequestConvertible {
     public var headers: [String: String] {
         var baseHeaders: [String: String] = [:]
         switch self {
-        case .report, .postCallVanChat:
+        case .report:
             baseHeaders["Content-Type"] = "application/json"
         default:
             break
@@ -100,8 +94,6 @@ extension CallVanAPI: Router, URLRequestConvertible {
             return try? request.toDictionary()
         case .report(_, let request):
             return try? request.toDictionary()
-        case .postCallVanChat(_, let request):
-            return try? request.toDictionary()
         default:
             return nil
         }
@@ -110,7 +102,7 @@ extension CallVanAPI: Router, URLRequestConvertible {
         switch self {
         case .fetchCallVanList:
             return URLEncoding(arrayEncoding: .noBrackets)
-        case .postData, .report, .postCallVanChat, .fetchRestriction:
+        case .postData, .report, .fetchRestriction:
             return JSONEncoding.default
         default:
             return nil
