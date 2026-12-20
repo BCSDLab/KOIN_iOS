@@ -97,22 +97,7 @@ extension CallVanDataViewController {
     }
     
     @objc private func enterChatRoomButtonTapped() {
-        let callVanRepository = DefaultCallVanRepository(service: DefaultCallVanService())
-        let coreRepository = DefaultCoreRepository(service: DefaultCoreService())
-        let fetchCallVanChatUseCase = DefaultFetchCallVanChatUseCase(repository: callVanRepository)
-        let postCallVanChatUseCase = DefaultPostCallVanChatUseCase(repository: callVanRepository)
-        let fetchCallVanDataUseCase = DefaultFetchCallVanDataUseCase(repository: callVanRepository)
-        let uploadFileUseCase = DefaultUploadFileUseCase(coreRepository: coreRepository)
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let viewModel = CallVanChatViewModel(
-            postId: viewModel.postId,
-            fetchCallVanChatUseCase: fetchCallVanChatUseCase,
-            postCallVanChatUseCase: postCallVanChatUseCase,
-            fetchCallVanDataUseCase: fetchCallVanDataUseCase,
-            uploadFileUseCase: uploadFileUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase
-        )
-        let viewController = CallVanChatViewController(viewModel: viewModel)
+        let viewController = makeChatRoomHostingController(source: .callVan(postId: viewModel.postId))
         navigationController?.pushViewController(viewController, animated: true)
         inputSubject.send(.logEvent(label: EventParameter.EventLabel.CallVan.callvanParticipantListCallvanChatParticipantEntryClick, value: ""))
     }
@@ -236,5 +221,45 @@ extension CallVanDataViewController {
             $0.leading.trailing.equalToSuperview().inset(32)
             $0.bottom.equalTo(view.safeAreaLayoutGuide).offset(-16)
         }
+    }
+}
+
+extension CallVanDataViewController {
+    private func makeChatRoomHostingController(source: ChatRoomSource) -> ChatRoomHostingController {
+        let chatService = DefaultChatService()
+        let chatRepository = DefaultChatRepository(service: chatService)
+        let fetchChatRoomListUseCase = DefaultFetchChatRoomListUseCase(repository: chatRepository)
+        let fetchChatRoomUseCase = DefaultFetchChatRoomUseCase(repository: chatRepository)
+        let fetchChatMessagesUseCase = DefaultFetchChatMessagesUseCase(repository: chatRepository)
+        let postChatMessageUseCase = DefaultPostChatMessageUseCase(repository: chatRepository)
+        let readChatMessageUseCase = DefaultReadChatMessageUseCase(repository: chatRepository)
+        let userService = DefaultUserService()
+        let userRepository = DefaultUserRepository(service: userService)
+        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
+        let recruitService = DefaultRecruitService()
+        let recruitRepository = DefaultRecruitRepository(service: recruitService)
+        let fetchRecruitDirectChatDataUseCase = DefaultFetchRecruitDirectChatDataUseCase(repository: recruitRepository)
+        let session = ChatSession(
+            source: source,
+            fetchChatRoomListUseCase: fetchChatRoomListUseCase,
+            fetchChatRoomUseCase: fetchChatRoomUseCase,
+            fetchChatMessagesUseCase: fetchChatMessagesUseCase,
+            postChatMessageUseCase: postChatMessageUseCase,
+            readChatMessageUseCase: readChatMessageUseCase,
+            fetchUserDataUseCase: fetchUserDataUseCase,
+            fetchRecruitDirectChatDataUseCase: fetchRecruitDirectChatDataUseCase
+        )
+        let coreService = DefaultCoreService()
+        let coreRepository = DefaultCoreRepository(service: coreService)
+        let uploadFileUseCase = DefaultUploadFileUseCase(coreRepository: coreRepository)
+        let lostItemService = DefaultLostItemService()
+        let lostItemRepository = DefaultLostItemRepository(service: lostItemService)
+        let lostItemBlockUserUseCase = DefaultLostItemBlockUserUseCase(chatRepository: lostItemRepository)
+        let viewModel = ChatRoomViewModel(
+            session: session,
+            uploadFileUseCase: uploadFileUseCase,
+            lostItemBlockUserUseCase: lostItemBlockUserUseCase
+        )
+        return ChatRoomHostingController(rootView: ChatRoomView(viewModel: viewModel))
     }
 }

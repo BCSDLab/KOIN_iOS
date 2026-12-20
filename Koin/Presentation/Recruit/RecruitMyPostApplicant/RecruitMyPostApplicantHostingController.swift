@@ -62,15 +62,47 @@ extension RecruitMyPostApplicantHostingController {
     }
 
     private func showDirectChat(recruitmentId: Int, applicationId: Int) {
-        let repository = DefaultRecruitRepository(service: DefaultRecruitService())
-        let viewModel = RecruitChatViewModel(
-            roomSource: .direct(recruitmentId: recruitmentId, applicationId: applicationId),
-            fetchTeamChatDataUseCase: DefaultFetchRecruitTeamChatDataUseCase(repository: repository),
-            fetchDirectChatDataUseCase: DefaultFetchRecruitDirectChatDataUseCase(repository: repository),
-            fetchChatMessagesUseCase: DefaultFetchRecruitChatMessagesUseCase(repository: repository),
-            postChatMessageUseCase: DefaultPostRecruitChatMessageUseCase(repository: repository),
-            uploadFileUseCase: DefaultUploadFileUseCase(coreRepository: DefaultCoreRepository(service: DefaultCoreService()))
+        let viewController = makeChatRoomHostingController(source: .recruitDirect(recruitmentId: recruitmentId, applicationId: applicationId))
+        navigationController?.pushViewController(viewController, animated: true)
+    }
+}
+
+extension RecruitMyPostApplicantHostingController {
+    private func makeChatRoomHostingController(source: ChatRoomSource) -> ChatRoomHostingController {
+        let chatService = DefaultChatService()
+        let chatRepository = DefaultChatRepository(service: chatService)
+        let fetchChatRoomListUseCase = DefaultFetchChatRoomListUseCase(repository: chatRepository)
+        let fetchChatRoomUseCase = DefaultFetchChatRoomUseCase(repository: chatRepository)
+        let fetchChatMessagesUseCase = DefaultFetchChatMessagesUseCase(repository: chatRepository)
+        let postChatMessageUseCase = DefaultPostChatMessageUseCase(repository: chatRepository)
+        let readChatMessageUseCase = DefaultReadChatMessageUseCase(repository: chatRepository)
+        let userService = DefaultUserService()
+        let userRepository = DefaultUserRepository(service: userService)
+        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
+        let recruitService = DefaultRecruitService()
+        let recruitRepository = DefaultRecruitRepository(service: recruitService)
+        let fetchRecruitDirectChatDataUseCase = DefaultFetchRecruitDirectChatDataUseCase(repository: recruitRepository)
+        let session = ChatSession(
+            source: source,
+            fetchChatRoomListUseCase: fetchChatRoomListUseCase,
+            fetchChatRoomUseCase: fetchChatRoomUseCase,
+            fetchChatMessagesUseCase: fetchChatMessagesUseCase,
+            postChatMessageUseCase: postChatMessageUseCase,
+            readChatMessageUseCase: readChatMessageUseCase,
+            fetchUserDataUseCase: fetchUserDataUseCase,
+            fetchRecruitDirectChatDataUseCase: fetchRecruitDirectChatDataUseCase
         )
-        navigationController?.pushViewController(RecruitChatViewController(viewModel: viewModel), animated: true)
+        let coreService = DefaultCoreService()
+        let coreRepository = DefaultCoreRepository(service: coreService)
+        let uploadFileUseCase = DefaultUploadFileUseCase(coreRepository: coreRepository)
+        let lostItemService = DefaultLostItemService()
+        let lostItemRepository = DefaultLostItemRepository(service: lostItemService)
+        let lostItemBlockUserUseCase = DefaultLostItemBlockUserUseCase(chatRepository: lostItemRepository)
+        let viewModel = ChatRoomViewModel(
+            session: session,
+            uploadFileUseCase: uploadFileUseCase,
+            lostItemBlockUserUseCase: lostItemBlockUserUseCase
+        )
+        return ChatRoomHostingController(rootView: ChatRoomView(viewModel: viewModel))
     }
 }
