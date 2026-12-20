@@ -204,7 +204,12 @@ extension CategoryHostingController {
     }
     
     private func makeChatListViewController() -> UIViewController {
-        return LostItemChatListTableViewController(viewModel: LostItemChatListTableViewModel())
+        let chatService = DefaultChatService()
+        let chatRepository = DefaultChatRepository(service: chatService)
+        let fetchChatRoomListUseCase = DefaultFetchChatRoomListUseCase(repository: chatRepository)
+        let viewModel = ChatListTableViewModel(fetchChatRoomListUseCase: fetchChatRoomListUseCase)
+        let controller = ChatListTableViewController(viewModel: viewModel)
+        return controller
     }
     
     private func makeLandListViewController() -> UIViewController {

@@ -1,5 +1,5 @@
 //
-//  LostItemChatListTableViewController.swift
+//  ChatListTableViewController.swift
 //  koin
 //
 //  Created by 김나훈 on 2/18/25.
@@ -8,17 +8,18 @@
 import Combine
 import UIKit
 
-final class LostItemChatListTableViewController: UITableViewController {
+final class ChatListTableViewController: UITableViewController {
     
     // MARK: - Properties
-    private let viewModel: LostItemChatListTableViewModel
-    private let inputSubject: PassthroughSubject<LostItemChatListTableViewModel.Input, Never> = .init()
+    private let viewModel: ChatListTableViewModel
+    private let inputSubject: PassthroughSubject<ChatListTableViewModel.Input, Never> = .init()
     private var subscriptions: Set<AnyCancellable> = []
     
     // MARK: - UI Components
     
+    private let loadingIndicatorView = UIActivityIndicatorView(style: .medium)
     
-    init(viewModel: LostItemChatListTableViewModel) {
+    init(viewModel: ChatListTableViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
         navigationItem.title = "쪽지"
@@ -45,11 +46,6 @@ final class LostItemChatListTableViewController: UITableViewController {
         configureNavigationBar(style: .empty)
     }
     
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(true)
-        inputSubject.send(.viewWillDisappear)
-    }
-    
     // MARK: - Bind
     
     private func bind() {
@@ -61,15 +57,19 @@ final class LostItemChatListTableViewController: UITableViewController {
             case .showChatRoom:
                 self.tableView.reloadData()
             }
+            self.refreshControl?.endRefreshing()
+            self.loadingIndicatorView.stopAnimating()
         }.store(in: &subscriptions)
     }
 }
 
-extension LostItemChatListTableViewController {
+extension ChatListTableViewController {
     
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let chat = viewModel.chatList[indexPath.row]
-        let viewController = LostItemChatViewController(viewModel: LostItemChatViewModel(articleId: chat.articleId, chatRoomId: chat.chatRoomId, articleTitle: chat.articleTitle))
+        let room = viewModel.chatList[indexPath.row]
+        let viewController = makeChatRoomHostingController(
+            source: .room(roomId: room.roomId)
+        )
         inputSubject.send(.logEvent(EventParameter.EventLabel.Chat.chatListChatConversationEntryClick, "쪽지"))
         navigationController?.pushViewController(viewController, animated: true)
     }
@@ -87,7 +87,7 @@ extension LostItemChatListTableViewController {
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: UITableViewCell.identifier, for: indexPath)
-        let chat = viewModel.chatList[indexPath.row]
+        let room = viewModel.chatList[indexPath.row]
         cell.contentView.subviews.forEach { $0.removeFromSuperview() }
         let thumbnailContainerView = UIView().then {
             $0.layer.cornerRadius = 12
@@ -123,7 +123,7 @@ extension LostItemChatListTableViewController {
             $0.font = UIFont.appFont(.pretendardMedium, size: 12)
         }
         thumbnailContainerView.addSubview(thumbnailImageView)
-        if let url = chat.lostItemImageUrl {
+        if let url = room.imageUrl {
             thumbnailImageView.loadImageWithSpinner(from: url)
             thumbnailImageView.snp.remakeConstraints { make in
                 make.centerY.centerX.equalToSuperview()
@@ -136,11 +136,11 @@ extension LostItemChatListTableViewController {
                 make.width.height.equalTo(32)
             }
         }
-        titleLabel.text = chat.articleTitle
-        contentLabel.text = "\(chat.recentMessageContent)"
-        recentTimeLabel.text = chat.lastMessageAt.toLostItemChatDateInfo().showingText
-        unreadMessageLabel.text = String(chat.unreadMessageCount)
-        unreadMessageLabel.isHidden = chat.unreadMessageCount == 0
+        titleLabel.text = room.roomName
+        contentLabel.text = room.lastMessageIsImage ? "사진을 보냈습니다." : (room.lastMessageContent ?? "")
+        recentTimeLabel.text = lastMessageTimeText(room.lastMessageAt)
+        unreadMessageLabel.text = String(room.unreadMessageCount)
+        unreadMessageLabel.isHidden = room.unreadMessageCount == 0
         
         [thumbnailContainerView, recentTimeLabel, titleLabel, contentLabel, unreadMessageLabel].forEach {
             cell.contentView.addSubview($0)
@@ -178,7 +178,7 @@ extension LostItemChatListTableViewController {
     
 }
 
-extension LostItemChatListTableViewController {
+extension ChatListTableViewController {
     
     private func setUpLayOuts() {
         [].forEach {
@@ -193,6 +193,84 @@ extension LostItemChatListTableViewController {
     private func configureView() {
         setUpLayOuts()
         setUpConstraints()
+        setAddTargets()
+        tableView.backgroundView = loadingIndicatorView
+        loadingIndicatorView.startAnimating()
         self.view.backgroundColor = .appColor(.neutral0)
+    }
+}
+
+extension ChatListTableViewController {
+
+    private func setAddTargets() {
+        refreshControl = UIRefreshControl()
+        refreshControl?.addTarget(self, action: #selector(refresh), for: .valueChanged)
+    }
+
+    @objc private func refresh() {
+        inputSubject.send(.fetchChatRooms)
+    }
+}
+
+extension ChatListTableViewController {
+    private func lastMessageTimeText(_ date: Date?) -> String {
+        guard let date else {
+            return ""
+        }
+        let calendar = Calendar.current
+        let now = Date()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+
+        if calendar.isDate(date, inSameDayAs: now) {
+            formatter.dateFormat = "a hh시 mm분"
+        } else if calendar.isDateInYesterday(date) {
+            return "어제"
+        } else if calendar.isDate(date, equalTo: now, toGranularity: .year) {
+            formatter.dateFormat = "MM월 dd일"
+        } else {
+            formatter.dateFormat = "yyyy년 MM월 dd일"
+        }
+        return formatter.string(from: date)
+    }
+
+    private func makeChatRoomHostingController(source: ChatRoomSource) -> ChatRoomHostingController {
+        let chatService = DefaultChatService()
+        let chatRepository = DefaultChatRepository(service: chatService)
+        let fetchChatRoomListUseCase = DefaultFetchChatRoomListUseCase(repository: chatRepository)
+        let fetchChatRoomUseCase = DefaultFetchChatRoomUseCase(repository: chatRepository)
+        let fetchChatMessagesUseCase = DefaultFetchChatMessagesUseCase(repository: chatRepository)
+        let postChatMessageUseCase = DefaultPostChatMessageUseCase(repository: chatRepository)
+        let readChatMessageUseCase = DefaultReadChatMessageUseCase(repository: chatRepository)
+        let userService = DefaultUserService()
+        let userRepository = DefaultUserRepository(service: userService)
+        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
+        let recruitService = DefaultRecruitService()
+        let recruitRepository = DefaultRecruitRepository(service: recruitService)
+        let fetchRecruitDirectChatDataUseCase = DefaultFetchRecruitDirectChatDataUseCase(repository: recruitRepository)
+        let session = ChatSession(
+            source: source,
+            fetchChatRoomListUseCase: fetchChatRoomListUseCase,
+            fetchChatRoomUseCase: fetchChatRoomUseCase,
+            fetchChatMessagesUseCase: fetchChatMessagesUseCase,
+            postChatMessageUseCase: postChatMessageUseCase,
+            readChatMessageUseCase: readChatMessageUseCase,
+            fetchUserDataUseCase: fetchUserDataUseCase,
+            fetchRecruitDirectChatDataUseCase: fetchRecruitDirectChatDataUseCase
+        )
+        let coreService = DefaultCoreService()
+        let coreRepository = DefaultCoreRepository(service: coreService)
+        let uploadFileUseCase = DefaultUploadFileUseCase(coreRepository: coreRepository)
+        let lostItemService = DefaultLostItemService()
+        let lostItemRepository = DefaultLostItemRepository(service: lostItemService)
+        let lostItemBlockUserUseCase = DefaultLostItemBlockUserUseCase(chatRepository: lostItemRepository)
+        let viewModel = ChatRoomViewModel(
+            session: session,
+            uploadFileUseCase: uploadFileUseCase,
+            lostItemBlockUserUseCase: lostItemBlockUserUseCase
+        )
+        return ChatRoomHostingController(rootView: ChatRoomView(viewModel: viewModel))
     }
 }

@@ -1,5 +1,5 @@
 //
-//  LostItemChatListTableViewModel.swift
+//  ChatListTableViewModel.swift
 //  koin
 //
 //  Created by 김나훈 on 2/18/25.
@@ -8,13 +8,12 @@
 import Combine
 import Foundation
 
-final class LostItemChatListTableViewModel: ViewModelProtocol {
+final class ChatListTableViewModel: ViewModelProtocol {
     
     // MARK: - Input
     
     enum Input {
         case fetchChatRooms
-        case viewWillDisappear
         case logEvent(EventLabelType, Any)
     }
     
@@ -27,29 +26,30 @@ final class LostItemChatListTableViewModel: ViewModelProtocol {
     // MARK: - Properties
     private let outputSubject = PassthroughSubject<Output, Never>()
     private var subscriptions: Set<AnyCancellable> = []
-    private var pollingSubscriptions: AnyCancellable?
-    private(set) var chatList: [LostItemChatRoomItem] = [] {
+    private var fetchTask: Task<Void, Never>?
+    private(set) var chatList: [ChatRoom] = [] {
         didSet {
             outputSubject.send(.showChatRoom)
         }
     }
-    private let chatRepository = DefaultLostItemRepository(service: DefaultLostItemService())
-    private lazy var fetchChatRoomUseCase = DefaultLostItemFetchChatRoomUseCase(chatRepository: chatRepository)
+    private let fetchChatRoomListUseCase: FetchChatRoomListUseCase
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
     
     // MARK: - Initialization
     
-    init() {}
+    init(fetchChatRoomListUseCase: FetchChatRoomListUseCase) {
+        self.fetchChatRoomListUseCase = fetchChatRoomListUseCase
+    }
+
+    deinit {
+        fetchTask?.cancel()
+    }
     
     func transform(with input: AnyPublisher<Input, Never>) -> AnyPublisher<Output, Never> {
         input.sink { [weak self] input in
             switch input {
             case .fetchChatRooms:
                 self?.fetchChatRooms()
-            case .viewWillDisappear:
-                guard let self else { return }
-                pollingSubscriptions?.cancel()
-                pollingSubscriptions = nil
             case let .logEvent(label, value):
                 self?.makeLogAnalyticsEvent(label: label, value: value)
             }
@@ -59,25 +59,27 @@ final class LostItemChatListTableViewModel: ViewModelProtocol {
     
 }
 
-extension LostItemChatListTableViewModel {
+extension ChatListTableViewModel {
 
     private func fetchChatRooms() {
-        pollingSubscriptions?.cancel()
-        pollingSubscriptions = Timer.publish(every: 1, on: .main, in: .common)
-            .autoconnect()
-            .prepend(Date())
-            .flatMap { [weak self] _ -> AnyPublisher<[LostItemChatRoomItem], Never> in
-                guard let self else { return Empty().eraseToAnyPublisher() }
-                return fetchChatRoomUseCase.execute()
-                    .catch { error -> AnyPublisher<[LostItemChatRoomItem], Never> in
-                        return Empty().eraseToAnyPublisher()
-                    }.eraseToAnyPublisher()
+        guard fetchTask == nil else {
+            return
+        }
+        let useCase = fetchChatRoomListUseCase
+        fetchTask = Task { @MainActor [weak self] in
+            defer { self?.fetchTask = nil }
+            do {
+                let rooms = try await useCase.execute(domainType: nil)
+                guard !Task.isCancelled else {
+                    return
+                }
+                self?.chatList = rooms
+            } catch {
+                self?.outputSubject.send(.showChatRoom)
             }
-            .sink { [weak self] response in
-                self?.chatList = response
-            }
+        }
     }
-    
+
     private func makeLogAnalyticsEvent(label: EventLabelType, value: Any) {
         logAnalyticsEventUseCase.execute(label: label, value: value)
     }
