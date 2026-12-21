@@ -98,10 +98,12 @@ extension RecruitMyPostApplicantHostingController {
         let lostItemService = DefaultLostItemService()
         let lostItemRepository = DefaultLostItemRepository(service: lostItemService)
         let lostItemBlockUserUseCase = DefaultLostItemBlockUserUseCase(chatRepository: lostItemRepository)
+        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
         let viewModel = ChatRoomViewModel(
             session: session,
             uploadFileUseCase: uploadFileUseCase,
-            lostItemBlockUserUseCase: lostItemBlockUserUseCase
+            lostItemBlockUserUseCase: lostItemBlockUserUseCase,
+            logAnalyticsEventUseCase: logAnalyticsEventUseCase
         )
         return ChatRoomHostingController(rootView: ChatRoomView(viewModel: viewModel))
     }

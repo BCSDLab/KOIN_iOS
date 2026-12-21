@@ -39,6 +39,7 @@ final class ChatRoomViewModel: SwiftUIViewModelProtocol {
     private let session: ChatSession
     private let uploadFileUseCase: UploadFileUseCase
     private let lostItemBlockUserUseCase: LostItemBlockUserUseCase
+    private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
     private var messages: [ChatMessage] = []
     private var pendingImages: [ChatPendingImage] = []
     private var profileIndexByUserId: [Int: Int] = [:]
@@ -47,10 +48,16 @@ final class ChatRoomViewModel: SwiftUIViewModelProtocol {
 
     // MARK: - Initializer
 
-    init(session: ChatSession, uploadFileUseCase: UploadFileUseCase, lostItemBlockUserUseCase: LostItemBlockUserUseCase) {
+    init(
+        session: ChatSession,
+        uploadFileUseCase: UploadFileUseCase,
+        lostItemBlockUserUseCase: LostItemBlockUserUseCase,
+        logAnalyticsEventUseCase: LogAnalyticsEventUseCase
+    ) {
         self.session = session
         self.uploadFileUseCase = uploadFileUseCase
         self.lostItemBlockUserUseCase = lostItemBlockUserUseCase
+        self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
         bindSession()
     }
 
@@ -148,6 +155,12 @@ extension ChatRoomViewModel {
         let content = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !content.isEmpty else {
             return
+        }
+        if room?.domainType == .callVan {
+            logAnalyticsEventUseCase.execute(
+                label: EventParameter.EventLabel.CallVan.callvanChatCallvanChatMessageSendClick,
+                value: "메시지 전송"
+            )
         }
         Task { [weak self] in
             guard let self else {
