@@ -3718,14 +3718,14 @@
 			path = Mapper;
 			sourceTree = "<group>";
 		};
-		7C86751030062FF3003CB942 /* Core */ = {
+		7C86751030062FF3003CB942 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				7C16AA382F3E9FBC0071ABE6 /* ErrorViewController.swift */,
-				7CED8ED42EF2D1F900457128 /* ForceModifyUserViewController.swift */,
+				7D4B7CB2412E28C400EE2CF0 /* Error */,
+				7D4B7CB4412E28C400EE2CF0 /* ForceModifyUser */,
 				7CED8EE22EF2D1F900457128 /* ForceUpdate */,
 			);
-			path = Core;
+			path = App;
 			sourceTree = "<group>";
 		};
 		7C8A00362FD400000011D338 /* Home */ = {
@@ -5258,7 +5258,7 @@
 		7CED90BB2EF2D1F900457128 /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
-				7C86751030062FF3003CB942 /* Core */,
+				7C86751030062FF3003CB942 /* App */,
 				7C457B2A2FCE1BA80011D338 /* Home */,
 				7C016541300A9FF80013DD7B /* Department */,
 				7CED8EF42EF2D1F900457128 /* LostItem */,
@@ -5404,6 +5404,22 @@
 				7CF7D0DE30853D8D009AFDCB /* DiningNoti.swift */,
 			);
 			path = Noti;
+			sourceTree = "<group>";
+		};
+		7D4B7CB2412E28C400EE2CF0 /* Error */ = {
+			isa = PBXGroup;
+			children = (
+				7C16AA382F3E9FBC0071ABE6 /* ErrorViewController.swift */,
+			);
+			path = Error;
+			sourceTree = "<group>";
+		};
+		7D4B7CB4412E28C400EE2CF0 /* ForceModifyUser */ = {
+			isa = PBXGroup;
+			children = (
+				7CED8ED42EF2D1F900457128 /* ForceModifyUserViewController.swift */,
+			);
+			path = ForceModifyUser;
 			sourceTree = "<group>";
 		};
 		81B4E524C9B86904E3CF0176 /* DataSources */ = {
