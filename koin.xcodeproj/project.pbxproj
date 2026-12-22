@@ -757,7 +757,6 @@
 		7CED92372EF2D25900457128 /* DIContainer+Facility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92282EF2D25900457128 /* DIContainer+Facility.swift */; };
 		7CED92382EF2D25900457128 /* DIContainer+Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED921F2EF2D25900457128 /* DIContainer+Chat.swift */; };
 		7CED92392EF2D25900457128 /* DIContainer+Setting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92202EF2D25900457128 /* DIContainer+Setting.swift */; };
-		7CED923B2EF2D26000457128 /* Coordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED923A2EF2D26000457128 /* Coordinator.swift */; };
 		7CED92462EF3DC2800457128 /* OrderCategoryCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92442EF3DC2800457128 /* OrderCategoryCollectionViewCell.swift */; };
 		7CED92472EF3DC2800457128 /* OrderCategoryCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92432EF3DC2800457128 /* OrderCategoryCollectionView.swift */; };
 		7CF09F8A30B2E790000F6CDD /* LandListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF09F8930B2E790000F6CDD /* LandListViewController.swift */; };
@@ -2027,7 +2026,6 @@
 		7CED92272EF2D25900457128 /* DIContainer+TimeTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+TimeTable.swift"; sourceTree = "<group>"; };
 		7CED92282EF2D25900457128 /* DIContainer+Facility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Facility.swift"; sourceTree = "<group>"; };
 		7CED92292EF2D25900457128 /* DIContainer+Land.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Land.swift"; sourceTree = "<group>"; };
-		7CED923A2EF2D26000457128 /* Coordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordinator.swift; sourceTree = "<group>"; };
 		7CED92432EF3DC2800457128 /* OrderCategoryCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderCategoryCollectionView.swift; sourceTree = "<group>"; };
 		7CED92442EF3DC2800457128 /* OrderCategoryCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderCategoryCollectionViewCell.swift; sourceTree = "<group>"; };
 		7CF09F8930B2E790000F6CDD /* LandListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandListViewController.swift; sourceTree = "<group>"; };
@@ -6166,7 +6164,6 @@
 				D27DD0812BA608310081FD36 /* ViewModelProtocol.swift */,
 				D27DD0822BA608310081FD36 /* CollectionViewDelegate.swift */,
 				D8F5C54B2E6F012500FB6708 /* LottieAnimationManageable.swift */,
-				7CED923A2EF2D26000457128 /* Coordinator.swift */,
 				7C6790312FCC00150045E163 /* PopLoggable.swift */,
 				7CB2D8B52FDDA7000A9C1234 /* HostingControllerProtocol.swift */,
 				7C8BFCC22FCFF47600963679 /* ActionBindableView.swift */,
@@ -7471,7 +7468,6 @@
 				7CC42B222F56F9C100940CE1 /* CallVanList.swift in Sources */,
 				7CED91252EF2D1F900457128 /* EventShopCollectionView.swift in Sources */,
 				7CED91262EF2D1F900457128 /* NoticeSearchViewModel.swift in Sources */,
-				7CED923B2EF2D26000457128 /* Coordinator.swift in Sources */,
 				7CF7D0E330853DD4009AFDCB /* FetchDiningNotiUseCase.swift in Sources */,
 				7CED91292EF2D1F900457128 /* ReportDetailView.swift in Sources */,
 				7CED912A2EF2D1F900457128 /* NoticeAttachmentsTableViewCell.swift in Sources */,
