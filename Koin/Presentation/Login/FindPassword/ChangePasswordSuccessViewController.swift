@@ -132,7 +132,6 @@ extension ChangePasswordSuccessViewController {
             shopRepository: shopRepository,
             callvanRepository: callVanRepository
         )
-        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
         let SendDeviceTokenIfNeededUseCase = DefaultSendDeviceTokenIfNeededUseCase(
             userRepository: userRepository,
             notiRepository: notiRepository
@@ -144,7 +143,6 @@ extension ChangePasswordSuccessViewController {
             fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
             fetchCountsUseCase: fetchCountsUseCase,
             checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
-            fetchUserDataUseCase: fetchUserDataUseCase,
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
             fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository)

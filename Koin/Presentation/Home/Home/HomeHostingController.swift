@@ -37,8 +37,6 @@ final class HomeHostingController: UIHostingController<HomeView>, HostingControl
             showQRCode()
         case .showShop:
             navigationController?.pushViewController(makeShopViewController(), animated: true)
-        case .showForceModifyUser:
-            navigationController?.present(makeForceModifyUserViewController(), animated: true)
         case let .showToast(message):
             showToastMessage(message: message)
         case let .showBanner(banner, isLoggedIn):
@@ -151,10 +149,6 @@ extension HomeHostingController {
     // MARK: - 셔틀 탑승권 화면 표시
     private func showQRCode() {
         navigationController?.pushViewController(ShuttleTicketViewController(), animated: true)
-    }
-
-    private func makeForceModifyUserViewController() -> UIViewController {
-        return ForceModifyUserViewController()
     }
 }
 

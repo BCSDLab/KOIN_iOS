@@ -12,7 +12,7 @@ import UIKit
 final class AppCoordinator: NSObject {
     // MARK: - Properties
     let navigationController: UINavigationController
-    let factory: AppFactory & HomeFactory = DIContainer.shared
+    let factory: AppFactory & HomeFactory & SettingFactory = DIContainer.shared
     private var subscriptions = Set<AnyCancellable>()
 
     private var topPresenter: UIViewController {
@@ -66,7 +66,10 @@ extension AppCoordinator: ErrorViewControllerCoordinator {
 
 // MARK: - SplashViewControllerCoordinator
 extension AppCoordinator: SplashViewControllerCoordinator {
-    func splashDidFinish(needsForceUpdate: Bool) {
+    func splashDidFinish(
+        needsForceUpdate: Bool,
+        needsForceModifyUser: Bool
+    ) {
         guard !(topPresenter is ErrorViewController) else { return }
 
         if needsForceUpdate {
@@ -79,13 +82,38 @@ extension AppCoordinator: SplashViewControllerCoordinator {
         UIView.transition(
             with: navigationController.view,
             duration: 0.3,
-            options: .transitionCrossDissolve
-        ) {
-            UIView.performWithoutAnimation {
-                self.navigationController.setViewControllers([homeTabBarController], animated: false)
-                self.navigationController.setNavigationBarHidden(false, animated: false)
-                self.navigationController.view.layoutIfNeeded()
+            options: .transitionCrossDissolve,
+            animations: {
+                UIView.performWithoutAnimation {
+                    self.navigationController.setViewControllers([homeTabBarController], animated: false)
+                    self.navigationController.setNavigationBarHidden(false, animated: false)
+                    self.navigationController.view.layoutIfNeeded()
+                }
             }
+        ) { [weak self] _ in
+            if needsForceModifyUser {
+                self?.presentForceModifyUser()
+            }
+        }
+    }
+
+    private func presentForceModifyUser() {
+        guard navigationController.presentedViewController == nil,
+              !UserDefaults.standard.bool(forKey: "forceModal") else { return }
+
+        let viewController = factory.makeForceModifyUserViewController(coordinator: self)
+        UserDefaults.standard.set(true, forKey: "forceModal")
+        navigationController.present(viewController, animated: true)
+    }
+}
+
+// MARK: - ForceModifyUserViewControllerCoordinator
+extension AppCoordinator: ForceModifyUserViewControllerCoordinator {
+    func showChangeMyProfile() {
+        navigationController.dismiss(animated: true) { [weak self] in
+            guard let self else { return }
+            let viewController = factory.makeChangeMyProfileViewController()
+            navigationController.pushViewController(viewController, animated: true)
         }
     }
 }

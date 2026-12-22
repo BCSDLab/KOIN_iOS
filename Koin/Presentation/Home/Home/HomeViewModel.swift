@@ -32,7 +32,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private(set) var totalShopCount: Int = 0
     private(set) var isLoading: Bool = false
     private(set) var toastMessage: String?
-    private(set) var forceModifyUserRequired = false
     private(set) var bannerToPresent: BannerDto?
     private(set) var isLoggedIn = false
 
@@ -41,7 +40,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private let fetchHomeDiningListUseCase: FetchHomeDiningListUseCase
     private let fetchCountsUseCase: FetchHomeCountsUseCase
     private let checkLoginUseCase: CheckLoginUseCase
-    private let fetchUserDataUseCase: FetchUserDataUseCase
     private let sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
     private let fetchBannerUseCase: FetchBannerUseCase
@@ -53,7 +51,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         fetchHomeDiningListUseCase: FetchHomeDiningListUseCase,
         fetchCountsUseCase: FetchHomeCountsUseCase,
         checkLoginUseCase: CheckLoginUseCase,
-        fetchUserDataUseCase: FetchUserDataUseCase,
         sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
         logAnalyticsEventUseCase: LogAnalyticsEventUseCase,
         fetchBannerUseCase: FetchBannerUseCase
@@ -62,7 +59,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         self.fetchHomeDiningListUseCase = fetchHomeDiningListUseCase
         self.fetchCountsUseCase = fetchCountsUseCase
         self.checkLoginUseCase = checkLoginUseCase
-        self.fetchUserDataUseCase = fetchUserDataUseCase
         self.sendDeviceTokenIfNeededUseCase = sendDeviceTokenIfNeededUseCase
         self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
         self.fetchBannerUseCase = fetchBannerUseCase
@@ -75,7 +71,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
             checkLogin { [weak self] in
                 self?.checkAndFetchBanner()
             }
-            checkForceModifyUser()
             sendDeviceTokenIfNeeded()
             loadHomeContent()
         case .refresh:
@@ -99,30 +94,6 @@ extension HomeViewModel {
                 self?.isLoggedIn = isLoggedIn
                 completion()
             }
-            .store(in: &subscriptions)
-    }
-
-    private func checkForceModifyUser() {
-        guard UserDefaults.standard.bool(forKey: "forceModal") == false else { return }
-
-        fetchUserDataUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink(
-                receiveCompletion: { _ in },
-                receiveValue: { [weak self] userData in
-                    UserDataManager.shared.setUserData(userData: userData)
-                    guard userData.userType == "STUDENT" else { return }
-                    guard userData.name == nil ||
-                            userData.phoneNumber == nil ||
-                            userData.gender == nil ||
-                            userData.major == nil ||
-                            userData.studentNumber == nil
-                    else { return }
-
-                    UserDefaults.standard.set(true, forKey: "forceModal")
-                    self?.forceModifyUserRequired = true
-                }
-            )
             .store(in: &subscriptions)
     }
 

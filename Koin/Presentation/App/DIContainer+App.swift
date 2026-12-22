@@ -12,6 +12,7 @@ protocol AppFactory {
     func makeErrorViewController(coordinator: ErrorViewControllerCoordinator) -> UIViewController
     func makeSplashViewController(coordinator: SplashViewControllerCoordinator) -> UIViewController
     func makeForceUpdateViewController() -> UIViewController
+    func makeForceModifyUserViewController(coordinator: ForceModifyUserViewControllerCoordinator) -> UIViewController
 }
 
 extension DIContainer: AppFactory {
@@ -25,7 +26,13 @@ extension DIContainer: AppFactory {
         let coreService = DefaultCoreService()
         let coreRepository = DefaultCoreRepository(service: coreService)
         let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
-        let viewModel = SplashViewModel(checkVersionUseCase: checkVersionUseCase)
+        let userService = DefaultUserService()
+        let userRepository = DefaultUserRepository(service: userService)
+        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
+        let viewModel = SplashViewModel(
+            checkVersionUseCase: checkVersionUseCase,
+            fetchUserDataUseCase: fetchUserDataUseCase
+        )
         return SplashViewController(
             viewModel: viewModel,
             coordinator: coordinator
@@ -44,6 +51,12 @@ extension DIContainer: AppFactory {
             checkVersionUseCase: checkVersionUseCase
         )
         let viewController = ForceUpdateViewController(viewModel: viewModel)
+        viewController.modalPresentationStyle = .fullScreen
+        return viewController
+    }
+
+    func makeForceModifyUserViewController(coordinator: ForceModifyUserViewControllerCoordinator) -> UIViewController {
+        let viewController = ForceModifyUserViewController(coordinator: coordinator)
         viewController.modalPresentationStyle = .fullScreen
         return viewController
     }

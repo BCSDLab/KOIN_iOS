@@ -9,6 +9,11 @@ import Combine
 import UIKit
 import Lottie
 
+@MainActor
+protocol ForceModifyUserViewControllerCoordinator: AnyObject {
+    func showChangeMyProfile()
+}
+
 final class ForceModifyUserViewController: UIViewController, LottieAnimationManageable {
     
     // MARK: - LottieAnimationManageable Protocol
@@ -17,6 +22,7 @@ final class ForceModifyUserViewController: UIViewController, LottieAnimationMana
     }
     
     // MARK: - Properties
+    private weak var coordinator: ForceModifyUserViewControllerCoordinator?
     var subscriptions: Set<AnyCancellable> = []
     
     // MARK: - UI Components
@@ -40,6 +46,17 @@ final class ForceModifyUserViewController: UIViewController, LottieAnimationMana
         $0.setTitle("정보 입력하러 가기", for: .normal)
     }
     
+    // MARK: - Initializer
+    init(coordinator: ForceModifyUserViewControllerCoordinator? = nil) {
+        self.coordinator = coordinator
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
     // MARK: - deinit
     deinit {
         clearLottieAnimation()
@@ -50,22 +67,20 @@ final class ForceModifyUserViewController: UIViewController, LottieAnimationMana
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
-        bind()
         navigateButton.addTarget(self, action: #selector(navigateButtonTapped), for: .touchUpInside)
         setupLottie()
         startLottieAnimation()
-    }
-    
-    
-    // MARK: - Bind
-    
-    private func bind() {
-        
     }
 }
 
 extension ForceModifyUserViewController {
     @objc private func navigateButtonTapped() {
+        // Coordinator 전환 중: 로그인 경로는 아직 coordinator 없이 진입한다. 로그인 단계에서 아래 직접 이동 코드와 함께 제거한다.
+        if let coordinator {
+            coordinator.showChangeMyProfile()
+            return
+        }
+
         let homeViewController = makeHomeTabBarController()
 
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
@@ -122,7 +137,6 @@ extension ForceModifyUserViewController {
             shopRepository: shopRepository,
             callvanRepository: callVanRepository
         )
-        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
         let SendDeviceTokenIfNeededUseCase = DefaultSendDeviceTokenIfNeededUseCase(
             userRepository: userRepository,
             notiRepository: notiRepository
@@ -134,7 +148,6 @@ extension ForceModifyUserViewController {
             fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
             fetchCountsUseCase: fetchCountsUseCase,
             checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
-            fetchUserDataUseCase: fetchUserDataUseCase,
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
             fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository)
