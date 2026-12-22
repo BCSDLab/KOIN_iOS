@@ -18,7 +18,6 @@ struct HomeView: ActionBindableView {
         case showBusSearch
         case showQRCode
         case showShop
-        case showForceUpdate(String)
         case showForceModifyUser
         case showToast(String)
         case showBanner(BannerDto, isLoggedIn: Bool)
@@ -107,10 +106,6 @@ struct HomeView: ActionBindableView {
         .background(Color.appColor(.newBackground))
         .onFirstAppear {
             viewModel.execute(.viewDidLoad)
-        }
-        .onChange(of: viewModel.forceUpdateVersion) { _, version in
-            guard let version else { return }
-            sendAction(.showForceUpdate(version))
         }
         .onChange(of: viewModel.forceModifyUserRequired) { _, isRequired in
             guard isRequired else { return }

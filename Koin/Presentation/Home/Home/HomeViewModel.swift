@@ -32,7 +32,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private(set) var totalShopCount: Int = 0
     private(set) var isLoading: Bool = false
     private(set) var toastMessage: String?
-    private(set) var forceUpdateVersion: String?
     private(set) var forceModifyUserRequired = false
     private(set) var bannerToPresent: BannerDto?
     private(set) var isLoggedIn = false
@@ -41,7 +40,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private let fetchHomeHeaderUseCase: FetchHomeHeaderUseCase
     private let fetchHomeDiningListUseCase: FetchHomeDiningListUseCase
     private let fetchCountsUseCase: FetchHomeCountsUseCase
-    private let checkVersionUseCase: CheckVersionUseCase
     private let checkLoginUseCase: CheckLoginUseCase
     private let fetchUserDataUseCase: FetchUserDataUseCase
     private let sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase
@@ -54,7 +52,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         fetchHomeHeaderUseCase: FetchHomeHeaderUseCase,
         fetchHomeDiningListUseCase: FetchHomeDiningListUseCase,
         fetchCountsUseCase: FetchHomeCountsUseCase,
-        checkVersionUseCase: CheckVersionUseCase,
         checkLoginUseCase: CheckLoginUseCase,
         fetchUserDataUseCase: FetchUserDataUseCase,
         sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
@@ -64,7 +61,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         self.fetchHomeHeaderUseCase = fetchHomeHeaderUseCase
         self.fetchHomeDiningListUseCase = fetchHomeDiningListUseCase
         self.fetchCountsUseCase = fetchCountsUseCase
-        self.checkVersionUseCase = checkVersionUseCase
         self.checkLoginUseCase = checkLoginUseCase
         self.fetchUserDataUseCase = fetchUserDataUseCase
         self.sendDeviceTokenIfNeededUseCase = sendDeviceTokenIfNeededUseCase
@@ -79,7 +75,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
             checkLogin { [weak self] in
                 self?.checkAndFetchBanner()
             }
-            checkVersion()
             checkForceModifyUser()
             sendDeviceTokenIfNeeded()
             loadHomeContent()
@@ -96,20 +91,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
 }
 
 extension HomeViewModel {
-
-    private func checkVersion() {
-        checkVersionUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink(
-                receiveCompletion: { _ in },
-                receiveValue: { [weak self] response in
-                    if response.0 {
-                        self?.forceUpdateVersion = response.1
-                    }
-                }
-            )
-            .store(in: &subscriptions)
-    }
 
     private func checkLogin(completion: @escaping (() -> Void)) {
         checkLoginUseCase.execute()

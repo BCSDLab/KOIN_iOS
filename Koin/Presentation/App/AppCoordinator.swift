@@ -38,7 +38,8 @@ final class AppCoordinator: NSObject {
 
     // MARK: - Start
     func start() {
-        navigationController.setViewControllers([factory.makeHomeTabBarController()], animated: false)
+        let splash = factory.makeSplashViewController(coordinator: self)
+        navigationController.setViewControllers([splash], animated: false)
     }
 
     // MARK: - Server Error
@@ -58,6 +59,33 @@ final class AppCoordinator: NSObject {
 extension AppCoordinator: ErrorViewControllerCoordinator {
     func showHome() {
         navigationController.setViewControllers([factory.makeHomeTabBarController()], animated: false)
+        navigationController.setNavigationBarHidden(false, animated: false)
         navigationController.dismiss(animated: true)
+    }
+}
+
+// MARK: - SplashViewControllerCoordinator
+extension AppCoordinator: SplashViewControllerCoordinator {
+    func splashDidFinish(needsForceUpdate: Bool) {
+        guard !(topPresenter is ErrorViewController) else { return }
+
+        if needsForceUpdate {
+            let forceUpdate = factory.makeForceUpdateViewController()
+            navigationController.present(forceUpdate, animated: true)
+            return
+        }
+
+        let homeTabBarController = factory.makeHomeTabBarController()
+        UIView.transition(
+            with: navigationController.view,
+            duration: 0.3,
+            options: .transitionCrossDissolve
+        ) {
+            UIView.performWithoutAnimation {
+                self.navigationController.setViewControllers([homeTabBarController], animated: false)
+                self.navigationController.setNavigationBarHidden(false, animated: false)
+                self.navigationController.view.layoutIfNeeded()
+            }
+        }
     }
 }

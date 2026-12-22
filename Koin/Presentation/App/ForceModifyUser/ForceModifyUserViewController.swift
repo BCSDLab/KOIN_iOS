@@ -122,7 +122,6 @@ extension ForceModifyUserViewController {
             shopRepository: shopRepository,
             callvanRepository: callVanRepository
         )
-        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
         let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
         let SendDeviceTokenIfNeededUseCase = DefaultSendDeviceTokenIfNeededUseCase(
             userRepository: userRepository,
@@ -134,7 +133,6 @@ extension ForceModifyUserViewController {
             fetchHomeHeaderUseCase: fetchHomeHeaderUseCase,
             fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
             fetchCountsUseCase: fetchCountsUseCase,
-            checkVersionUseCase: checkVersionUseCase,
             checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
             fetchUserDataUseCase: fetchUserDataUseCase,
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,

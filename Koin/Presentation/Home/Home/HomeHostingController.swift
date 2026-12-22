@@ -37,8 +37,6 @@ final class HomeHostingController: UIHostingController<HomeView>, HostingControl
             showQRCode()
         case .showShop:
             navigationController?.pushViewController(makeShopViewController(), animated: true)
-        case let .showForceUpdate(version):
-            navigationController?.present(makeForceUpdateViewController(), animated: true)
         case .showForceModifyUser:
             navigationController?.present(makeForceModifyUserViewController(), animated: true)
         case let .showToast(message):
@@ -153,19 +151,6 @@ extension HomeHostingController {
     // MARK: - 셔틀 탑승권 화면 표시
     private func showQRCode() {
         navigationController?.pushViewController(ShuttleTicketViewController(), animated: true)
-    }
-
-    private func makeForceUpdateViewController() -> UIViewController {
-        let viewController = ForceUpdateViewController(
-            viewModel: ForceUpdateViewModel(
-                logAnalyticsEventUseCase: DefaultLogAnalyticsEventUseCase(
-                    repository: GA4AnalyticsRepository(service: GA4AnalyticsService())
-                ),
-                checkVersionUseCase: DefaultCheckVersionUseCase(coreRepository: DefaultCoreRepository(service: DefaultCoreService()))
-            )
-        )
-        viewController.modalPresentationStyle = .fullScreen
-        return viewController
     }
 
     private func makeForceModifyUserViewController() -> UIViewController {
