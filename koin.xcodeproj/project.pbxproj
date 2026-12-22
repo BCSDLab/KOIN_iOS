@@ -207,7 +207,6 @@
 		7C4D5A592F01638800B40128 /* BusTimetableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4D5A2A2F01638800B40128 /* BusTimetableViewController.swift */; };
 		7C4D5A5A2F01638800B40128 /* BusAreaSelectedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4D5A0D2F01638800B40128 /* BusAreaSelectedView.swift */; };
 		7C4D5A5B2F01638800B40128 /* ManyBusTimetableCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4D5A2E2F01638800B40128 /* ManyBusTimetableCollectionViewCell.swift */; };
-		7C4D5A5D2F0163BA00B40128 /* DIContainer+Bus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4D5A5C2F0163BA00B40128 /* DIContainer+Bus.swift */; };
 		7C50A1BF3041A44E00897A6F /* RecruitListHostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C50A1BE3041A44E00897A6F /* RecruitListHostingController.swift */; };
 		7C50A1C13041A47100897A6F /* RecruitListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C50A1C03041A47100897A6F /* RecruitListView.swift */; };
 		7C50A1C33041A47800897A6F /* RecruitListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C50A1C23041A47800897A6F /* RecruitListViewModel.swift */; };
@@ -745,17 +744,8 @@
 		7CED92172EF2D1F900457128 /* DiningOperatingTimeFooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED90792EF2D1F900457128 /* DiningOperatingTimeFooterView.swift */; };
 		7CED92192EF2D1F900457128 /* ReportLostItemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED8EE52EF2D1F900457128 /* ReportLostItemViewModel.swift */; };
 		7CED921A2EF2D1F900457128 /* ShopViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED8FB82EF2D1F900457128 /* ShopViewController.swift */; };
-		7CED922B2EF2D25900457128 /* DIContainer+Notice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92222EF2D25900457128 /* DIContainer+Notice.swift */; };
-		7CED922C2EF2D25900457128 /* DIContainer+Dining.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92262EF2D25900457128 /* DIContainer+Dining.swift */; };
-		7CED922D2EF2D25900457128 /* DIContainer+Land.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92292EF2D25900457128 /* DIContainer+Land.swift */; };
-		7CED922F2EF2D25900457128 /* DIContainer+TimeTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92272EF2D25900457128 /* DIContainer+TimeTable.swift */; };
 		7CED92302EF2D25900457128 /* DIContainer+Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED921C2EF2D25900457128 /* DIContainer+Home.swift */; };
-		7CED92322EF2D25900457128 /* DIConatiner+Shop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92252EF2D25900457128 /* DIConatiner+Shop.swift */; };
 		7CED92332EF2D25900457128 /* DIContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED921B2EF2D25900457128 /* DIContainer.swift */; };
-		7CED92342EF2D25900457128 /* DIContainer+LostItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED921D2EF2D25900457128 /* DIContainer+LostItem.swift */; };
-		7CED92352EF2D25900457128 /* DIConatiner+Login.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92212EF2D25900457128 /* DIConatiner+Login.swift */; };
-		7CED92372EF2D25900457128 /* DIContainer+Facility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92282EF2D25900457128 /* DIContainer+Facility.swift */; };
-		7CED92382EF2D25900457128 /* DIContainer+Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED921F2EF2D25900457128 /* DIContainer+Chat.swift */; };
 		7CED92392EF2D25900457128 /* DIContainer+Setting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92202EF2D25900457128 /* DIContainer+Setting.swift */; };
 		7CED92462EF3DC2800457128 /* OrderCategoryCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92442EF3DC2800457128 /* OrderCategoryCollectionViewCell.swift */; };
 		7CED92472EF3DC2800457128 /* OrderCategoryCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED92432EF3DC2800457128 /* OrderCategoryCollectionView.swift */; };
@@ -1498,7 +1488,6 @@
 		7C4D5A362F01638800B40128 /* OneBusTimetableTableViewFooter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneBusTimetableTableViewFooter.swift; sourceTree = "<group>"; };
 		7C4D5A382F01638800B40128 /* BusTimetableDataViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusTimetableDataViewController.swift; sourceTree = "<group>"; };
 		7C4D5A392F01638800B40128 /* BusTimetableDataViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusTimetableDataViewModel.swift; sourceTree = "<group>"; };
-		7C4D5A5C2F0163BA00B40128 /* DIContainer+Bus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Bus.swift"; sourceTree = "<group>"; };
 		7C50A1BE3041A44E00897A6F /* RecruitListHostingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecruitListHostingController.swift; sourceTree = "<group>"; };
 		7C50A1C03041A47100897A6F /* RecruitListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecruitListView.swift; sourceTree = "<group>"; };
 		7C50A1C23041A47800897A6F /* RecruitListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecruitListViewModel.swift; sourceTree = "<group>"; };
@@ -2017,16 +2006,7 @@
 		7CED90A42EF2D1F900457128 /* FacilityInfoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacilityInfoViewController.swift; sourceTree = "<group>"; };
 		7CED921B2EF2D25900457128 /* DIContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIContainer.swift; sourceTree = "<group>"; };
 		7CED921C2EF2D25900457128 /* DIContainer+Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Home.swift"; sourceTree = "<group>"; };
-		7CED921D2EF2D25900457128 /* DIContainer+LostItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+LostItem.swift"; sourceTree = "<group>"; };
-		7CED921F2EF2D25900457128 /* DIContainer+Chat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Chat.swift"; sourceTree = "<group>"; };
 		7CED92202EF2D25900457128 /* DIContainer+Setting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Setting.swift"; sourceTree = "<group>"; };
-		7CED92212EF2D25900457128 /* DIConatiner+Login.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIConatiner+Login.swift"; sourceTree = "<group>"; };
-		7CED92222EF2D25900457128 /* DIContainer+Notice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Notice.swift"; sourceTree = "<group>"; };
-		7CED92252EF2D25900457128 /* DIConatiner+Shop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIConatiner+Shop.swift"; sourceTree = "<group>"; };
-		7CED92262EF2D25900457128 /* DIContainer+Dining.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Dining.swift"; sourceTree = "<group>"; };
-		7CED92272EF2D25900457128 /* DIContainer+TimeTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+TimeTable.swift"; sourceTree = "<group>"; };
-		7CED92282EF2D25900457128 /* DIContainer+Facility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Facility.swift"; sourceTree = "<group>"; };
-		7CED92292EF2D25900457128 /* DIContainer+Land.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DIContainer+Land.swift"; sourceTree = "<group>"; };
 		7CED92432EF3DC2800457128 /* OrderCategoryCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderCategoryCollectionView.swift; sourceTree = "<group>"; };
 		7CED92442EF3DC2800457128 /* OrderCategoryCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderCategoryCollectionViewCell.swift; sourceTree = "<group>"; };
 		7CF09F8930B2E790000F6CDD /* LandListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandListViewController.swift; sourceTree = "<group>"; };
@@ -3100,6 +3080,7 @@
 		7C457B2A2FCE1BA80011D338 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				7CED921C2EF2D25900457128 /* DIContainer+Home.swift */,
 				7C457B1F2FCE1BA80011D338 /* HomeTabBar */,
 				7C457B1A2FCE1BA80011D338 /* Home */,
 				7C457B072FCE1BA80011D338 /* Category */,
@@ -3721,6 +3702,7 @@
 		7C86751030062FF3003CB942 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				7CED921B2EF2D25900457128 /* DIContainer.swift */,
 				7D4B7CB2412E28C400EE2CF0 /* Error */,
 				7D4B7CB4412E28C400EE2CF0 /* ForceModifyUser */,
 				7CED8EE22EF2D1F900457128 /* ForceUpdate */,
@@ -4553,6 +4535,7 @@
 		7CED8F202EF2D1F900457128 /* Setting */ = {
 			isa = PBXGroup;
 			children = (
+				7CED92202EF2D25900457128 /* DIContainer+Setting.swift */,
 				7CED8F092EF2D1F900457128 /* Settings */,
 				7CED8F0D2EF2D1F900457128 /* ChangeMyProfile */,
 				7CED8F132EF2D1F900457128 /* ChangePassword */,
@@ -5276,26 +5259,6 @@
 				7C04E78B30E3D609007F6C9B /* Chat */,
 			);
 			path = Presentation;
-			sourceTree = "<group>";
-		};
-		7CED922A2EF2D25900457128 /* DI Container */ = {
-			isa = PBXGroup;
-			children = (
-				7CED921B2EF2D25900457128 /* DIContainer.swift */,
-				7CED921C2EF2D25900457128 /* DIContainer+Home.swift */,
-				7CED921D2EF2D25900457128 /* DIContainer+LostItem.swift */,
-				7CED921F2EF2D25900457128 /* DIContainer+Chat.swift */,
-				7CED92202EF2D25900457128 /* DIContainer+Setting.swift */,
-				7C4D5A5C2F0163BA00B40128 /* DIContainer+Bus.swift */,
-				7CED92212EF2D25900457128 /* DIConatiner+Login.swift */,
-				7CED92222EF2D25900457128 /* DIContainer+Notice.swift */,
-				7CED92252EF2D25900457128 /* DIConatiner+Shop.swift */,
-				7CED92262EF2D25900457128 /* DIContainer+Dining.swift */,
-				7CED92272EF2D25900457128 /* DIContainer+TimeTable.swift */,
-				7CED92282EF2D25900457128 /* DIContainer+Facility.swift */,
-				7CED92292EF2D25900457128 /* DIContainer+Land.swift */,
-			);
-			path = "DI Container";
 			sourceTree = "<group>";
 		};
 		7CED92452EF3DC2800457128 /* OrderCategoryCollectionView */ = {
@@ -6136,7 +6099,6 @@
 		D27DD07D2BA608310081FD36 /* Core */ = {
 			isa = PBXGroup;
 			children = (
-				7CED922A2EF2D25900457128 /* DI Container */,
 				B6A0D6282EEB01DC00A19521 /* Configuration */,
 				B65422F52EA12BE700018F15 /* DesignSystem */,
 				8354BE482C7A0394009D4D7A /* CoreData */,
@@ -7116,22 +7078,13 @@
 				7CB11C7A2FB32716004E0C80 /* LostItemKeywordDto.swift in Sources */,
 				7CA6868D2FFCE867007937E9 /* UpdateNotificationHistoryUseCase.swift in Sources */,
 				833D9C5C2C7371D900982145 /* FetchNoticeDataRequest.swift in Sources */,
-				7CED922B2EF2D25900457128 /* DIContainer+Notice.swift in Sources */,
 				7CF1D58B30695E7900295ED9 /* RecruitMyPostViewModel.swift in Sources */,
-				7CED922C2EF2D25900457128 /* DIContainer+Dining.swift in Sources */,
 				7CFC44293084131A00623C1F /* ReportSoldoutRequestDto.swift in Sources */,
-				7CED922D2EF2D25900457128 /* DIContainer+Land.swift in Sources */,
-				7CED922F2EF2D25900457128 /* DIContainer+TimeTable.swift in Sources */,
 				7CED92302EF2D25900457128 /* DIContainer+Home.swift in Sources */,
-				7CED92322EF2D25900457128 /* DIConatiner+Shop.swift in Sources */,
 				7C61D3132F212DFA005FAC3A /* FetchLostItemDataUseCase.swift in Sources */,
 				7CED92332EF2D25900457128 /* DIContainer.swift in Sources */,
-				7CED92342EF2D25900457128 /* DIContainer+LostItem.swift in Sources */,
-				7CED92352EF2D25900457128 /* DIConatiner+Login.swift in Sources */,
 				7CC42B052F56A78600940CE1 /* PaddingLabel.swift in Sources */,
 				7C016571300B4AB70013DD7B /* DepartmentViewModel.swift in Sources */,
-				7CED92372EF2D25900457128 /* DIContainer+Facility.swift in Sources */,
-				7CED92382EF2D25900457128 /* DIContainer+Chat.swift in Sources */,
 				7CED92392EF2D25900457128 /* DIContainer+Setting.swift in Sources */,
 				7C8ADD352F20BF4600F85BDE /* LostItemAPI.swift in Sources */,
 				7C8A94422FD4278800DEA6F5 /* HomeService.swift in Sources */,
@@ -7210,7 +7163,6 @@
 				7C8261973040344700C20F64 /* FilterGroupCollectionView.swift in Sources */,
 				D20AD6FD2E02A49A0067760A /* FindIdSmsUseCase.swift in Sources */,
 				B60D25462ED72017000E57B7 /* RadioButtonState.swift in Sources */,
-				7C4D5A5D2F0163BA00B40128 /* DIContainer+Bus.swift in Sources */,
 				B60D25472ED72017000E57B7 /* RadioButtonGroup.swift in Sources */,
 				B60D25482ED72017000E57B7 /* RadioButton.swift in Sources */,
 				B60D25492ED72017000E57B7 /* RadioButtonColors.swift in Sources */,
