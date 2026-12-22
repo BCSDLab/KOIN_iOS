@@ -12,26 +12,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // MARK: - Properties
     var window: UIWindow?
     private var appCoordinator: AppCoordinator?
-    private var isPresentingErrorViewController = false
     private var handledMessageIds: [String] = []
     
     var navigationController: UINavigationController? {
         window?.rootViewController as? UINavigationController
-    }
-    
-    // MARK: - Initializer
-    override init() {
-        super.init()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(presentErrorViewController),
-            name: NSNotification.Name("ServerError"),
-            object: nil
-        )
-    }
-    
-    deinit {
-        NotificationCenter.default.removeObserver(self)
     }
     
     // MARK: - cold start
@@ -197,35 +181,6 @@ extension SceneDelegate {
 }
 
 extension SceneDelegate {
-    
-    @objc private func presentErrorViewController() {
-        
-        guard isPresentingErrorViewController == false else {
-            return
-        }
-        
-        let completion: ()->Void = { [weak self] in
-            guard let self else { return }
-            appCoordinator?.resetToHome()
-            navigationController?.dismiss(animated: true) {
-                self.isPresentingErrorViewController = false
-            }
-        }
-        let errorViewController = ErrorViewController(completion: completion).then {
-            $0.modalPresentationStyle = .fullScreen
-        }
-        
-        DispatchQueue.main.async { [weak self] in
-            if let _ = self?.navigationController?.presentedViewController {
-                self?.navigationController?.dismiss(animated: true) {
-                    self?.navigationController?.present(errorViewController, animated: true)
-                }
-            } else {
-                self?.navigationController?.present(errorViewController, animated: true)
-            }
-        }
-        isPresentingErrorViewController = true
-    }
     
     private func handleDiningNavigation(
         date: String,
