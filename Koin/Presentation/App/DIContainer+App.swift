@@ -43,13 +43,7 @@ extension DIContainer: AppFactory {
         let analyticsService = GA4AnalyticsService()
         let analyticsRepository = GA4AnalyticsRepository(service: analyticsService)
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: analyticsRepository)
-        let coreService = DefaultCoreService()
-        let coreRepository = DefaultCoreRepository(service: coreService)
-        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
-        let viewModel = ForceUpdateViewModel(
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            checkVersionUseCase: checkVersionUseCase
-        )
+        let viewModel = ForceUpdateViewModel(logAnalyticsEventUseCase: logAnalyticsEventUseCase)
         let viewController = ForceUpdateViewController(viewModel: viewModel)
         viewController.modalPresentationStyle = .fullScreen
         return viewController

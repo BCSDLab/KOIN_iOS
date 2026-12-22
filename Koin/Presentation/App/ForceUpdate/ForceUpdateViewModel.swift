@@ -11,20 +11,14 @@ final class ForceUpdateViewModel: ViewModelProtocol {
     
     enum Input {
         case logEvent(EventLabelType, Any)
-        case checkVersion
     }
-    enum Output {
-        case isLowVersion(Bool)
-    }
+    typealias Output = Never
     
-    private let outputSubject = PassthroughSubject<Output, Never>()
     private var subscriptions: Set<AnyCancellable> = []
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
-    private let checkVersionUseCase: CheckVersionUseCase
     
-    init(logAnalyticsEventUseCase: LogAnalyticsEventUseCase, checkVersionUseCase: CheckVersionUseCase) {
+    init(logAnalyticsEventUseCase: LogAnalyticsEventUseCase) {
         self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
-        self.checkVersionUseCase = checkVersionUseCase
     }
     
     func transform(with input: AnyPublisher<Input, Never>) -> AnyPublisher<Output, Never> {
@@ -32,22 +26,8 @@ final class ForceUpdateViewModel: ViewModelProtocol {
             switch input {
             case let .logEvent(label, value):
                 self?.logAnalyticsEventUseCase.execute(label: label, value: value)
-            case .checkVersion:
-                self?.checkVersion()
             }
         }.store(in: &subscriptions)
-        return outputSubject.eraseToAnyPublisher()
-    }
-    
-}
-
-extension ForceUpdateViewModel {
-    private func checkVersion() {
-        checkVersionUseCase.execute().sink(
-            receiveCompletion: { _ in },
-            receiveValue: { [weak self] response in
-                self?.outputSubject.send(.isLowVersion(response.0))
-            }
-        ).store(in: &subscriptions)
+        return Empty<Output, Never>().eraseToAnyPublisher()
     }
 }
