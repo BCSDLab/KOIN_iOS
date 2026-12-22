@@ -11,6 +11,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     // MARK: - Properties
     var window: UIWindow?
+    private var appCoordinator: AppCoordinator?
     private var isPresentingErrorViewController = false
     private var handledMessageIds: [String] = []
     
@@ -42,10 +43,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // cold start
         guard let windowScene = (scene as? UIWindowScene) else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = CustomNavigationController(rootViewController: makeHomeTabBarController())
+        let navigationController = CustomNavigationController(nibName: nil, bundle: nil)
+        window.rootViewController = navigationController
+        let appCoordinator = AppCoordinator(navigationController: navigationController)
+        self.appCoordinator = appCoordinator
         
         self.window = window
         window.makeKeyAndVisible()
+        appCoordinator.start()
         
         // MARK: - 딥링크 Cold Start
         if let userActivity = connectionOptions.userActivities.first(where: { $0.activityType == NSUserActivityTypeBrowsingWeb }),
@@ -193,117 +198,6 @@ extension SceneDelegate {
 
 extension SceneDelegate {
     
-    private func makeHomeTabBarController() -> HomeTabBarController {
-        let homeViewController = makeHomeHostingController()
-        let categoryViewController = makeCategoryHostingController()
-        let noticeViewController = makeNoticeListHostingController()
-        let profileViewController = makeProfileHostingController()
-        
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let checkHasUnreadNotificationHistoryUseCase = DefaultCheckHasUnreadNotificationHistoryUseCase(repository: DefaultNotificationHistoryRepository(service: DefaultNotificationHistoryService()))
-        let viewModel = HomeTabBarViewModel(
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            checkHasUnreadNotificationHistoryUseCase: checkHasUnreadNotificationHistoryUseCase
-        )
-
-        return HomeTabBarController(
-            items: [
-                .init(viewController: homeViewController, tab: .home),
-                .init(viewController: categoryViewController, tab: .category),
-                .init(viewController: noticeViewController, tab: .board),
-                .init(viewController: profileViewController, tab: .profile)
-            ],
-            viewModel: viewModel
-        )
-    }
-
-    private func makeHomeHostingController() -> UIViewController {
-        let callVanRepository = DefaultCallVanRepository(service: DefaultCallVanService())
-        let shopRepository = DefaultShopRepository(service: DefaultShopService())
-        let coreRepository = DefaultCoreRepository(service: DefaultCoreService())
-        let userRepository = DefaultUserRepository(service: DefaultUserService())
-        let notiRepository = DefaultNotiRepository(service: DefaultNotiService())
-        let diningRepository = DefaultDiningRepository(diningService: DefaultDiningService(), shareService: KakaoShareService())
-        let homeRepository = DefaultHomeRepository(service: DefaultHomeService())
-
-        let fetchHomeHeaderUseCase = DefaultFetchHomeHeaderUseCase(homeRepository: homeRepository, userRepository: userRepository)
-        let fetchHomeDiningListUseCase = DefaultFetchHomeDiningListUseCase(
-            fetchDiningListUseCase: DefaultFetchDiningListUseCase(diningRepository: diningRepository),
-            fetchCoopShopListUseCase: DefaultFetchCoopShopListUseCase(diningRepository: diningRepository),
-            dateProvider: DefaultDateProvider()
-        )
-        let fetchCountsUseCase = DefaultFetchHomeCountsUseCase(
-            shopRepository: shopRepository,
-            callvanRepository: callVanRepository
-        )
-        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
-        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
-        let SendDeviceTokenIfNeededUseCase = DefaultSendDeviceTokenIfNeededUseCase(
-            userRepository: userRepository,
-            notiRepository: notiRepository
-        )
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        
-        let viewModel = HomeViewModel(
-            fetchHomeHeaderUseCase: fetchHomeHeaderUseCase,
-            fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
-            fetchCountsUseCase: fetchCountsUseCase,
-            checkVersionUseCase: checkVersionUseCase,
-            checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
-            fetchUserDataUseCase: fetchUserDataUseCase,
-            sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository)
-        )
-        let homeView = HomeView(viewModel: viewModel)
-        return HomeHostingController(rootView: homeView)
-    }
-    
-    private func makeCategoryHostingController() -> UIViewController {
-        let checkLoginUseCase = DefaultCheckLoginUseCase(userRepository: DefaultUserRepository(service: DefaultUserService()))
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let categoryRootView = CategoryView(
-            viewModel: CategoryViewModel(
-                checkLoginUseCase: checkLoginUseCase,
-                logAnalyticsEventUseCase: logAnalyticsEventUseCase))
-        return CategoryHostingController(rootView: categoryRootView)
-    }
-
-    private func makeNoticeListHostingController() -> UIViewController {
-        let noticeService = DefaultNoticeService()
-        let noticeListRepository = DefaultNoticeListRepository(service: noticeService)
-        let fetchNoticeArticlesUseCase = DefaultFetchNoticeArticlesUseCase(noticeListRepository: noticeListRepository)
-        let fetchMyKeywordUseCase = DefaultFetchNotificationKeywordUseCase(noticeListRepository: noticeListRepository)
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let viewModel = NoticeViewModel(
-            fetchNoticeArticlesUseCase: fetchNoticeArticlesUseCase,
-            fetchMyKeywordUseCase: fetchMyKeywordUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase
-        )
-        let noticeListView = NoticeListView(viewModel: viewModel)
-        return NoticeListHostingController(rootView: noticeListView)
-    }
-    
-    private func makeProfileHostingController() -> UIViewController {
-        let timeTableRepository = DefaultTimetableRepository(service: DefaultTimetableService())
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let deleteDeviceTokenUseCase = DefaultDeleteDeviceTokenUseCase(repository: DefaultNotiRepository(service: DefaultNotiService()))
-        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: DefaultUserRepository(service: DefaultUserService()))
-        let fetchMainFrameUseCase = DefaultFetchMainFrameUseCase(
-            fetchFramesUseCase: DefaultFetchFramesUseCase(timetableRepository: timeTableRepository),
-            fetchFrameUseCase: DefaultFetchFrameUseCase(timetableRepository: timeTableRepository),
-            fetchLectureUseCase: DefaultFetchLectureUseCase(timetableRepository: timeTableRepository)
-        )
-        let profileViewModel = ProfileViewModel(
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            deleteDeviceTokenUseCase: deleteDeviceTokenUseCase,
-            fetchUserDataUseCase: fetchUserDataUseCase,
-            fetchMainFrameUseCase: fetchMainFrameUseCase
-        )
-        let profileView = ProfileView(viewModel: profileViewModel)
-        return ProfileHostingController(rootView: profileView)
-    }
-
     @objc private func presentErrorViewController() {
         
         guard isPresentingErrorViewController == false else {
@@ -312,8 +206,8 @@ extension SceneDelegate {
         
         let completion: ()->Void = { [weak self] in
             guard let self else { return }
-            window?.rootViewController = CustomNavigationController(rootViewController: makeHomeTabBarController())
-            window?.rootViewController?.dismiss(animated: true) {
+            appCoordinator?.resetToHome()
+            navigationController?.dismiss(animated: true) {
                 self.isPresentingErrorViewController = false
             }
         }
