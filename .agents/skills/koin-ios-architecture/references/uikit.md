@@ -25,7 +25,7 @@ protocol ViewModelProtocol {          // Koin/Core/Protocol/ViewModelProtocol.sw
 
 ## Home tab screens
 
-- Structure: window root `CustomNavigationController` → `HomeTabBarController` → tab screens (plain VC or HostingController). Tabs are not wrapped in a navigation controller.
+- Structure: window root `CustomNavigationController` → `HomeTabBarController` (after Splash finishes launch checks) → tab screens (plain VC or HostingController). Tabs are not wrapped in a navigation controller.
 - A tab screen's `navigationController` is the main one. Pushing from a tab hides the tab bar; Back returns to the same tab.
 - The navigation bar shows `HomeTabBarController.navigationItem`. Tab screens do not set `navigationItem` or call `configureNavigationBar`; `HomeTabBarController` sets the logo, bell, and per-tab bar style when the tab changes.
 

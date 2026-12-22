@@ -30,8 +30,9 @@ Presentation (ViewController / HostingController + View, ViewModel)
 
 - The screen that navigates builds the next screen's dependencies with local `let`s, then passes them in. Never construct use cases inline in initializer arguments.
 - Some older ViewModels create their own use cases (`TimetableViewModel`). Keep that inside that feature; do not copy it to new code.
-- `DIContainer` is unused here. Do not wire new code through it.
-- Navigation code lives in ViewControllers / HostingControllers today. A coordinator refactor is planned separately; do not start it inside feature work.
+- Navigation is moving to coordinators one domain at a time. `AppCoordinator` (`Koin/Presentation/App/`) owns app launch: Splash, force update, required-info notice, server error screen. One coordinator file per domain; it conforms to each screen's protocol in an extension inside that file. A screen reaches its coordinator through its own protocol (`<Screen>ViewControllerCoordinator`, declared at the top of the screen's file), injected in `init` and held `weak`.
+- Coordinator-owned screens are built by `DIContainer`, one `…Factory` protocol per domain in `DIContainer+<Domain>.swift` inside that domain's folder (`DIContainer.swift` and `DIContainer+App.swift` live in `Koin/Presentation/App/`). `DIContainer` only builds screens; it never pushes or presents.
+- Domains not migrated yet still build and navigate from ViewControllers / HostingControllers. Follow the feature's current pattern; do not migrate a domain inside feature work.
 
 ## Shared UI pieces
 
