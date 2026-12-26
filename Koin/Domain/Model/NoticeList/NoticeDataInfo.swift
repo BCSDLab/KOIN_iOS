@@ -10,8 +10,8 @@ import Foundation
 struct NoticeDataInfo {
     let title: String
     let boardId: Int
-    let aiSummary: NoticeAISummary
     let content: String
+    let rawContent: String
     let author: String
     let hit: Int?
     let prevId: Int?

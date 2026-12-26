@@ -21,7 +21,7 @@ final class DefaultFetchNoticeDataUseCase: FetchNoticeDataUseCase {
     
     func execute(request: FetchNoticeDataRequest) -> AnyPublisher<NoticeDataInfo, ErrorResponse> {
         return noticeListRepository.fetchNoticeData(requestModel: request).map { data in
-            data.toDomainWithChangedDate().toDomain()
+            data.toDomainWithChangedDate().toDomain(rawContent: data.content)
         }.eraseToAnyPublisher()
     }
 }

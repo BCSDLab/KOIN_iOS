@@ -451,10 +451,14 @@ extension SceneDelegate {
     private func makeNoticeDataViewController(noticeId: Int, boardId: Int) -> NoticeDataViewController {
         let service = DefaultNoticeService()
         let repository = DefaultNoticeListRepository(service: service)
+        let noticeSummaryService = DefaultNoticeSummaryService()
+        let noticeSummaryRepository = DefaultNoticeSummaryRepository(service: noticeSummaryService)
+        let summarizeNoticeUseCase = DefaultSummarizeNoticeUseCase(noticeSummaryRepository: noticeSummaryRepository)
         let viewModel = NoticeDataViewModel(
             fetchNoticeDataUseCase: DefaultFetchNoticeDataUseCase(noticeListRepository: repository),
             fetchHotNoticeArticlesUseCase: DefaultFetchHotNoticeArticlesUseCase(noticeListRepository: repository),
             downloadNoticeAttachmentUseCase: DefaultDownloadNoticeAttachmentsUseCase(noticeRepository: repository),
+            summarizeNoticeUseCase: summarizeNoticeUseCase,
             logAnalyticsEventUseCase: DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService())),
             noticeId: noticeId,
             boardId: boardId

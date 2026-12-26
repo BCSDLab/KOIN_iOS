@@ -18,6 +18,7 @@ final class NoticeDataViewModel: ViewModelProtocol {
     }
     enum Output {
         case updateNoticeData(NoticeDataInfo)
+        case updateAISummary(NoticeAISummary)
         case updatePopularArticles([NoticeArticleDto])
         case updateActivityIndictor(Bool, String?, URL?)
         case showToast(String)
@@ -26,6 +27,7 @@ final class NoticeDataViewModel: ViewModelProtocol {
     private let fetchNoticeDataUseCase: FetchNoticeDataUseCase
     private let fetchHotNoticeArticlesUseCase: FetchHotNoticeArticlesUseCase
     private let downloadNoticeAttachmentUseCase: DownloadNoticeAttachmentsUseCase
+    private let summarizeNoticeUseCase: SummarizeNoticeUseCase
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
     private let outputSubject = PassthroughSubject<Output, Never>()
     private var subscriptions = Set<AnyCancellable>()
@@ -38,6 +40,7 @@ final class NoticeDataViewModel: ViewModelProtocol {
         fetchNoticeDataUseCase: FetchNoticeDataUseCase,
         fetchHotNoticeArticlesUseCase: FetchHotNoticeArticlesUseCase,
         downloadNoticeAttachmentUseCase: DownloadNoticeAttachmentsUseCase,
+        summarizeNoticeUseCase: SummarizeNoticeUseCase,
         logAnalyticsEventUseCase: LogAnalyticsEventUseCase,
         noticeId: Int,
         boardId: Int
@@ -45,6 +48,7 @@ final class NoticeDataViewModel: ViewModelProtocol {
         self.fetchNoticeDataUseCase = fetchNoticeDataUseCase
         self.fetchHotNoticeArticlesUseCase = fetchHotNoticeArticlesUseCase
         self.downloadNoticeAttachmentUseCase = downloadNoticeAttachmentUseCase
+        self.summarizeNoticeUseCase = summarizeNoticeUseCase
         self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
         self.noticeId = noticeId
         self.boardId = boardId
@@ -79,8 +83,15 @@ extension NoticeDataViewModel {
             receiveValue: { [weak self] noticeData in
                 self?.outputSubject.send(.updateNoticeData(noticeData))
                 self?.outputSubject.send(.updateActivityIndictor(false, nil, nil))
+                self?.summarizeNotice(noticeData)
             }
         ).store(in: &subscriptions)
+    }
+    
+    private func summarizeNotice(_ noticeData: NoticeDataInfo) {
+        summarizeNoticeUseCase.execute(title: noticeData.title, html: noticeData.rawContent).sink { [weak self] summary in
+            self?.outputSubject.send(.updateAISummary(summary))
+        }.store(in: &subscriptions)
     }
     
     private func getPopularArticle() {

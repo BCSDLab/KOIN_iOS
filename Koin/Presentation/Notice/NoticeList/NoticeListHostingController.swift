@@ -47,7 +47,10 @@ extension NoticeListHostingController {
         let downloadNoticeAttachmentUseCase = DefaultDownloadNoticeAttachmentsUseCase(noticeRepository: noticeListRepository)
         let fetchHotNoticeArticlesUseCase = DefaultFetchHotNoticeArticlesUseCase(noticeListRepository: noticeListRepository)
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let viewModel = NoticeDataViewModel(fetchNoticeDataUseCase: fetchNoticeDataUseCase, fetchHotNoticeArticlesUseCase: fetchHotNoticeArticlesUseCase, downloadNoticeAttachmentUseCase: downloadNoticeAttachmentUseCase, logAnalyticsEventUseCase: logAnalyticsEventUseCase, noticeId: noticeId, boardId: boardId)
+        let noticeSummaryService = DefaultNoticeSummaryService()
+        let noticeSummaryRepository = DefaultNoticeSummaryRepository(service: noticeSummaryService)
+        let summarizeNoticeUseCase = DefaultSummarizeNoticeUseCase(noticeSummaryRepository: noticeSummaryRepository)
+        let viewModel = NoticeDataViewModel(fetchNoticeDataUseCase: fetchNoticeDataUseCase, fetchHotNoticeArticlesUseCase: fetchHotNoticeArticlesUseCase, downloadNoticeAttachmentUseCase: downloadNoticeAttachmentUseCase, summarizeNoticeUseCase: summarizeNoticeUseCase, logAnalyticsEventUseCase: logAnalyticsEventUseCase, noticeId: noticeId, boardId: boardId)
         let noticeDataVc = NoticeDataViewController(viewModel: viewModel)
         navigationController?.pushViewController(noticeDataVc, animated: true)
     }

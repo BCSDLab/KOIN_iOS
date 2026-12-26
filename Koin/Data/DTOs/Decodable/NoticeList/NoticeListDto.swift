@@ -26,7 +26,6 @@ struct NoticeArticleDto: Decodable, Equatable {
     let boardId: Int
     let title: String?
     let content: String?
-    let aiSummary: NoticeAISummaryDto?
     let author: String?
     let hit: Int?
     let url: String?
@@ -40,7 +39,6 @@ struct NoticeArticleDto: Decodable, Equatable {
         case id
         case boardId = "board_id"
         case title, content, author, hit, url, attachments
-        case aiSummary = "ai_summary"
         case prevId = "prev_id"
         case nextId = "next_id"
         case registeredAt = "registered_at"
@@ -72,12 +70,12 @@ extension NoticeListDto {
 }
 
 extension NoticeArticleDto {
-    func toDomain() -> NoticeDataInfo {
+    func toDomain(rawContent: String?) -> NoticeDataInfo {
         return NoticeDataInfo(
             title: title ?? "",
             boardId: boardId,
-            aiSummary: aiSummary?.toDomain() ?? NoticeAISummary(status: .unavailable, items: []),
             content: content ?? "",
+            rawContent: rawContent ?? "",
             author: author ?? "-",
             hit: hit,
             prevId: prevId,
@@ -100,7 +98,6 @@ extension NoticeArticleDto {
             boardId: boardId,
             title: newTitle,
             content: modifyFontInHtml(html: content ?? ""),
-            aiSummary: aiSummary,
             author: author,
             hit: hit,
             url: url,

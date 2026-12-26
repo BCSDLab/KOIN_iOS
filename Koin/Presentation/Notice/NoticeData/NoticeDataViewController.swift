@@ -145,6 +145,8 @@ final class NoticeDataViewController: UIViewController, UIGestureRecognizerDeleg
             switch output {
             case let .updateNoticeData(noticeData):
                 self?.updateNoticeData(noticeData: noticeData)
+            case let .updateAISummary(summary):
+                self?.aiSummaryViewHostingController.configure(summary: summary)
             case let .updatePopularArticles(notices):
                 self?.updatePopularArticle(notices: notices)
             case let .updateActivityIndictor(isStarted, fileName, downloadedPath):
@@ -213,7 +215,10 @@ extension NoticeDataViewController {
         let downloadNoticeAttachmentUseCase = DefaultDownloadNoticeAttachmentsUseCase(noticeRepository: noticeListRepository)
         let fetchHotNoticeArticlesUseCase = DefaultFetchHotNoticeArticlesUseCase(noticeListRepository: noticeListRepository)
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let viewModel = NoticeDataViewModel(fetchNoticeDataUseCase: fetchNoticeDataUseCase, fetchHotNoticeArticlesUseCase: fetchHotNoticeArticlesUseCase, downloadNoticeAttachmentUseCase: downloadNoticeAttachmentUseCase, logAnalyticsEventUseCase: logAnalyticsEventUseCase, noticeId: noticeId, boardId: boardId)
+        let noticeSummaryService = DefaultNoticeSummaryService()
+        let noticeSummaryRepository = DefaultNoticeSummaryRepository(service: noticeSummaryService)
+        let summarizeNoticeUseCase = DefaultSummarizeNoticeUseCase(noticeSummaryRepository: noticeSummaryRepository)
+        let viewModel = NoticeDataViewModel(fetchNoticeDataUseCase: fetchNoticeDataUseCase, fetchHotNoticeArticlesUseCase: fetchHotNoticeArticlesUseCase, downloadNoticeAttachmentUseCase: downloadNoticeAttachmentUseCase, summarizeNoticeUseCase: summarizeNoticeUseCase, logAnalyticsEventUseCase: logAnalyticsEventUseCase, noticeId: noticeId, boardId: boardId)
         let noticeDataVc = NoticeDataViewController(viewModel: viewModel)
         self.navigationController?.pushViewController(noticeDataVc, animated: true)
     }
@@ -282,8 +287,6 @@ extension NoticeDataViewController {
                 urlRedirectButton.isHidden = true
             }
         }
-        
-        aiSummaryViewHostingController.configure(summary: noticeData.aiSummary)
     }
     
     private func updatePopularArticle(notices: [NoticeArticleDto]) {

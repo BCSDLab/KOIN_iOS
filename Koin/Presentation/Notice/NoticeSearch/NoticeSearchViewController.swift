@@ -165,10 +165,14 @@ final class NoticeSearchViewController: UIViewController, UIGestureRecognizerDel
         let downloadNoticeAttachmentUseCase = DefaultDownloadNoticeAttachmentsUseCase(noticeRepository: noticeListRepository)
         let fetchHotNoticeArticlesUseCase = DefaultFetchHotNoticeArticlesUseCase(noticeListRepository: noticeListRepository)
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
+        let noticeSummaryService = DefaultNoticeSummaryService()
+        let noticeSummaryRepository = DefaultNoticeSummaryRepository(service: noticeSummaryService)
+        let summarizeNoticeUseCase = DefaultSummarizeNoticeUseCase(noticeSummaryRepository: noticeSummaryRepository)
         let viewModel = NoticeDataViewModel(
             fetchNoticeDataUseCase: fetchNoticeDataUseCase,
             fetchHotNoticeArticlesUseCase: fetchHotNoticeArticlesUseCase,
             downloadNoticeAttachmentUseCase: downloadNoticeAttachmentUseCase,
+            summarizeNoticeUseCase: summarizeNoticeUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
             noticeId: noticeId,
             boardId: boardId
