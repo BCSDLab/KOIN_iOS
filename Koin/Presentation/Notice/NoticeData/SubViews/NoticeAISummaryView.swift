@@ -10,6 +10,7 @@ import SwiftUI
 final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISummaryView> {
     
     // MARK: - Initializer
+    
     init() {
         super.init(rootView: NoticeAISummaryView(summary: .init(status: .loading, items: [])))
     }
@@ -18,6 +19,7 @@ final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISu
     }
     
     // MARK: - Public
+    
     func configure(summary: NoticeAISummary) {
         rootView = NoticeAISummaryView(summary: summary)
     }
@@ -26,14 +28,17 @@ final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISu
 struct NoticeAISummaryView: View {
     
     // MARK: - Properties
+    
     let summary: NoticeAISummary
     
     // MARK: - Initializer
+    
     init(summary: NoticeAISummary) {
         self.summary = summary
     }
     
     // MARK: - Body
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
@@ -44,9 +49,15 @@ struct NoticeAISummaryView: View {
             case .success:
                 successView
             case .pending:
-                pendingView
+                messageView("요약중...")
             case .unavailable:
-                unavailableView
+                messageView("요약할 내용이 없어요.")
+            case .deviceNotSupported:
+                messageView("이 기기에서는 AI 요약을 지원하지 않아요.")
+            case .appleIntelligenceDisabled:
+                messageView("설정에서 Apple Intelligence를 켜면 AI 요약을 볼 수 있어요.")
+            case .modelNotReady:
+                messageView("AI 요약을 준비하고 있어요. 잠시 후 다시 확인해주세요.")
             }
         }
         .padding(.vertical, 12)
@@ -69,28 +80,14 @@ struct NoticeAISummaryView: View {
     }
     
     @ViewBuilder
-    var pendingView: some View {
+    private func messageView(_ message: String) -> some View {
         HStack(alignment: .center, spacing: 0) {
             Spacer()
             
-            Text("요약중...")
+            Text(message)
                 .font(.appFont(.pretendardRegular, size: 14))
                 .foregroundStyle(Color.appColor(.neutral500))
-                .frame(minHeight: 22)
-            
-            Spacer()
-        }
-        .padding(EdgeInsets(top: 40, leading: 0, bottom: 52, trailing: 0))
-    }
-    
-    @ViewBuilder
-    var unavailableView: some View {
-        HStack(alignment: .center, spacing: 0) {
-            Spacer()
-            
-            Text("요약할 내용이 없어요.")
-                .font(.appFont(.pretendardRegular, size: 14))
-                .foregroundStyle(Color.appColor(.neutral500))
+                .multilineTextAlignment(.center)
                 .frame(minHeight: 22)
             
             Spacer()

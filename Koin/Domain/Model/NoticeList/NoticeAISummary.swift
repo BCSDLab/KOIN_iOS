@@ -26,6 +26,9 @@ enum NoticeAISummaryStatus {
     case success
     case pending
     case unavailable
+    case deviceNotSupported
+    case appleIntelligenceDisabled
+    case modelNotReady
 }
 
 extension NoticeAISummaryItem {
