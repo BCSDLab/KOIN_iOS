@@ -5,14 +5,20 @@
 //  Created by 홍기정 on 8/11/26.
 //
 
+import Combine
 import SwiftUI
 
-final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISummaryView> {
+final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISummaryView>, HostingControllerProtocol {
+    
+    // MARK: - Properties
+    
+    let tapSummarizePublisher = PassthroughSubject<Void, Never>()
     
     // MARK: - Initializer
     
     init() {
         super.init(rootView: NoticeAISummaryView(summary: .init(status: .loading, items: [])))
+        bindAction(to: rootView)
     }
     @MainActor @preconcurrency required dynamic init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
@@ -21,15 +27,26 @@ final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISu
     // MARK: - Public
     
     func configure(summary: NoticeAISummary) {
-        rootView = NoticeAISummaryView(summary: summary)
+        rootView.summary = summary
+    }
+    
+    func execute(action: RootView.Action) {
+        switch action {
+        case .summarize: tapSummarizePublisher.send()
+        }
     }
 }
 
-struct NoticeAISummaryView: View {
+struct NoticeAISummaryView: ActionBindableView {
+    
+    enum Action {
+        case summarize
+    }
     
     // MARK: - Properties
     
-    let summary: NoticeAISummary
+    var summary: NoticeAISummary
+    var sendAction: ((Action) -> Void) = { _ in }
     
     // MARK: - Initializer
     
@@ -44,7 +61,7 @@ struct NoticeAISummaryView: View {
             header
             
             switch summary.status {
-            case .loading:
+            case .loading, .ready:
                 EmptyView()
             case .success:
                 successView
@@ -52,6 +69,10 @@ struct NoticeAISummaryView: View {
                 messageView("요약중...")
             case .unavailable:
                 messageView("요약할 내용이 없어요.")
+            case .failed:
+                messageView("게시글 요약에 실패했어요.")
+            case .temporarilyUnavailable:
+                messageView("일시적으로 AI 요약 기능을 사용할 수 없어요.\n잠시 후 다시 시도해 주세요.")
             case .deviceNotSupported:
                 messageView("이 기기에서는 AI 요약을 지원하지 않아요.")
             case .appleIntelligenceDisabled:
@@ -75,8 +96,35 @@ struct NoticeAISummaryView: View {
             Image.appImage(asset: .noticeAISummary)
             
             Spacer()
+            
+            switch summary.status {
+            case .ready:
+                summarizeButton("요약하기")
+            case .failed:
+                summarizeButton("다시 시도")
+            default:
+                EmptyView()
+            }
         }
         .frame(height: 22)
+    }
+    
+    private func summarizeButton(_ title: String) -> some View {
+        Button {
+            sendAction(.summarize)
+        } label: {
+            Text(title)
+                .font(.appFont(.pretendardSemiBold, size: 13))
+                .foregroundStyle(Color.appColor(.new700))
+                .frame(width: 96, height: 22)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 5)
+                        .stroke(Color.appColor(.new700), lineWidth: 0.5)
+                }
+                // 버튼 높이가 22라서 터치 영역만 44로 넓힌다.
+                .contentShape(Rectangle().inset(by: -11))
+        }
+        .buttonStyle(.plain)
     }
     
     @ViewBuilder

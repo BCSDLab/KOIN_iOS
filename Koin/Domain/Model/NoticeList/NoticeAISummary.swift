@@ -23,9 +23,12 @@ struct NoticeAISummaryItem: Identifiable {
 
 enum NoticeAISummaryStatus {
     case loading
+    case ready
     case success
     case pending
     case unavailable
+    case failed
+    case temporarilyUnavailable
     case deviceNotSupported
     case appleIntelligenceDisabled
     case modelNotReady

@@ -8,6 +8,7 @@
 import Combine
 
 protocol SummarizeNoticeUseCase {
+    func prepare(html: String) -> NoticeAISummary
     func execute(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never>
 }
 
@@ -17,6 +18,10 @@ final class DefaultSummarizeNoticeUseCase: SummarizeNoticeUseCase {
     
     init(noticeSummaryRepository: NoticeSummaryRepository) {
         self.noticeSummaryRepository = noticeSummaryRepository
+    }
+    
+    func prepare(html: String) -> NoticeAISummary {
+        return noticeSummaryRepository.prepareSummary(html: html)
     }
     
     func execute(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never> {

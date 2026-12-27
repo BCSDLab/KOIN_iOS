@@ -11,6 +11,7 @@ import FoundationModels
 import SwiftSoup
 
 protocol NoticeSummaryService {
+    func prepareSummary(html: String) -> NoticeAISummary
     func summarizeNotice(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never>
 }
 
@@ -19,19 +20,23 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
     // ponytail: 컨텍스트 한도(4,096 토큰)에 맞춰 앞부분만 요약한다. 긴 공지의 뒷부분이 중요해지면 나눠서 요약한다.
     static let maxTextLength = 2500
     
-    func summarizeNotice(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never> {
+    func prepareSummary(html: String) -> NoticeAISummary {
         guard #available(iOS 26.0, *) else {
-            return Just(NoticeAISummary(status: .deviceNotSupported, items: [])).eraseToAnyPublisher()
+            return NoticeAISummary(status: .deviceNotSupported, items: [])
         }
         if case let .unavailable(reason) = SystemLanguageModel.default.availability {
-            return Just(NoticeAISummary(status: Self.status(for: reason), items: [])).eraseToAnyPublisher()
+            return NoticeAISummary(status: Self.status(for: reason), items: [])
+        }
+        return NoticeAISummary(status: Self.extractText(from: html).isEmpty ? .unavailable : .ready, items: [])
+    }
+    
+    func summarizeNotice(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never> {
+        let preparedSummary = prepareSummary(html: html)
+        guard #available(iOS 26.0, *), preparedSummary.status == .ready else {
+            return Just(preparedSummary).eraseToAnyPublisher()
         }
         
         let text = Self.extractText(from: html)
-        guard !text.isEmpty else {
-            return Just(NoticeAISummary(status: .unavailable, items: [])).eraseToAnyPublisher()
-        }
-        
         let summary = Deferred {
             var task: Task<Void, Never>?
             return Future<NoticeAISummary, Never> { promise in
@@ -82,6 +87,31 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
     }
     
     @available(iOS 26.0, *)
+    static func status(for error: Error) -> NoticeAISummaryStatus {
+        // iOS 27부터 오류 타입이 바뀌었다. Xcode 26 SDK에는 새 타입이 없어 컴파일러 버전으로 구분한다.
+        #if compiler(>=6.4)
+        if #available(iOS 27.0, *) {
+            switch error {
+            case LanguageModelError.rateLimited, LanguageModelError.timeout,
+                LanguageModelSession.Error.concurrentRequests,
+                SystemLanguageModel.Error.assetsUnavailable:
+                return .temporarilyUnavailable
+            default:
+                break
+            }
+        }
+        #endif
+        switch error {
+        case LanguageModelSession.GenerationError.rateLimited,
+            LanguageModelSession.GenerationError.concurrentRequests,
+            LanguageModelSession.GenerationError.assetsUnavailable:
+            return .temporarilyUnavailable
+        default:
+            return .failed
+        }
+    }
+    
+    @available(iOS 26.0, *)
     private static func summarize(title: String, text: String) async -> NoticeAISummary {
         let session = LanguageModelSession(instructions: """
             당신은 대학교 공지사항을 요약합니다.
@@ -97,7 +127,7 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
             )
             return makeSummary(from: response.content.items.map { ($0.icon, $0.text) })
         } catch {
-            return NoticeAISummary(status: .unavailable, items: [])
+            return NoticeAISummary(status: status(for: error), items: [])
         }
     }
 }

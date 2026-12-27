@@ -156,6 +156,10 @@ final class NoticeDataViewController: UIViewController, UIGestureRecognizerDeleg
             }
         }.store(in: &subscriptions)
         
+        aiSummaryViewHostingController.tapSummarizePublisher.sink { [weak self] in
+            self?.inputSubject.send(.summarizeNotice)
+        }.store(in: &subscriptions)
+        
         hotNoticeArticlesTableView.tapHotArticlePublisher.sink { [weak self] noticeId, noticeTitle, boardId in
             self?.navigateToOtherNoticeDataPage(noticeId: noticeId, boardId: boardId)
             self?.inputSubject.send(.logEvent(EventParameter.EventLabel.Notice.noticeDetailNoticeDetailPopularPostEntryClick, noticeId))

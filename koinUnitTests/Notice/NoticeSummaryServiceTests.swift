@@ -61,4 +61,30 @@ struct NoticeSummaryServiceTests {
         #expect(DefaultNoticeSummaryService.status(for: .appleIntelligenceNotEnabled) == .appleIntelligenceDisabled)
         #expect(DefaultNoticeSummaryService.status(for: .modelNotReady) == .modelNotReady)
     }
+
+    @available(iOS 26.0, *)
+    @Test("잠시 후 풀리는 오류만 일시적 사용불가로 구분한다")
+    func 잠시_후_풀리는_오류만_일시적_사용불가로_구분한다() {
+        typealias GenerationError = LanguageModelSession.GenerationError
+        let context = GenerationError.Context(debugDescription: "")
+
+        #expect(DefaultNoticeSummaryService.status(for: GenerationError.rateLimited(context)) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.status(for: GenerationError.concurrentRequests(context)) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.status(for: GenerationError.assetsUnavailable(context)) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.status(for: GenerationError.guardrailViolation(context)) == .failed)
+        #expect(DefaultNoticeSummaryService.status(for: GenerationError.exceededContextWindowSize(context)) == .failed)
+    }
+
+    #if compiler(>=6.4)
+    @available(iOS 27.0, *)
+    @Test("iOS 27 오류 타입도 같은 기준으로 구분한다")
+    func iOS_27_오류_타입도_같은_기준으로_구분한다() {
+        let rateLimited = LanguageModelError.rateLimited(.init(resetDate: nil, debugDescription: ""))
+        let contextSizeExceeded = LanguageModelError.contextSizeExceeded(.init(contextSize: 0, tokenCount: 0, debugDescription: ""))
+
+        #expect(DefaultNoticeSummaryService.status(for: rateLimited) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.status(for: LanguageModelSession.Error.concurrentRequests) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.status(for: contextSizeExceeded) == .failed)
+    }
+    #endif
 }
