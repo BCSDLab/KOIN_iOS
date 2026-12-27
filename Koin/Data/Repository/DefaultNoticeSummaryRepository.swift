@@ -15,11 +15,15 @@ final class DefaultNoticeSummaryRepository: NoticeSummaryRepository {
         self.service = service
     }
     
-    func prepareSummary(html: String) -> NoticeAISummary {
-        return service.prepareSummary(html: html)
+    func checkAvailability() -> NoticeSummaryError? {
+        return service.checkAvailability()
     }
     
-    func summarizeNotice(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never> {
+    func hasContent(html: String) -> Bool {
+        return service.hasContent(html: html)
+    }
+    
+    func summarizeNotice(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
         return service.summarizeNotice(title: title, html: html)
     }
 }

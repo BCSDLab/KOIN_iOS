@@ -8,6 +8,14 @@
 import Combine
 import SwiftUI
 
+enum NoticeAISummaryState: Equatable {
+    case loading
+    case ready
+    case pending
+    case success([NoticeAISummaryItem])
+    case failure(NoticeSummaryError)
+}
+
 final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISummaryView>, HostingControllerProtocol {
     
     // MARK: - Properties
@@ -17,7 +25,7 @@ final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISu
     // MARK: - Initializer
     
     init() {
-        super.init(rootView: NoticeAISummaryView(summary: .init(status: .loading, items: [])))
+        super.init(rootView: NoticeAISummaryView(state: .loading))
         bindAction(to: rootView)
     }
     @MainActor @preconcurrency required dynamic init?(coder aDecoder: NSCoder) {
@@ -26,8 +34,8 @@ final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISu
     
     // MARK: - Public
     
-    func configure(summary: NoticeAISummary) {
-        rootView.summary = summary
+    func configure(state: NoticeAISummaryState) {
+        rootView.state = state
     }
     
     func execute(action: RootView.Action) {
@@ -45,13 +53,13 @@ struct NoticeAISummaryView: ActionBindableView {
     
     // MARK: - Properties
     
-    var summary: NoticeAISummary
+    var state: NoticeAISummaryState
     var sendAction: ((Action) -> Void) = { _ in }
     
     // MARK: - Initializer
     
-    init(summary: NoticeAISummary) {
-        self.summary = summary
+    init(state: NoticeAISummaryState) {
+        self.state = state
     }
     
     // MARK: - Body
@@ -60,25 +68,17 @@ struct NoticeAISummaryView: ActionBindableView {
         VStack(alignment: .leading, spacing: 8) {
             header
             
-            switch summary.status {
+            switch state {
             case .loading, .ready:
                 EmptyView()
-            case .success:
-                successView
             case .pending:
                 messageView("요약중...")
-            case .unavailable:
+            case let .success(items) where items.isEmpty:
                 messageView("요약할 내용이 없어요.")
-            case .failed:
-                messageView("게시글 요약에 실패했어요.")
-            case .temporarilyUnavailable:
-                messageView("일시적으로 AI 요약 기능을 사용할 수 없어요.\n잠시 후 다시 시도해 주세요.")
-            case .deviceNotSupported:
-                messageView("이 기기에서는 AI 요약을 지원하지 않아요.")
-            case .appleIntelligenceDisabled:
-                messageView("설정에서 Apple Intelligence를 켜면 AI 요약을 볼 수 있어요.")
-            case .modelNotReady:
-                messageView("AI 요약을 준비하고 있어요. 잠시 후 다시 확인해주세요.")
+            case let .success(items):
+                successView(items)
+            case let .failure(error):
+                messageView(message(for: error))
             }
         }
         .padding(.vertical, 12)
@@ -97,10 +97,10 @@ struct NoticeAISummaryView: ActionBindableView {
             
             Spacer()
             
-            switch summary.status {
+            switch state {
             case .ready:
                 summarizeButton("요약하기")
-            case .failed:
+            case .failure(.failed):
                 summarizeButton("다시 시도")
             default:
                 EmptyView()
@@ -121,7 +121,6 @@ struct NoticeAISummaryView: ActionBindableView {
                     RoundedRectangle(cornerRadius: 5)
                         .stroke(Color.appColor(.new700), lineWidth: 0.5)
                 }
-                // 버튼 높이가 22라서 터치 영역만 44로 넓힌다.
                 .contentShape(Rectangle().inset(by: -11))
         }
         .buttonStyle(.plain)
@@ -143,10 +142,24 @@ struct NoticeAISummaryView: ActionBindableView {
         .padding(EdgeInsets(top: 40, leading: 0, bottom: 52, trailing: 0))
     }
     
-    @ViewBuilder
-    var successView: some View {
+    private func message(for error: NoticeSummaryError) -> String {
+        switch error {
+        case .failed:
+            return "게시글 요약에 실패했어요."
+        case .temporarilyUnavailable:
+            return "일시적으로 AI 요약 기능을 사용할 수 없어요.\n잠시 후 다시 시도해 주세요."
+        case .deviceNotSupported:
+            return "이 기기에서는 AI 요약을 지원하지 않아요."
+        case .appleIntelligenceDisabled:
+            return "설정에서 Apple Intelligence를 켜면 AI 요약을 볼 수 있어요."
+        case .modelNotReady:
+            return "AI 요약을 준비하고 있어요. 잠시 후 다시 확인해주세요."
+        }
+    }
+    
+    private func successView(_ items: [NoticeAISummaryItem]) -> some View {
         VStack(alignment: .leading, spacing: 22) {
-            ForEach(summary.items) { item in
+            ForEach(items) { item in
                 Text(item.attributedString)
                     .linespacing(fontSize: 14, percent: 160)
             }

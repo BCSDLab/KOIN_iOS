@@ -145,8 +145,8 @@ final class NoticeDataViewController: UIViewController, UIGestureRecognizerDeleg
             switch output {
             case let .updateNoticeData(noticeData):
                 self?.updateNoticeData(noticeData: noticeData)
-            case let .updateAISummary(summary):
-                self?.aiSummaryViewHostingController.configure(summary: summary)
+            case let .updateAISummary(state):
+                self?.aiSummaryViewHostingController.configure(state: state)
             case let .updatePopularArticles(notices):
                 self?.updatePopularArticle(notices: notices)
             case let .updateActivityIndictor(isStarted, fileName, downloadedPath):

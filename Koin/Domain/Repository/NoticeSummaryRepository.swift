@@ -8,6 +8,7 @@
 import Combine
 
 protocol NoticeSummaryRepository {
-    func prepareSummary(html: String) -> NoticeAISummary
-    func summarizeNotice(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never>
+    func checkAvailability() -> NoticeSummaryError?
+    func hasContent(html: String) -> Bool
+    func summarizeNotice(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError>
 }

@@ -13,25 +13,42 @@ import Testing
 @Suite("NoticeDataViewModel - AI 요약")
 struct NoticeDataViewModelSummaryTests {
 
+    private let items = [NoticeAISummaryItem(icon: "📅", text: "3월 2일까지 신청해요.")]
+
     @Test("버튼을 누르기 전에는 요약하지 않고, 실패하면 다시 시도할 수 있다")
     func 버튼을_눌러야_요약하고_실패하면_다시_시도할_수_있다() {
-        let summarizeNoticeUseCase = StubSummarizeNoticeUseCase(results: [.failed, .success])
-        let viewModel = makeNoticeDataViewModel(summarizeNoticeUseCase: summarizeNoticeUseCase)
+        let useCase = StubSummarizeNoticeUseCase(results: [.failure(.failed), .failure(.failed), .success(items)])
+        let failed = NoticeAISummaryState.failure(.failed)
+
+        #expect(states(useCase: useCase, tapCount: 0) == [.ready])
+        #expect(states(useCase: useCase, tapCount: 3) == [
+            .ready, .pending, failed, .pending, failed, .pending, .success(items)
+        ])
+    }
+
+    @Test("사용할 수 없는 기기에서는 요약 전에 사유를 보여준다", arguments: [
+        NoticeSummaryError.deviceNotSupported, .appleIntelligenceDisabled, .modelNotReady
+    ])
+    func 사용할_수_없으면_요약_전에_사유를_보여준다(error: NoticeSummaryError) {
+        #expect(states(useCase: StubSummarizeNoticeUseCase(availabilityError: error), tapCount: 0) == [.failure(error)])
+    }
+
+    @Test("요약할 내용이 없는 공지는 빈 결과를 보여준다")
+    func 요약할_내용이_없으면_빈_결과를_보여준다() {
+        #expect(states(useCase: StubSummarizeNoticeUseCase(hasContent: false), tapCount: 0) == [.success([])])
+    }
+
+    private func states(useCase: SummarizeNoticeUseCase, tapCount: Int) -> [NoticeAISummaryState] {
+        let viewModel = makeNoticeDataViewModel(summarizeNoticeUseCase: useCase)
         let input = PassthroughSubject<NoticeDataViewModel.Input, Never>()
-        var statuses: [NoticeAISummaryStatus] = []
+        var states: [NoticeAISummaryState] = []
         let subscription = viewModel.transform(with: input.eraseToAnyPublisher()).sink {
-            if case let .updateAISummary(summary) = $0 { statuses.append(summary.status) }
+            if case let .updateAISummary(state) = $0 { states.append(state) }
         }
-
         input.send(.getNoticeData)
-        #expect(statuses == [.ready])
-
-        input.send(.summarizeNotice)
-        #expect(statuses == [.ready, .pending, .failed])
-
-        input.send(.summarizeNotice)
-        #expect(statuses == [.ready, .pending, .failed, .pending, .success])
+        (0..<tapCount).forEach { _ in input.send(.summarizeNotice) }
         subscription.cancel()
+        return states
     }
 }
 
@@ -48,20 +65,30 @@ private func makeNoticeDataViewModel(summarizeNoticeUseCase: SummarizeNoticeUseC
 }
 
 private final class StubSummarizeNoticeUseCase: SummarizeNoticeUseCase {
-    private var results: [NoticeAISummaryStatus]
+    private let availabilityError: NoticeSummaryError?
+    private let hasContent: Bool
+    private var results: [Result<[NoticeAISummaryItem], NoticeSummaryError>]
 
-    init(results: [NoticeAISummaryStatus]) {
+    init(
+        availabilityError: NoticeSummaryError? = nil,
+        hasContent: Bool = true,
+        results: [Result<[NoticeAISummaryItem], NoticeSummaryError>] = []
+    ) {
+        self.availabilityError = availabilityError
+        self.hasContent = hasContent
         self.results = results
     }
 
-    func prepare(html: String) -> NoticeAISummary {
-        NoticeAISummary(status: .ready, items: [])
+    func checkAvailability() -> NoticeSummaryError? {
+        availabilityError
     }
 
-    func execute(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never> {
-        [.pending, results.removeFirst()].publisher
-            .map { NoticeAISummary(status: $0, items: []) }
-            .eraseToAnyPublisher()
+    func hasContent(html: String) -> Bool {
+        hasContent
+    }
+
+    func execute(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
+        results.removeFirst().publisher.eraseToAnyPublisher()
     }
 }
 

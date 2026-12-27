@@ -46,12 +46,12 @@ struct NoticeSummaryServiceTests {
     }
 
     @Test("이미지만 있는 공지도 요약할 수 있다", arguments: [
-        ("<p>본문</p>", NoticeAISummaryStatus.ready),
-        ("<img src=\"https://koreatech.ac.kr/a.png\">", .ready),
-        ("<p> </p>", .unavailable)
+        ("<p>본문</p>", true),
+        ("<img src=\"https://koreatech.ac.kr/a.png\">", true),
+        ("<p> </p>", false)
     ])
-    func 이미지만_있는_공지도_요약할_수_있다(html: String, expected: NoticeAISummaryStatus) {
-        #expect(DefaultNoticeSummaryService.contentStatus(of: html) == expected)
+    func 이미지만_있는_공지도_요약할_수_있다(html: String, expected: Bool) {
+        #expect(DefaultNoticeSummaryService().hasContent(html: html) == expected)
     }
 
     @Test("글자가 없는 이미지는 빈 문자열이다")
@@ -82,23 +82,17 @@ struct NoticeSummaryServiceTests {
 
     @Test("빈 문장은 결과에서 제외한다")
     func 빈_문장은_결과에서_제외한다() {
-        let summary = DefaultNoticeSummaryService.makeSummary(from: [("📅", "3월 2일까지 신청해요."), ("📍", " ")])
+        let items = DefaultNoticeSummaryService.makeItems(from: [("📅", "3월 2일까지 신청해요."), ("📍", " ")])
 
-        #expect(summary.status == .success)
-        #expect(summary.items.map(\.icon) == ["📅"])
-    }
-
-    @Test("생성된 문장이 없으면 unavailable이다")
-    func 생성된_문장이_없으면_unavailable이다() {
-        #expect(DefaultNoticeSummaryService.makeSummary(from: []).status == .unavailable)
+        #expect(items == [NoticeAISummaryItem(icon: "📅", text: "3월 2일까지 신청해요.")])
     }
 
     @available(iOS 26.0, *)
-    @Test("사용할 수 없는 사유를 상태로 구분한다")
-    func 사용할_수_없는_사유를_상태로_구분한다() {
-        #expect(DefaultNoticeSummaryService.status(for: .deviceNotEligible) == .deviceNotSupported)
-        #expect(DefaultNoticeSummaryService.status(for: .appleIntelligenceNotEnabled) == .appleIntelligenceDisabled)
-        #expect(DefaultNoticeSummaryService.status(for: .modelNotReady) == .modelNotReady)
+    @Test("사용할 수 없는 사유를 오류로 구분한다")
+    func 사용할_수_없는_사유를_오류로_구분한다() {
+        #expect(DefaultNoticeSummaryService.summaryError(for: .deviceNotEligible) == .deviceNotSupported)
+        #expect(DefaultNoticeSummaryService.summaryError(for: .appleIntelligenceNotEnabled) == .appleIntelligenceDisabled)
+        #expect(DefaultNoticeSummaryService.summaryError(for: .modelNotReady) == .modelNotReady)
     }
 
     @available(iOS 26.0, *)
@@ -107,11 +101,11 @@ struct NoticeSummaryServiceTests {
         typealias GenerationError = LanguageModelSession.GenerationError
         let context = GenerationError.Context(debugDescription: "")
 
-        #expect(DefaultNoticeSummaryService.status(for: GenerationError.rateLimited(context)) == .temporarilyUnavailable)
-        #expect(DefaultNoticeSummaryService.status(for: GenerationError.concurrentRequests(context)) == .temporarilyUnavailable)
-        #expect(DefaultNoticeSummaryService.status(for: GenerationError.assetsUnavailable(context)) == .temporarilyUnavailable)
-        #expect(DefaultNoticeSummaryService.status(for: GenerationError.guardrailViolation(context)) == .failed)
-        #expect(DefaultNoticeSummaryService.status(for: GenerationError.exceededContextWindowSize(context)) == .failed)
+        #expect(DefaultNoticeSummaryService.summaryError(for: GenerationError.rateLimited(context)) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.summaryError(for: GenerationError.concurrentRequests(context)) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.summaryError(for: GenerationError.assetsUnavailable(context)) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.summaryError(for: GenerationError.guardrailViolation(context)) == .failed)
+        #expect(DefaultNoticeSummaryService.summaryError(for: GenerationError.exceededContextWindowSize(context)) == .failed)
     }
 
     #if compiler(>=6.4)
@@ -121,9 +115,9 @@ struct NoticeSummaryServiceTests {
         let rateLimited = LanguageModelError.rateLimited(.init(resetDate: nil, debugDescription: ""))
         let contextSizeExceeded = LanguageModelError.contextSizeExceeded(.init(contextSize: 0, tokenCount: 0, debugDescription: ""))
 
-        #expect(DefaultNoticeSummaryService.status(for: rateLimited) == .temporarilyUnavailable)
-        #expect(DefaultNoticeSummaryService.status(for: LanguageModelSession.Error.concurrentRequests) == .temporarilyUnavailable)
-        #expect(DefaultNoticeSummaryService.status(for: contextSizeExceeded) == .failed)
+        #expect(DefaultNoticeSummaryService.summaryError(for: rateLimited) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.summaryError(for: LanguageModelSession.Error.concurrentRequests) == .temporarilyUnavailable)
+        #expect(DefaultNoticeSummaryService.summaryError(for: contextSizeExceeded) == .failed)
     }
     #endif
 }

@@ -17,9 +17,10 @@ final class NoticeDataViewModel: ViewModelProtocol {
         case downloadFile(String, String)
         case logEvent(EventLabelType, Any)
     }
+    
     enum Output {
         case updateNoticeData(NoticeDataInfo)
-        case updateAISummary(NoticeAISummary)
+        case updateAISummary(NoticeAISummaryState)
         case updatePopularArticles([NoticeArticleDto])
         case updateActivityIndictor(Bool, String?, URL?)
         case showToast(String)
@@ -95,14 +96,28 @@ extension NoticeDataViewModel {
     
     private func prepareSummary(_ noticeData: NoticeDataInfo) {
         self.noticeData = noticeData
-        outputSubject.send(.updateAISummary(summarizeNoticeUseCase.prepare(html: noticeData.rawContent)))
+        if let error = summarizeNoticeUseCase.checkAvailability() {
+            outputSubject.send(.updateAISummary(.failure(error)))
+        } else if summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) {
+            outputSubject.send(.updateAISummary(.ready))
+        } else {
+            outputSubject.send(.updateAISummary(.success([])))
+        }
     }
     
     private func summarizeNotice() {
         guard let noticeData else { return }
-        summarySubscription = summarizeNoticeUseCase.execute(title: noticeData.title, html: noticeData.rawContent).sink { [weak self] summary in
-            self?.outputSubject.send(.updateAISummary(summary))
-        }
+        outputSubject.send(.updateAISummary(.pending))
+        summarySubscription = summarizeNoticeUseCase.execute(title: noticeData.title, html: noticeData.rawContent).sink(
+            receiveCompletion: { [weak self] completion in
+                if case let .failure(error) = completion {
+                    self?.outputSubject.send(.updateAISummary(.failure(error)))
+                }
+            },
+            receiveValue: { [weak self] items in
+                self?.outputSubject.send(.updateAISummary(.success(items)))
+            }
+        )
     }
     
     private func getPopularArticle() {

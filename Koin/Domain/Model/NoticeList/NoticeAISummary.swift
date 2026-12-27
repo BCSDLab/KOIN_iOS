@@ -7,12 +7,7 @@
 
 import Foundation
 
-struct NoticeAISummary {
-    let status: NoticeAISummaryStatus
-    let items: [NoticeAISummaryItem]
-}
-
-struct NoticeAISummaryItem: Identifiable {
+struct NoticeAISummaryItem: Identifiable, Equatable {
     var id: String {
         icon + text
     }
@@ -21,12 +16,7 @@ struct NoticeAISummaryItem: Identifiable {
     let text: String
 }
 
-enum NoticeAISummaryStatus {
-    case loading
-    case ready
-    case success
-    case pending
-    case unavailable
+enum NoticeSummaryError: Error {
     case failed
     case temporarilyUnavailable
     case deviceNotSupported
