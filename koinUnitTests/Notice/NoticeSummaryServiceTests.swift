@@ -39,14 +39,12 @@ struct NoticeSummaryServiceTests {
         #expect(DefaultNoticeSummaryService.extractText(from: html).count == DefaultNoticeSummaryService.maxTextLength)
     }
 
-    @Test("이모지가 아닌 아이콘은 기본 아이콘으로 바꾸고 빈 문장은 제외한다")
-    func 생성_결과를_정리한다() {
-        let summary = DefaultNoticeSummaryService.makeSummary(from: [
-            ("📅", "3월 2일까지 신청해요."), ("calendar1", "재학생 대상이에요."), ("📍", " ")
-        ])
+    @Test("빈 문장은 결과에서 제외한다")
+    func 빈_문장은_결과에서_제외한다() {
+        let summary = DefaultNoticeSummaryService.makeSummary(from: [("📅", "3월 2일까지 신청해요."), ("📍", " ")])
 
         #expect(summary.status == .success)
-        #expect(summary.items.map(\.icon) == ["📅", "📌"])
+        #expect(summary.items.map(\.icon) == ["📅"])
     }
 
     @Test("생성된 문장이 없으면 unavailable이다")
