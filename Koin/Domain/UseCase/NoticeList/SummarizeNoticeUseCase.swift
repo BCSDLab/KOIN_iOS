@@ -10,7 +10,7 @@ import Combine
 protocol SummarizeNoticeUseCase {
     func checkAvailability() -> NoticeSummaryError?
     func hasContent(html: String) -> Bool
-    func execute(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError>
+    func summarize(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError>
 }
 
 final class DefaultSummarizeNoticeUseCase: SummarizeNoticeUseCase {
@@ -29,7 +29,7 @@ final class DefaultSummarizeNoticeUseCase: SummarizeNoticeUseCase {
         return noticeSummaryRepository.hasContent(html: html)
     }
     
-    func execute(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
+    func summarize(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
         return noticeSummaryRepository.summarizeNotice(title: title, html: html)
     }
 }

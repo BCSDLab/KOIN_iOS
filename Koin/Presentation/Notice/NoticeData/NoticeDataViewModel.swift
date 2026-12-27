@@ -108,7 +108,7 @@ extension NoticeDataViewModel {
     private func summarizeNotice() {
         guard let noticeData else { return }
         outputSubject.send(.updateAISummary(.pending))
-        summarySubscription = summarizeNoticeUseCase.execute(title: noticeData.title, html: noticeData.rawContent).sink(
+        summarySubscription = summarizeNoticeUseCase.summarize(title: noticeData.title, html: noticeData.rawContent).sink(
             receiveCompletion: { [weak self] completion in
                 if case let .failure(error) = completion {
                     self?.outputSubject.send(.updateAISummary(.failure(error)))

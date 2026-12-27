@@ -87,7 +87,7 @@ private final class StubSummarizeNoticeUseCase: SummarizeNoticeUseCase {
         hasContent
     }
 
-    func execute(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
+    func summarize(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
         results.removeFirst().publisher.eraseToAnyPublisher()
     }
 }
