@@ -160,6 +160,11 @@ final class NoticeDataViewController: UIViewController, UIGestureRecognizerDeleg
             self?.inputSubject.send(.summarizeNotice)
         }.store(in: &subscriptions)
         
+        // 설정에서 Apple Intelligence를 켜고 돌아온 경우를 반영한다.
+        NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification).sink { [weak self] _ in
+            self?.inputSubject.send(.refreshSummaryAvailability)
+        }.store(in: &subscriptions)
+        
         hotNoticeArticlesTableView.tapHotArticlePublisher.sink { [weak self] noticeId, noticeTitle, boardId in
             self?.navigateToOtherNoticeDataPage(noticeId: noticeId, boardId: boardId)
             self?.inputSubject.send(.logEvent(EventParameter.EventLabel.Notice.noticeDetailNoticeDetailPopularPostEntryClick, noticeId))

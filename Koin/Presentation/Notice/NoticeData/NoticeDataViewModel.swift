@@ -14,6 +14,7 @@ final class NoticeDataViewModel: ViewModelProtocol {
         case getNoticeData
         case getPopularNotices
         case summarizeNotice
+        case refreshSummaryAvailability
         case downloadFile(String, String)
         case logEvent(EventLabelType, Any)
     }
@@ -67,6 +68,8 @@ final class NoticeDataViewModel: ViewModelProtocol {
                 self?.getPopularArticle()
             case .summarizeNotice:
                 self?.summarizeNotice()
+            case .refreshSummaryAvailability:
+                self?.refreshSummaryAvailability()
             case let .downloadFile(downloadUrl, fileName):
                 self?.downloadFile(downloadUrl: downloadUrl, fileName: fileName)
             case let .logEvent(label, value):
@@ -103,6 +106,12 @@ extension NoticeDataViewModel {
         } else {
             outputSubject.send(.updateAISummary(.success([])))
         }
+    }
+    
+    // 요약을 요청한 뒤에는 진행 중인 요약이나 결과를 덮어쓰지 않는다.
+    private func refreshSummaryAvailability() {
+        guard let noticeData, summarySubscription == nil else { return }
+        prepareSummary(noticeData)
     }
     
     private func summarizeNotice() {

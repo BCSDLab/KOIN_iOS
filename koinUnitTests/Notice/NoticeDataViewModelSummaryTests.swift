@@ -38,6 +38,30 @@ struct NoticeDataViewModelSummaryTests {
         #expect(states(useCase: StubSummarizeNoticeUseCase(hasContent: false), tapCount: 0) == [.success([])])
     }
 
+    @Test("앱으로 돌아오면 요약 전에만 사용 가능 여부를 다시 확인한다")
+    func 앱으로_돌아오면_요약_전에만_다시_확인한다() {
+        let useCase = StubSummarizeNoticeUseCase(availabilityError: .appleIntelligenceDisabled, results: [.success(items)])
+        let viewModel = makeNoticeDataViewModel(summarizeNoticeUseCase: useCase)
+        let input = PassthroughSubject<NoticeDataViewModel.Input, Never>()
+        var states: [NoticeAISummaryState] = []
+        let subscription = viewModel.transform(with: input.eraseToAnyPublisher()).sink {
+            if case let .updateAISummary(state) = $0 { states.append(state) }
+        }
+
+        input.send(.refreshSummaryAvailability)
+        #expect(states.isEmpty)
+
+        input.send(.getNoticeData)
+        useCase.availabilityError = nil
+        input.send(.refreshSummaryAvailability)
+        #expect(states == [.failure(.appleIntelligenceDisabled), .ready])
+
+        input.send(.summarizeNotice)
+        input.send(.refreshSummaryAvailability)
+        #expect(states.suffix(2) == [.pending, .success(items)])
+        subscription.cancel()
+    }
+
     private func states(useCase: SummarizeNoticeUseCase, tapCount: Int) -> [NoticeAISummaryState] {
         let viewModel = makeNoticeDataViewModel(summarizeNoticeUseCase: useCase)
         let input = PassthroughSubject<NoticeDataViewModel.Input, Never>()
@@ -65,7 +89,7 @@ private func makeNoticeDataViewModel(summarizeNoticeUseCase: SummarizeNoticeUseC
 }
 
 private final class StubSummarizeNoticeUseCase: SummarizeNoticeUseCase {
-    private let availabilityError: NoticeSummaryError?
+    var availabilityError: NoticeSummaryError?
     private let hasContent: Bool
     private var results: [Result<[NoticeAISummaryItem], NoticeSummaryError>]
 
