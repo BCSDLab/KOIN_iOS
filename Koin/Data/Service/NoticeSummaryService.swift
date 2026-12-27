@@ -8,7 +8,10 @@
 import Combine
 import Foundation
 import FoundationModels
+import Kingfisher
 import SwiftSoup
+import UIKit
+import Vision
 
 protocol NoticeSummaryService {
     func prepareSummary(html: String) -> NoticeAISummary
@@ -19,6 +22,9 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
     
     // ponytail: 컨텍스트 한도(4,096 토큰)에 맞춰 앞부분만 요약한다. 긴 공지의 뒷부분이 중요해지면 나눠서 요약한다.
     static let maxTextLength = 2500
+    private static let maxImageCount = 3
+    // 포털 이모티콘(약 20px)처럼 글자가 없는 작은 이미지는 제외한다.
+    private static let minImageLength: CGFloat = 100
     
     func prepareSummary(html: String) -> NoticeAISummary {
         guard #available(iOS 26.0, *) else {
@@ -27,7 +33,7 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
         if case let .unavailable(reason) = SystemLanguageModel.default.availability {
             return NoticeAISummary(status: Self.status(for: reason), items: [])
         }
-        return NoticeAISummary(status: Self.extractText(from: html).isEmpty ? .unavailable : .ready, items: [])
+        return NoticeAISummary(status: Self.contentStatus(of: html), items: [])
     }
     
     func summarizeNotice(title: String, html: String) -> AnyPublisher<NoticeAISummary, Never> {
@@ -36,11 +42,14 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
             return Just(preparedSummary).eraseToAnyPublisher()
         }
         
-        let text = Self.extractText(from: html)
         let summary = Deferred {
             var task: Task<Void, Never>?
             return Future<NoticeAISummary, Never> { promise in
                 task = Task {
+                    let text = await Self.extractTextIncludingImages(from: html)
+                    guard !text.isEmpty else {
+                        return promise(.success(NoticeAISummary(status: .unavailable, items: [])))
+                    }
                     promise(.success(await Self.summarize(title: title, text: text)))
                 }
             }
@@ -49,6 +58,56 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
         return Just(NoticeAISummary(status: .pending, items: []))
             .append(summary)
             .eraseToAnyPublisher()
+    }
+    
+    static func contentStatus(of html: String) -> NoticeAISummaryStatus {
+        extractText(from: html).isEmpty && extractImageURLs(from: html).isEmpty ? .unavailable : .ready
+    }
+    
+    static func extractImageURLs(from html: String) -> [URL] {
+        let images = (try? SwiftSoup.parse(html).select("img").array()) ?? []
+        var urls: [URL] = []
+        for image in images {
+            guard let source = try? image.attr("src"), let url = URL(string: source),
+                  ["http", "https"].contains(url.scheme?.lowercased()), !urls.contains(url) else { continue }
+            urls.append(url)
+        }
+        return urls
+    }
+    
+    static func extractTextIncludingImages(from html: String) async -> String {
+        var text = extractText(from: html)
+        var remainingImageCount = maxImageCount
+        
+        for url in extractImageURLs(from: html) {
+            guard remainingImageCount > 0, text.count < maxTextLength, !Task.isCancelled else { break }
+            // 본문을 그릴 때 받은 이미지가 Kingfisher 캐시에 있으면 다시 받지 않는다.
+            guard let image = try? await KingfisherManager.shared.retrieveImage(with: url).image else {
+                remainingImageCount -= 1
+                continue
+            }
+            guard min(image.size.width, image.size.height) >= minImageLength else { continue }
+            remainingImageCount -= 1
+            text += " " + (await recognizeText(in: image))
+        }
+        return String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxTextLength))
+    }
+    
+    // 모델이 "26.12.21"의 연도를 2024년처럼 잘못 풀어 쓰는 경우가 있어 네 자리로 바꿔 넘긴다.
+    static func expandTwoDigitYears(in text: String) -> String {
+        text.replacingOccurrences(
+            of: #"(?<![\d.]|\.\s)(2\d)(?=\.\s?(?:1[0-2]|0?[1-9])\.\s?(?:3[01]|[12]\d|0?[1-9])(?!\d))"#,
+            with: "20$1",
+            options: .regularExpression
+        )
+    }
+    
+    static func recognizeText(in image: UIImage) async -> String {
+        guard let cgImage = image.cgImage else { return "" }
+        var request = RecognizeTextRequest()
+        request.recognitionLanguages = [Locale.Language(identifier: "ko-KR"), Locale.Language(identifier: "en-US")]
+        let observations = (try? await request.perform(on: cgImage)) ?? []
+        return observations.compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
     }
     
     static func extractText(from html: String) -> String {
@@ -127,7 +186,7 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
             """)
         do {
             let response = try await session.respond(
-                to: "제목: \(title)\n본문: \(text)",
+                to: expandTwoDigitYears(in: "제목: \(title)\n본문: \(text)"),
                 generating: GeneratedNoticeSummary.self,
                 options: GenerationOptions(temperature: 0)
             )

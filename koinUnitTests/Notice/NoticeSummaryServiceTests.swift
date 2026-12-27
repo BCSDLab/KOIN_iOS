@@ -8,6 +8,7 @@
 import Foundation
 import FoundationModels
 import Testing
+import UIKit
 @testable import koin
 
 @Suite("NoticeSummaryService")
@@ -30,6 +31,46 @@ struct NoticeSummaryServiceTests {
     @Test("이미지만 있는 본문은 빈 문자열이다")
     func 이미지만_있는_본문은_빈_문자열이다() {
         #expect(DefaultNoticeSummaryService.extractText(from: "<p><img src=\"a.png\"></p>").isEmpty)
+    }
+
+    @Test("본문 이미지의 웹 주소만 중복 없이 순서대로 가져온다")
+    func 본문_이미지의_웹_주소만_중복_없이_가져온다() {
+        let html = """
+            <img src="https://koreatech.ac.kr/a?b=1&amp;c=2"><img src="data:image/png;base64,AA=="><img>
+            <p><img src="https://koreatech.ac.kr/b.png"></p><img src="https://koreatech.ac.kr/b.png">
+            """
+
+        #expect(DefaultNoticeSummaryService.extractImageURLs(from: html).map(\.absoluteString) == [
+            "https://koreatech.ac.kr/a?b=1&c=2", "https://koreatech.ac.kr/b.png"
+        ])
+    }
+
+    @Test("이미지만 있는 공지도 요약할 수 있다", arguments: [
+        ("<p>본문</p>", NoticeAISummaryStatus.ready),
+        ("<img src=\"https://koreatech.ac.kr/a.png\">", .ready),
+        ("<p> </p>", .unavailable)
+    ])
+    func 이미지만_있는_공지도_요약할_수_있다(html: String, expected: NoticeAISummaryStatus) {
+        #expect(DefaultNoticeSummaryService.contentStatus(of: html) == expected)
+    }
+
+    @Test("글자가 없는 이미지는 빈 문자열이다")
+    func 글자가_없는_이미지는_빈_문자열이다() async {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200)).image { _ in }
+
+        #expect(await DefaultNoticeSummaryService.recognizeText(in: image).isEmpty)
+    }
+
+    @Test("날짜의 두 자리 연도만 네 자리로 바꾼다", arguments: [
+        ("기간: 26.12.21.(월)~26.12.25.(금)", "기간: 2026.12.21.(월)~2026.12.25.(금)"),
+        ("27. 1. 5. 09:00", "2027. 1. 5. 09:00"),
+        ("2026.12.21", "2026.12.21"),
+        ("2026. 12. 28. 1. 25.", "2026. 12. 28. 1. 25."),
+        ("12. 28.(월) ~ 1. 25.(월)", "12. 28.(월) ~ 1. 25.(월)"),
+        ("20.13.40", "20.13.40")
+    ])
+    func 날짜의_두_자리_연도만_네_자리로_바꾼다(text: String, expected: String) {
+        #expect(DefaultNoticeSummaryService.expandTwoDigitYears(in: text) == expected)
     }
 
     @Test("긴 본문은 최대 길이로 자른다")
