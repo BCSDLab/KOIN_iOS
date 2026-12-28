@@ -21,17 +21,17 @@ final class SplashViewModel: ViewModelProtocol {
 
     // MARK: - Properties
     private let checkVersionUseCase: CheckVersionUseCase
-    private let fetchUserDataUseCase: FetchUserDataUseCase
+    private let checkNeedsModifyUserUseCase: CheckNeedsModifyUserUseCase
     private let outputSubject = PassthroughSubject<Output, Never>()
     private var subscriptions = Set<AnyCancellable>()
 
     // MARK: - Initializer
     init(
         checkVersionUseCase: CheckVersionUseCase,
-        fetchUserDataUseCase: FetchUserDataUseCase
+        checkNeedsModifyUserUseCase: CheckNeedsModifyUserUseCase
     ) {
         self.checkVersionUseCase = checkVersionUseCase
-        self.fetchUserDataUseCase = fetchUserDataUseCase
+        self.checkNeedsModifyUserUseCase = checkNeedsModifyUserUseCase
     }
 
     // MARK: - Bind
@@ -73,17 +73,7 @@ final class SplashViewModel: ViewModelProtocol {
             return Just(false).eraseToAnyPublisher()
         }
 
-        return fetchUserDataUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .map { userData in
-                UserDataManager.shared.setUserData(userData: userData)
-                guard userData.userType == "STUDENT" else { return false }
-                return userData.name == nil ||
-                    userData.phoneNumber == nil ||
-                    userData.gender == nil ||
-                    userData.major == nil ||
-                    userData.studentNumber == nil
-            }
+        return checkNeedsModifyUserUseCase.execute()
             .replaceError(with: false)
             .replaceEmpty(with: false)
             .eraseToAnyPublisher()
