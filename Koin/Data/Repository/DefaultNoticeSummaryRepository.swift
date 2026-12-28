@@ -23,7 +23,17 @@ final class DefaultNoticeSummaryRepository: NoticeSummaryRepository {
         return service.hasContent(html: html)
     }
     
-    func summarizeNotice(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
+    func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]? {
+        return service.fetchCachedSummary(noticeId: noticeId, title: title, html: html)
+    }
+    
+    func summarizeNotice(noticeId: Int, title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
         return service.summarizeNotice(title: title, html: html)
+            .handleEvents(receiveOutput: { [service] summaryLines in
+                if !summaryLines.isEmpty {
+                    service.saveSummary(summaryLines, noticeId: noticeId, title: title, html: html)
+                }
+            })
+            .eraseToAnyPublisher()
     }
 }

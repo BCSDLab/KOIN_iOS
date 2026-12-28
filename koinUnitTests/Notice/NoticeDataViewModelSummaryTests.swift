@@ -38,6 +38,13 @@ struct NoticeDataViewModelSummaryTests {
         #expect(states(useCase: StubSummarizeNoticeUseCase(hasContent: false), tapCount: 0) == [.success([])])
     }
 
+    @Test("저장된 요약이 있으면 사용할 수 없는 기기에서도 버튼 없이 바로 보여준다")
+    func 저장된_요약이_있으면_바로_보여준다() {
+        let useCase = StubSummarizeNoticeUseCase(availabilityError: .appleIntelligenceDisabled, cachedItems: items)
+
+        #expect(states(useCase: useCase, tapCount: 0) == [.success(items)])
+    }
+
     @Test("앱으로 돌아오면 요약 전에만 사용 가능 여부를 다시 확인한다")
     func 앱으로_돌아오면_요약_전에만_다시_확인한다() {
         let useCase = StubSummarizeNoticeUseCase(availabilityError: .appleIntelligenceDisabled, results: [.success(items)])
@@ -91,15 +98,18 @@ private func makeNoticeDataViewModel(summarizeNoticeUseCase: SummarizeNoticeUseC
 private final class StubSummarizeNoticeUseCase: SummarizeNoticeUseCase {
     var availabilityError: NoticeSummaryError?
     private let hasContent: Bool
+    private let cachedItems: [NoticeAISummaryItem]?
     private var results: [Result<[NoticeAISummaryItem], NoticeSummaryError>]
 
     init(
         availabilityError: NoticeSummaryError? = nil,
         hasContent: Bool = true,
+        cachedItems: [NoticeAISummaryItem]? = nil,
         results: [Result<[NoticeAISummaryItem], NoticeSummaryError>] = []
     ) {
         self.availabilityError = availabilityError
         self.hasContent = hasContent
+        self.cachedItems = cachedItems
         self.results = results
     }
 
@@ -111,7 +121,11 @@ private final class StubSummarizeNoticeUseCase: SummarizeNoticeUseCase {
         hasContent
     }
 
-    func summarize(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
+    func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]? {
+        cachedItems
+    }
+
+    func summarize(noticeId: Int, title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
         results.removeFirst().publisher.eraseToAnyPublisher()
     }
 }

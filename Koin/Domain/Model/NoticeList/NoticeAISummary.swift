@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct NoticeAISummaryItem: Identifiable, Equatable {
+struct NoticeAISummaryItem: Identifiable, Equatable, Codable {
     var id: String {
         icon + text
     }

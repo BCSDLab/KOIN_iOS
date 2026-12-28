@@ -99,7 +99,9 @@ extension NoticeDataViewModel {
     
     private func prepareSummary(_ noticeData: NoticeDataInfo) {
         self.noticeData = noticeData
-        if let error = summarizeNoticeUseCase.checkAvailability() {
+        if let items = summarizeNoticeUseCase.fetchCachedSummary(noticeId: noticeId, title: noticeData.title, html: noticeData.rawContent) {
+            outputSubject.send(.updateAISummary(.success(items)))
+        } else if let error = summarizeNoticeUseCase.checkAvailability() {
             outputSubject.send(.updateAISummary(.failure(error)))
         } else if summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) {
             outputSubject.send(.updateAISummary(.ready))
@@ -108,7 +110,6 @@ extension NoticeDataViewModel {
         }
     }
     
-    // 요약을 요청한 뒤에는 진행 중인 요약이나 결과를 덮어쓰지 않는다.
     private func refreshSummaryAvailability() {
         guard let noticeData, summarySubscription == nil else { return }
         prepareSummary(noticeData)
@@ -117,7 +118,7 @@ extension NoticeDataViewModel {
     private func summarizeNotice() {
         guard let noticeData else { return }
         outputSubject.send(.updateAISummary(.pending))
-        summarySubscription = summarizeNoticeUseCase.summarize(title: noticeData.title, html: noticeData.rawContent).sink(
+        summarySubscription = summarizeNoticeUseCase.summarize(noticeId: noticeId, title: noticeData.title, html: noticeData.rawContent).sink(
             receiveCompletion: { [weak self] completion in
                 if case let .failure(error) = completion {
                     self?.outputSubject.send(.updateAISummary(.failure(error)))

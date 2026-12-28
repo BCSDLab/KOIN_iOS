@@ -6,6 +6,7 @@
 //
 
 import Combine
+import CryptoKit
 import Foundation
 import FoundationModels
 import Kingfisher
@@ -16,6 +17,8 @@ import Vision
 protocol NoticeSummaryService {
     func checkAvailability() -> NoticeSummaryError?
     func hasContent(html: String) -> Bool
+    func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]?
+    func saveSummary(_ items: [NoticeAISummaryItem], noticeId: Int, title: String, html: String)
     func summarizeNotice(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError>
 }
 
@@ -24,6 +27,11 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
     static let maxTextLength = 2500
     private static let maxImageCount = 3
     private static let minImageLength: CGFloat = 100
+    private let cacheDirectory: URL
+    
+    init(cacheDirectory: URL = .cachesDirectory.appending(path: "NoticeAISummary")) {
+        self.cacheDirectory = cacheDirectory
+    }
     
     func checkAvailability() -> NoticeSummaryError? {
         guard #available(iOS 26.0, *) else { return .deviceNotSupported }
@@ -33,6 +41,27 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
     
     func hasContent(html: String) -> Bool {
         !Self.extractText(from: html).isEmpty || !Self.extractImageURLs(from: html).isEmpty
+    }
+    
+    func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]? {
+        guard let data = try? Data(contentsOf: cacheURL(noticeId: noticeId, title: title, html: html)) else { return nil }
+        return try? JSONDecoder().decode([NoticeAISummaryItem].self, from: data)
+    }
+    
+    func saveSummary(_ items: [NoticeAISummaryItem], noticeId: Int, title: String, html: String) {
+        do {
+            try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+            try JSONEncoder().encode(items).write(to: cacheURL(noticeId: noticeId, title: title, html: html), options: .atomic)
+        } catch {
+            debugPrint("AI 요약 저장 실패: \(error)")
+        }
+    }
+    
+    private func cacheURL(noticeId: Int, title: String, html: String) -> URL {
+        let imageURLs = Self.extractImageURLs(from: html).map(\.absoluteString)
+        let content = ([title, Self.extractText(from: html)] + imageURLs).joined(separator: "\n")
+        let hash = SHA256.hash(data: Data(content.utf8)).map { String(format: "%02x", $0) }.joined()
+        return cacheDirectory.appending(path: "\(noticeId)-\(hash).json")
     }
     
     func summarizeNotice(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
@@ -86,7 +115,6 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
         return String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxTextLength))
     }
     
-    // 모델이 "26.12.21"의 연도를 2024년처럼 잘못 풀어 쓰는 경우가 있어 네 자리로 바꿔 넘긴다.
     static func expandTwoDigitYears(in text: String) -> String {
         text.replacingOccurrences(
             of: #"(?<![\d.]|\.\s)(2\d)(?=\.\s?(?:1[0-2]|0?[1-9])\.\s?(?:3[01]|[12]\d|0?[1-9])(?!\d))"#,

@@ -5,6 +5,7 @@
 //  Created by 이은지 on 12/26/26.
 //
 
+import Combine
 import Foundation
 import FoundationModels
 import Testing
@@ -80,6 +81,39 @@ struct NoticeSummaryServiceTests {
         #expect(DefaultNoticeSummaryService.extractText(from: html).count == DefaultNoticeSummaryService.maxTextLength)
     }
 
+    @Test("저장한 요약은 다시 불러오고, 다른 공지이거나 내용이 바뀌면 쓰지 않는다")
+    func 저장한_요약은_내용이_같을_때만_불러온다() {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let items = [NoticeAISummaryItem(icon: "📅", text: "3월 2일까지 신청해요.")]
+        let html = "<p>본문</p><img src=\"https://koreatech.ac.kr/a?p=1\">"
+
+        DefaultNoticeSummaryService(cacheDirectory: directory).saveSummary(items, noticeId: 1, title: "공지", html: html)
+
+        let service = DefaultNoticeSummaryService(cacheDirectory: directory)
+        #expect(service.fetchCachedSummary(noticeId: 1, title: "공지", html: html) == items)
+        #expect(service.fetchCachedSummary(noticeId: 1, title: "공지", html: html + "<script>var token = 2</script>") == items)
+        #expect(service.fetchCachedSummary(noticeId: 2, title: "공지", html: html) == nil)
+        #expect(service.fetchCachedSummary(noticeId: 1, title: "수정된 공지", html: html) == nil)
+        #expect(service.fetchCachedSummary(noticeId: 1, title: "공지", html: html.replacingOccurrences(of: "p=1", with: "p=2")) == nil)
+        #expect(service.fetchCachedSummary(noticeId: 1, title: "공지", html: "<p>수정</p>" + html) == nil)
+    }
+
+    @Test("요약에 성공했을 때만 저장한다", arguments: [
+        (Result<[NoticeAISummaryItem], NoticeSummaryError>.success([NoticeAISummaryItem(icon: "📅", text: "신청")]), 1),
+        (.success([]), 0),
+        (.failure(.failed), 0)
+    ])
+    func 요약에_성공했을_때만_저장한다(result: Result<[NoticeAISummaryItem], NoticeSummaryError>, expectedCount: Int) {
+        let service = SpyNoticeSummaryService(result: result)
+        let subscription = DefaultNoticeSummaryRepository(service: service)
+            .summarizeNotice(noticeId: 1, title: "공지", html: "<p>본문</p>")
+            .sink(receiveCompletion: { _ in }, receiveValue: { _ in })
+
+        #expect(service.savedSummaries.count == expectedCount)
+        subscription.cancel()
+    }
+
     @Test("빈 문장은 결과에서 제외한다")
     func 빈_문장은_결과에서_제외한다() {
         let items = DefaultNoticeSummaryService.makeItems(from: [("📅", "3월 2일까지 신청해요."), ("📍", " ")])
@@ -120,4 +154,25 @@ struct NoticeSummaryServiceTests {
         #expect(DefaultNoticeSummaryService.summaryError(for: contextSizeExceeded) == .failed)
     }
     #endif
+}
+
+private final class SpyNoticeSummaryService: NoticeSummaryService {
+    private let result: Result<[NoticeAISummaryItem], NoticeSummaryError>
+    private(set) var savedSummaries: [[NoticeAISummaryItem]] = []
+
+    init(result: Result<[NoticeAISummaryItem], NoticeSummaryError>) {
+        self.result = result
+    }
+
+    func checkAvailability() -> NoticeSummaryError? { nil }
+    func hasContent(html: String) -> Bool { true }
+    func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]? { nil }
+
+    func saveSummary(_ items: [NoticeAISummaryItem], noticeId: Int, title: String, html: String) {
+        savedSummaries.append(items)
+    }
+
+    func summarizeNotice(title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
+        result.publisher.eraseToAnyPublisher()
+    }
 }
