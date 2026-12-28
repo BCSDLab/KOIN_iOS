@@ -674,6 +674,7 @@
 		7CED917D2EF2D1F900457128 /* ReviewImageUploadCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED90172EF2D1F900457128 /* ReviewImageUploadCollectionView.swift */; };
 		7CED91822EF2D1F900457128 /* DeliveryTipsCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED8FDC2EF2D1F900457128 /* DeliveryTipsCollectionView.swift */; };
 		7CED91832EF2D1F900457128 /* NoticeDataViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED8F702EF2D1F900457128 /* NoticeDataViewModel.swift */; };
+		AA20000000000000000062 /* NoticeAISummaryState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000062 /* NoticeAISummaryState.swift */; };
 		7CED91852EF2D1F900457128 /* DiningOperatingTimeCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED90762EF2D1F900457128 /* DiningOperatingTimeCollectionView.swift */; };
 		7CED91862EF2D1F900457128 /* ShopReviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED901C2EF2D1F900457128 /* ShopReviewViewController.swift */; };
 		7CED91872EF2D1F900457128 /* ReviewListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED900F2EF2D1F900457128 /* ReviewListViewController.swift */; };
@@ -1932,6 +1933,7 @@
 		7CED8F682EF2D1F900457128 /* NoticeAttachmentsTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeAttachmentsTableViewCell.swift; sourceTree = "<group>"; };
 		7CED8F6F2EF2D1F900457128 /* NoticeDataViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeDataViewController.swift; sourceTree = "<group>"; };
 		7CED8F702EF2D1F900457128 /* NoticeDataViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeDataViewModel.swift; sourceTree = "<group>"; };
+		AA10000000000000000062 /* NoticeAISummaryState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeAISummaryState.swift; sourceTree = "<group>"; };
 		7CED8FAA2EF2D1F900457128 /* CategoryCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryCollectionViewCell.swift; sourceTree = "<group>"; };
 		7CED8FAB2EF2D1F900457128 /* CategoryCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryCollectionView.swift; sourceTree = "<group>"; };
 		7CED8FAD2EF2D1F900457128 /* ShopInfoColletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopInfoColletionView.swift; sourceTree = "<group>"; };
@@ -4822,6 +4824,7 @@
 				7CED8F6E2EF2D1F900457128 /* SubViews */,
 				7CED8F6F2EF2D1F900457128 /* NoticeDataViewController.swift */,
 				7CED8F702EF2D1F900457128 /* NoticeDataViewModel.swift */,
+				AA10000000000000000062 /* NoticeAISummaryState.swift */,
 			);
 			path = NoticeData;
 			sourceTree = "<group>";
@@ -7620,6 +7623,7 @@
 				7CED91822EF2D1F900457128 /* DeliveryTipsCollectionView.swift in Sources */,
 				7C58FE892F5F9E7600A2737B /* CallVanData.swift in Sources */,
 				7CED91832EF2D1F900457128 /* NoticeDataViewModel.swift in Sources */,
+				AA20000000000000000062 /* NoticeAISummaryState.swift in Sources */,
 				7CED91852EF2D1F900457128 /* DiningOperatingTimeCollectionView.swift in Sources */,
 				7C64040D300F40E300A9589F /* SearchDepartmentUseCase.swift in Sources */,
 				7CED91862EF2D1F900457128 /* ShopReviewViewController.swift in Sources */,

@@ -104,7 +104,7 @@ extension NoticeDataViewModel {
         } else if let error = summarizeNoticeUseCase.checkAvailability() {
             outputSubject.send(.updateAISummary(.failure(error)))
         } else if summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) {
-            outputSubject.send(.updateAISummary(.ready))
+            outputSubject.send(.updateAISummary(.readyToSummarize))
         } else {
             outputSubject.send(.updateAISummary(.success([])))
         }
@@ -117,7 +117,7 @@ extension NoticeDataViewModel {
     
     private func summarizeNotice() {
         guard let noticeData else { return }
-        outputSubject.send(.updateAISummary(.pending))
+        outputSubject.send(.updateAISummary(.summarizing))
         summarySubscription = summarizeNoticeUseCase.summarize(noticeId: noticeId, title: noticeData.title, html: noticeData.rawContent).sink(
             receiveCompletion: { [weak self] completion in
                 if case let .failure(error) = completion {

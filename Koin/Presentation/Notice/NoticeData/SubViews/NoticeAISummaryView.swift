@@ -8,14 +8,6 @@
 import Combine
 import SwiftUI
 
-enum NoticeAISummaryState: Equatable {
-    case loading
-    case ready
-    case pending
-    case success([NoticeAISummaryItem])
-    case failure(NoticeSummaryError)
-}
-
 final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISummaryView>, HostingControllerProtocol {
     
     // MARK: - Properties
@@ -25,7 +17,7 @@ final class NoticeAISummaryViewHostingController: UIHostingController<NoticeAISu
     // MARK: - Initializer
     
     init() {
-        super.init(rootView: NoticeAISummaryView(state: .loading))
+        super.init(rootView: NoticeAISummaryView(state: .noticeLoading))
         bindAction(to: rootView)
     }
     @MainActor @preconcurrency required dynamic init?(coder aDecoder: NSCoder) {
@@ -69,10 +61,10 @@ struct NoticeAISummaryView: ActionBindableView {
             header
             
             switch state {
-            case .loading, .ready:
+            case .noticeLoading, .readyToSummarize:
                 EmptyView()
-            case .pending:
-                pendingView
+            case .summarizing:
+                summarizingView
             case let .success(items) where items.isEmpty:
                 messageView("요약할 내용이 없어요.")
             case let .success(items):
@@ -98,7 +90,7 @@ struct NoticeAISummaryView: ActionBindableView {
             Spacer()
             
             switch state {
-            case .ready:
+            case .readyToSummarize:
                 summarizeButton("요약하기")
             case .failure(.failed):
                 summarizeButton("다시 시도")
@@ -126,7 +118,7 @@ struct NoticeAISummaryView: ActionBindableView {
         .buttonStyle(.plain)
     }
     
-    private var pendingView: some View {
+    private var summarizingView: some View {
         VStack(spacing: 0) {
             loadingIndicator
                 .padding(.bottom, 12)

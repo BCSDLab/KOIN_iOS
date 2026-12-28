@@ -20,9 +20,9 @@ struct NoticeDataViewModelSummaryTests {
         let useCase = StubSummarizeNoticeUseCase(results: [.failure(.failed), .failure(.failed), .success(items)])
         let failed = NoticeAISummaryState.failure(.failed)
 
-        #expect(states(useCase: useCase, tapCount: 0) == [.ready])
+        #expect(states(useCase: useCase, tapCount: 0) == [.readyToSummarize])
         #expect(states(useCase: useCase, tapCount: 3) == [
-            .ready, .pending, failed, .pending, failed, .pending, .success(items)
+            .readyToSummarize, .summarizing, failed, .summarizing, failed, .summarizing, .success(items)
         ])
     }
 
@@ -61,11 +61,11 @@ struct NoticeDataViewModelSummaryTests {
         input.send(.getNoticeData)
         useCase.availabilityError = nil
         input.send(.refreshSummaryAvailability)
-        #expect(states == [.failure(.appleIntelligenceDisabled), .ready])
+        #expect(states == [.failure(.appleIntelligenceDisabled), .readyToSummarize])
 
         input.send(.summarizeNotice)
         input.send(.refreshSummaryAvailability)
-        #expect(states.suffix(2) == [.pending, .success(items)])
+        #expect(states.suffix(2) == [.summarizing, .success(items)])
         subscription.cancel()
     }
 
