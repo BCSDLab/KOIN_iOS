@@ -43,6 +43,7 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private let sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
     private let fetchBannerUseCase: FetchBannerUseCase
+    private let showsBanner: Bool
     private var subscriptions: Set<AnyCancellable> = []
 
     // MARK: - Initializer
@@ -53,7 +54,8 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         checkLoginUseCase: CheckLoginUseCase,
         sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
         logAnalyticsEventUseCase: LogAnalyticsEventUseCase,
-        fetchBannerUseCase: FetchBannerUseCase
+        fetchBannerUseCase: FetchBannerUseCase,
+        showsBanner: Bool
     ) {
         self.fetchHomeHeaderUseCase = fetchHomeHeaderUseCase
         self.fetchHomeDiningListUseCase = fetchHomeDiningListUseCase
@@ -62,6 +64,7 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         self.sendDeviceTokenIfNeededUseCase = sendDeviceTokenIfNeededUseCase
         self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
         self.fetchBannerUseCase = fetchBannerUseCase
+        self.showsBanner = showsBanner
     }
 
     // MARK: - Public
@@ -131,6 +134,8 @@ extension HomeViewModel {
     }
 
     private func checkAndFetchBanner() {
+        guard showsBanner else { return }
+
         if let noShowDate = UserDefaults.standard.object(forKey: "noShowBanner") as? Date,
            let thresholdDate = Calendar.current.date(byAdding: .day, value: 7, to: noShowDate),
            Date() < thresholdDate {

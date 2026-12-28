@@ -541,7 +541,8 @@ extension LoginViewController {
             checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository)
+            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository),
+            showsBanner: true
         )
         let homeView = HomeView(viewModel: viewModel)
         return HomeHostingController(rootView: homeView)

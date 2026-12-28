@@ -19,11 +19,12 @@ final class HomeCoordinator {
     }
 
     // MARK: - Start
-    func start() {
+    func start(showsBanner: Bool) {
         let noticeListViewController = factory.makeNoticeListViewController()
         let homeTabBarController = factory.makeHomeTabBarController(
             coordinator: self,
-            noticeListViewController: noticeListViewController
+            noticeListViewController: noticeListViewController,
+            showsBanner: showsBanner
         )
         navigationController.setViewControllers([homeTabBarController], animated: false)
         navigationController.setNavigationBarHidden(false, animated: false)

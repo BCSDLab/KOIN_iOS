@@ -11,7 +11,8 @@ import UIKit
 protocol HomeFactory {
     func makeHomeTabBarController(
         coordinator: HomeTabBarControllerCoordinator,
-        noticeListViewController: UIViewController
+        noticeListViewController: UIViewController,
+        showsBanner: Bool
     ) -> HomeTabBarController
     func makeNotificationViewController() -> UIViewController
 }
@@ -20,9 +21,10 @@ protocol HomeFactory {
 extension DIContainer: HomeFactory {
     func makeHomeTabBarController(
         coordinator: HomeTabBarControllerCoordinator,
-        noticeListViewController: UIViewController
+        noticeListViewController: UIViewController,
+        showsBanner: Bool
     ) -> HomeTabBarController {
-        let homeViewController = makeHomeHostingController()
+        let homeViewController = makeHomeHostingController(showsBanner: showsBanner)
         let categoryViewController = makeCategoryHostingController()
         let profileViewController = makeProfileHostingController()
 
@@ -63,7 +65,7 @@ extension DIContainer: HomeFactory {
 
 @MainActor
 extension DIContainer {
-    private func makeHomeHostingController() -> UIViewController {
+    private func makeHomeHostingController(showsBanner: Bool) -> UIViewController {
         let callVanRepository = DefaultCallVanRepository(service: DefaultCallVanService())
         let shopRepository = DefaultShopRepository(service: DefaultShopService())
         let coreRepository = DefaultCoreRepository(service: DefaultCoreService())
@@ -101,7 +103,8 @@ extension DIContainer {
             checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository)
+            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository),
+            showsBanner: showsBanner
         )
         let homeView = HomeView(viewModel: viewModel)
         return HomeHostingController(rootView: homeView)

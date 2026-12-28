@@ -59,7 +59,7 @@ final class AppCoordinator: NSObject {
 // MARK: - ErrorViewControllerCoordinator
 extension AppCoordinator: ErrorViewControllerCoordinator {
     func showHome() {
-        homeCoordinator.start()
+        homeCoordinator.start(showsBanner: false)
         navigationController.dismiss(animated: true)
     }
 }
@@ -78,26 +78,26 @@ extension AppCoordinator: SplashViewControllerCoordinator {
             return
         }
 
+        let showsForceModifyUser = needsForceModifyUser && !UserDefaults.standard.bool(forKey: "forceModal")
         UIView.transition(
             with: navigationController.view,
             duration: 0.3,
             options: .transitionCrossDissolve,
             animations: {
                 UIView.performWithoutAnimation {
-                    self.homeCoordinator.start()
+                    self.homeCoordinator.start(showsBanner: !showsForceModifyUser)
                     self.navigationController.view.layoutIfNeeded()
                 }
             }
         ) { [weak self] _ in
-            if needsForceModifyUser {
+            if showsForceModifyUser {
                 self?.presentForceModifyUser()
             }
         }
     }
 
     private func presentForceModifyUser() {
-        guard navigationController.presentedViewController == nil,
-              !UserDefaults.standard.bool(forKey: "forceModal") else { return }
+        guard navigationController.presentedViewController == nil else { return }
 
         let viewController = factory.makeForceModifyUserViewController(coordinator: self)
         UserDefaults.standard.set(true, forKey: "forceModal")
