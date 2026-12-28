@@ -9,15 +9,14 @@ import UIKit
 
 @MainActor
 protocol HomeFactory {
-    func makeHomeTabBarController() -> HomeTabBarController
+    func makeHomeTabBarController(noticeListViewController: UIViewController) -> HomeTabBarController
 }
 
 @MainActor
 extension DIContainer: HomeFactory {
-    func makeHomeTabBarController() -> HomeTabBarController {
+    func makeHomeTabBarController(noticeListViewController: UIViewController) -> HomeTabBarController {
         let homeViewController = makeHomeHostingController()
         let categoryViewController = makeCategoryHostingController()
-        let noticeViewController = makeNoticeListHostingController()
         let profileViewController = makeProfileHostingController()
 
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
@@ -31,7 +30,7 @@ extension DIContainer: HomeFactory {
             items: [
                 .init(viewController: homeViewController, tab: .home),
                 .init(viewController: categoryViewController, tab: .category),
-                .init(viewController: noticeViewController, tab: .notice),
+                .init(viewController: noticeListViewController, tab: .notice),
                 .init(viewController: profileViewController, tab: .profile)
             ],
             viewModel: viewModel
@@ -93,21 +92,6 @@ extension DIContainer {
                 checkLoginUseCase: checkLoginUseCase,
                 logAnalyticsEventUseCase: logAnalyticsEventUseCase))
         return CategoryHostingController(rootView: categoryRootView)
-    }
-
-    private func makeNoticeListHostingController() -> UIViewController {
-        let noticeService = DefaultNoticeService()
-        let noticeListRepository = DefaultNoticeListRepository(service: noticeService)
-        let fetchNoticeArticlesUseCase = DefaultFetchNoticeArticlesUseCase(noticeListRepository: noticeListRepository)
-        let fetchMyKeywordUseCase = DefaultFetchNotificationKeywordUseCase(noticeListRepository: noticeListRepository)
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let viewModel = NoticeViewModel(
-            fetchNoticeArticlesUseCase: fetchNoticeArticlesUseCase,
-            fetchMyKeywordUseCase: fetchMyKeywordUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase
-        )
-        let noticeListView = NoticeListView(viewModel: viewModel)
-        return NoticeListHostingController(rootView: noticeListView)
     }
 
     private func makeProfileHostingController() -> UIViewController {

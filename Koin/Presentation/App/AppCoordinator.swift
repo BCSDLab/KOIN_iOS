@@ -12,7 +12,7 @@ import UIKit
 final class AppCoordinator: NSObject {
     // MARK: - Properties
     let navigationController: UINavigationController
-    let factory: AppFactory & HomeFactory & SettingFactory = DIContainer.shared
+    let factory: AppFactory & HomeFactory & NoticeFactory & SettingFactory = DIContainer.shared
     private var subscriptions = Set<AnyCancellable>()
 
     private var topPresenter: UIViewController {
@@ -58,7 +58,9 @@ final class AppCoordinator: NSObject {
 // MARK: - ErrorViewControllerCoordinator
 extension AppCoordinator: ErrorViewControllerCoordinator {
     func showHome() {
-        navigationController.setViewControllers([factory.makeHomeTabBarController()], animated: false)
+        let noticeListViewController = factory.makeNoticeListViewController()
+        let homeTabBarController = factory.makeHomeTabBarController(noticeListViewController: noticeListViewController)
+        navigationController.setViewControllers([homeTabBarController], animated: false)
         navigationController.setNavigationBarHidden(false, animated: false)
         navigationController.dismiss(animated: true)
     }
@@ -78,7 +80,8 @@ extension AppCoordinator: SplashViewControllerCoordinator {
             return
         }
 
-        let homeTabBarController = factory.makeHomeTabBarController()
+        let noticeListViewController = factory.makeNoticeListViewController()
+        let homeTabBarController = factory.makeHomeTabBarController(noticeListViewController: noticeListViewController)
         UIView.transition(
             with: navigationController.view,
             duration: 0.3,
