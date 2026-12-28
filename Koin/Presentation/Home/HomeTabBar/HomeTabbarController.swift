@@ -10,6 +10,11 @@ import SnapKit
 import UIKit
 
 @MainActor
+protocol HomeTabBarControllerCoordinator: AnyObject {
+    func showNotification()
+}
+
+@MainActor
 final class HomeTabBarController: UITabBarController {
     
     // MARK: - Layout
@@ -28,6 +33,7 @@ final class HomeTabBarController: UITabBarController {
     }
     
     // MARK: - Properties
+    private weak var coordinator: HomeTabBarControllerCoordinator?
     private let viewModel: HomeTabBarViewModel
     private let inputSubject = PassthroughSubject<HomeTabBarViewModel.Input, Never>()
     private var subscriptions: Set<AnyCancellable> = []
@@ -43,10 +49,12 @@ final class HomeTabBarController: UITabBarController {
     // MARK: - Initializer
     init(
         items: [HomeTabBarItem],
-        viewModel: HomeTabBarViewModel
+        viewModel: HomeTabBarViewModel,
+        coordinator: HomeTabBarControllerCoordinator? = nil
     ) {
         self.items = items
         self.viewModel = viewModel
+        self.coordinator = coordinator
         super.init(nibName: nil, bundle: nil)
     }
     required init?(coder: NSCoder) {
@@ -164,6 +172,11 @@ extension HomeTabBarController {
             EventParameter.EventLabel.Home.DA2.mainMainNotificationListEntryClick,
             "알림 아이콘"
         ))
+        // Coordinator 전환 중: 로그인 경로의 탭바는 아직 coordinator 없이 만들어진다. 로그인 단계에서 아래 직접 이동 코드와 함께 제거한다.
+        if let coordinator {
+            coordinator.showNotification()
+            return
+        }
         navigateToNotification()
     }
     

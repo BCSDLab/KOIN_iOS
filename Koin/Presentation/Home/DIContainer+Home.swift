@@ -9,12 +9,19 @@ import UIKit
 
 @MainActor
 protocol HomeFactory {
-    func makeHomeTabBarController(noticeListViewController: UIViewController) -> HomeTabBarController
+    func makeHomeTabBarController(
+        coordinator: HomeTabBarControllerCoordinator,
+        noticeListViewController: UIViewController
+    ) -> HomeTabBarController
+    func makeNotificationViewController() -> UIViewController
 }
 
 @MainActor
 extension DIContainer: HomeFactory {
-    func makeHomeTabBarController(noticeListViewController: UIViewController) -> HomeTabBarController {
+    func makeHomeTabBarController(
+        coordinator: HomeTabBarControllerCoordinator,
+        noticeListViewController: UIViewController
+    ) -> HomeTabBarController {
         let homeViewController = makeHomeHostingController()
         let categoryViewController = makeCategoryHostingController()
         let profileViewController = makeProfileHostingController()
@@ -33,8 +40,24 @@ extension DIContainer: HomeFactory {
                 .init(viewController: noticeListViewController, tab: .notice),
                 .init(viewController: profileViewController, tab: .profile)
             ],
-            viewModel: viewModel
+            viewModel: viewModel,
+            coordinator: coordinator
         )
+    }
+
+    func makeNotificationViewController() -> UIViewController {
+        let notificatioHistoryRepository = DefaultNotificationHistoryRepository(service: DefaultNotificationHistoryService())
+        let fetchNotificationHistoryUseCase = DefaultFetchNotificationHistoryUseCase(notificationHistoryRepository: notificatioHistoryRepository)
+        let deleteNotificationHistoryUseCase = DefaultDeleteNotificationHistoryUseCase(repository: notificatioHistoryRepository)
+        let updateNotificationHistoryUseCase = DefaultUpdateNotificationHistoryUseCase(repository: notificatioHistoryRepository)
+        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
+        let viewModel = NotificationViewModel(
+            fetchNotificationHistoryUseCase: fetchNotificationHistoryUseCase,
+            deleteNotificationHistoryUseCase: deleteNotificationHistoryUseCase,
+            updateNotificationHistoryUseCase: updateNotificationHistoryUseCase,
+            logAnalyticsEventUseCase: logAnalyticsEventUseCase
+        )
+        return NotificationViewController(viewModel: viewModel)
     }
 }
 
