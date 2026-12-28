@@ -10,7 +10,7 @@ import Foundation
 
 
 protocol CheckVersionUseCase {
-    func execute() -> AnyPublisher<(Bool, String), ErrorResponse>
+    func execute() -> AnyPublisher<(needsUpdate: Bool, requiredVersion: String), ErrorResponse>
 }
 
 final class DefaultCheckVersionUseCase: CheckVersionUseCase {
@@ -21,7 +21,7 @@ final class DefaultCheckVersionUseCase: CheckVersionUseCase {
         self.coreRepository = coreRepository
     }
     
-    func execute() -> AnyPublisher<(Bool, String), ErrorResponse> {
+    func execute() -> AnyPublisher<(needsUpdate: Bool, requiredVersion: String), ErrorResponse> {
         return coreRepository.fetchVersion()
             .map { response in
                 let currentVersion = self.checkNowVersion()  // 현재 버전 확인
@@ -34,7 +34,7 @@ final class DefaultCheckVersionUseCase: CheckVersionUseCase {
         return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
     }
     
-    private func isVersion(_ currentVersion: String, lowerThan requiredVersion: String) -> (Bool, String) {
+    private func isVersion(_ currentVersion: String, lowerThan requiredVersion: String) -> (needsUpdate: Bool, requiredVersion: String) {
         let currentComponents = currentVersion.split(separator: ".").compactMap { Int($0) }
         let requiredComponents = requiredVersion.split(separator: ".").compactMap { Int($0) }
         

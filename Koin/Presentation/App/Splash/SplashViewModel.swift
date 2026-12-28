@@ -59,7 +59,7 @@ final class SplashViewModel: ViewModelProtocol {
 
     private func checkVersion() -> AnyPublisher<Bool, Never> {
         checkVersionUseCase.execute()
-            .map { $0.0 }
+            .map { $0.needsUpdate }
             .catch { _ in
                 // 버전 확인 실패(네트워크 오류 등)는 실행을 막지 않고 진행한다.
                 Just(false)
