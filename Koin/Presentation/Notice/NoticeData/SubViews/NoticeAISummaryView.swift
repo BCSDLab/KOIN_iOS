@@ -72,7 +72,7 @@ struct NoticeAISummaryView: ActionBindableView {
             case .loading, .ready:
                 EmptyView()
             case .pending:
-                messageView("요약중...")
+                pendingView
             case let .success(items) where items.isEmpty:
                 messageView("요약할 내용이 없어요.")
             case let .success(items):
@@ -124,6 +124,42 @@ struct NoticeAISummaryView: ActionBindableView {
                 .contentShape(Rectangle().inset(by: -11))
         }
         .buttonStyle(.plain)
+    }
+    
+    private var pendingView: some View {
+        VStack(spacing: 0) {
+            loadingIndicator
+                .padding(.bottom, 12)
+            
+            Text("게시글 요약이 진행 중입니다.")
+                .font(.appFont(.pretendardMedium, size: 13))
+                .foregroundStyle(Color.appColor(.neutral800))
+                .padding(.bottom, 3)
+            
+            Text("20~30초 정도 소요되며 기기 성능에 따라 소요 시간이 달라질 수 있어요.")
+                .font(.appFont(.pretendardRegular, size: 10))
+                .foregroundStyle(Color.appColor(.neutral500))
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, -8)
+        .accessibilityElement(children: .combine)
+    }
+    
+    private var loadingIndicator: some View {
+        TimelineView(.animation) { context in
+            Circle()
+                .stroke(
+                    AngularGradient(
+                        colors: [Color.appColor(.new700).opacity(0.1), Color.appColor(.new700)],
+                        center: .center
+                    ),
+                    lineWidth: 2
+                )
+                .rotationEffect(.degrees(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1) * 360))
+        }
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
     }
     
     @ViewBuilder
