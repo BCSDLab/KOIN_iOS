@@ -12,7 +12,8 @@ import UIKit
 final class AppCoordinator: NSObject {
     // MARK: - Properties
     let navigationController: UINavigationController
-    let factory: AppFactory & HomeFactory & NoticeFactory & SettingFactory = DIContainer.shared
+    let factory: AppFactory & SettingFactory = DIContainer.shared
+    private lazy var homeCoordinator = HomeCoordinator(navigationController: navigationController)
     private var subscriptions = Set<AnyCancellable>()
 
     private var topPresenter: UIViewController {
@@ -58,10 +59,7 @@ final class AppCoordinator: NSObject {
 // MARK: - ErrorViewControllerCoordinator
 extension AppCoordinator: ErrorViewControllerCoordinator {
     func showHome() {
-        let noticeListViewController = factory.makeNoticeListViewController()
-        let homeTabBarController = factory.makeHomeTabBarController(noticeListViewController: noticeListViewController)
-        navigationController.setViewControllers([homeTabBarController], animated: false)
-        navigationController.setNavigationBarHidden(false, animated: false)
+        homeCoordinator.start()
         navigationController.dismiss(animated: true)
     }
 }
@@ -80,16 +78,13 @@ extension AppCoordinator: SplashViewControllerCoordinator {
             return
         }
 
-        let noticeListViewController = factory.makeNoticeListViewController()
-        let homeTabBarController = factory.makeHomeTabBarController(noticeListViewController: noticeListViewController)
         UIView.transition(
             with: navigationController.view,
             duration: 0.3,
             options: .transitionCrossDissolve,
             animations: {
                 UIView.performWithoutAnimation {
-                    self.navigationController.setViewControllers([homeTabBarController], animated: false)
-                    self.navigationController.setNavigationBarHidden(false, animated: false)
+                    self.homeCoordinator.start()
                     self.navigationController.view.layoutIfNeeded()
                 }
             }
