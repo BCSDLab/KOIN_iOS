@@ -70,7 +70,7 @@ struct NoticeAISummaryView: ActionBindableView {
             case let .success(items):
                 successView(items)
             case let .failure(error):
-                messageView(message(for: error))
+                messageView(message(for: error), description: description(for: error), showsRetryButton: error == .failed)
             }
         }
         .padding(.vertical, 12)
@@ -89,13 +89,8 @@ struct NoticeAISummaryView: ActionBindableView {
             
             Spacer()
             
-            switch state {
-            case .readyToSummarize:
+            if state == .readyToSummarize {
                 summarizeButton("요약하기")
-            case .failure(.failed):
-                summarizeButton("다시 시도")
-            default:
-                EmptyView()
             }
         }
         .frame(height: 22)
@@ -123,16 +118,11 @@ struct NoticeAISummaryView: ActionBindableView {
             loadingIndicator
                 .padding(.bottom, 12)
             
-            Text("게시글 요약이 진행 중입니다.")
-                .font(.appFont(.pretendardMedium, size: 13))
-                .foregroundStyle(Color.appColor(.neutral800))
-                .padding(.bottom, 3)
-            
-            Text("20~30초 정도 소요되며 기기 성능에 따라 소요 시간이 달라질 수 있어요.")
-                .font(.appFont(.pretendardRegular, size: 10))
-                .foregroundStyle(Color.appColor(.neutral500))
+            describedMessage(
+                "게시글 요약이 진행 중입니다.",
+                description: "20~30초 정도 소요되며 기기 성능에 따라 소요 시간이 달라질 수 있어요."
+            )
         }
-        .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.top, -8)
         .accessibilityElement(children: .combine)
@@ -154,19 +144,30 @@ struct NoticeAISummaryView: ActionBindableView {
         .accessibilityHidden(true)
     }
     
-    @ViewBuilder
-    private func messageView(_ message: String) -> some View {
-        HStack(alignment: .center, spacing: 0) {
-            Spacer()
-            
+    private func describedMessage(_ message: String, description: String?) -> some View {
+        VStack(spacing: 3) {
             Text(message)
-                .font(.appFont(.pretendardRegular, size: 14))
-                .foregroundStyle(Color.appColor(.neutral500))
-                .multilineTextAlignment(.center)
-                .frame(minHeight: 22)
+                .font(.appFont(.pretendardMedium, size: 13))
+                .foregroundStyle(Color.appColor(.neutral800))
             
-            Spacer()
+            if let description {
+                Text(description)
+                    .font(.appFont(.pretendardRegular, size: 10))
+                    .foregroundStyle(Color.appColor(.neutral500))
+            }
         }
+        .multilineTextAlignment(.center)
+    }
+    
+    private func messageView(_ message: String, description: String? = nil, showsRetryButton: Bool = false) -> some View {
+        VStack(spacing: 12) {
+            describedMessage(message, description: description)
+            
+            if showsRetryButton {
+                summarizeButton("다시 시도")
+            }
+        }
+        .frame(maxWidth: .infinity)
         .padding(EdgeInsets(top: 40, leading: 0, bottom: 52, trailing: 0))
     }
     
@@ -175,13 +176,24 @@ struct NoticeAISummaryView: ActionBindableView {
         case .failed:
             return "게시글 요약에 실패했어요."
         case .temporarilyUnavailable:
-            return "일시적으로 AI 요약 기능을 사용할 수 없어요.\n잠시 후 다시 시도해 주세요."
+            return "일시적으로 AI 요약 기능을 사용할 수 없어요."
         case .deviceNotSupported:
             return "이 기기에서는 AI 요약을 지원하지 않아요."
         case .appleIntelligenceDisabled:
             return "설정에서 Apple Intelligence를 켜면 AI 요약을 볼 수 있어요."
         case .modelNotReady:
-            return "AI 요약을 준비하고 있어요. 잠시 후 다시 확인해주세요."
+            return "AI 요약을 준비하고 있어요."
+        }
+    }
+    
+    private func description(for error: NoticeSummaryError) -> String? {
+        switch error {
+        case .temporarilyUnavailable:
+            return "잠시 후 다시 시도해 주세요."
+        case .modelNotReady:
+            return "잠시 후 다시 확인해주세요."
+        case .failed, .deviceNotSupported, .appleIntelligenceDisabled:
+            return nil
         }
     }
     
