@@ -31,7 +31,7 @@ extension DIContainer: HomeFactory {
             items: [
                 .init(viewController: homeViewController, tab: .home),
                 .init(viewController: categoryViewController, tab: .category),
-                .init(viewController: noticeViewController, tab: .board),
+                .init(viewController: noticeViewController, tab: .notice),
                 .init(viewController: profileViewController, tab: .profile)
             ],
             viewModel: viewModel

@@ -142,7 +142,7 @@ extension HomeTabBarController {
         switch tab {
         case .home, .category, .profile:
             configureNavigationBar(style: .newBackground)
-        case .board:
+        case .notice:
             configureNavigationBar(style: .empty)
         }
     }
@@ -216,7 +216,7 @@ extension HomeTabBarController {
     
     private func makeLogEvent(tag: Int) {
         if let tab = HomeTab.init(rawValue: tag) {
-            inputSubject.send(.logEvent(tab.logLabel, tab == .board ? "공지사항" : tab.title))
+            inputSubject.send(.logEvent(tab.logLabel, tab == .notice ? "공지사항" : tab.title))
         }
     }
 }
