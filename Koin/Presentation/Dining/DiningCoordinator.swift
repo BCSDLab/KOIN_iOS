@@ -43,4 +43,22 @@ extension DiningCoordinator: DiningHostingControllerCoordinator {
         let viewController = factory.makeCoopShopViewController()
         navigationController.pushViewController(viewController, animated: true)
     }
+
+    func showNotiBottomSheet(
+        initialValue: DiningNoti,
+        onSoldOutSwitchToggled: @escaping (Bool) -> Void,
+        onImageUploadSwitchToggled: @escaping (Bool) -> Void
+    ) {
+        let contentView = DiningNotiBottomSheetContentView(
+            onSoldOutSwitchToggled: onSoldOutSwitchToggled,
+            onImageUploadSwitchToggled: onImageUploadSwitchToggled,
+            onNotiButtonTapped: showNotiSetting,
+            initialValue: initialValue
+        )
+        navigationController.topViewController?.presentBottomSheet(contentView, configuration: .init(cornerRadius: 16))
+    }
+
+    private func showNotiSetting() {
+        appCoordinator?.showNotiSetting()
+    }
 }

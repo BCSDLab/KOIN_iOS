@@ -14,6 +14,11 @@ import Then
 @MainActor
 protocol DiningHostingControllerCoordinator: AnyObject {
     func showCoopShop()
+    func showNotiBottomSheet(
+        initialValue: DiningNoti,
+        onSoldOutSwitchToggled: @escaping (Bool) -> Void,
+        onImageUploadSwitchToggled: @escaping (Bool) -> Void
+    )
 }
 
 final class DiningHostingController: UIHostingController<DiningView>, HostingControllerProtocol {
@@ -290,6 +295,14 @@ extension DiningHostingController {
     private func presentNotiBottomSheet(_ initialValue: DiningNoti) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, viewIfLoaded?.window != nil else { return }
+            if let coordinator {
+                coordinator.showNotiBottomSheet(
+                    initialValue: initialValue,
+                    onSoldOutSwitchToggled: rootView.didTapSoldOutSwitch,
+                    onImageUploadSwitchToggled: rootView.didTapImageUploadSwitch
+                )
+                return
+            }
             let contentView = DiningNotiBottomSheetContentView(
                 onSoldOutSwitchToggled: rootView.didTapSoldOutSwitch,
                 onImageUploadSwitchToggled: rootView.didTapImageUploadSwitch,

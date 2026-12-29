@@ -10,6 +10,7 @@ import UIKit
 @MainActor
 protocol SettingFactory {
     func makeChangeMyProfileViewController() -> UIViewController
+    func makeNotiViewController() -> UIViewController
 }
 
 extension DIContainer: SettingFactory {
@@ -36,5 +37,20 @@ extension DIContainer: SettingFactory {
             viewModel: viewModel,
             userType: .student
         )
+    }
+
+    func makeNotiViewController() -> UIViewController {
+        let notiRepository = DefaultNotiRepository(service: DefaultNotiService())
+        let changeNotiUseCase = DefaultChangeNotiUseCase(notiRepository: notiRepository)
+        let changeNotiDetailUseCase = DefaultChangeNotiDetailUseCase(notiRepository: notiRepository)
+        let fetchNotiListUseCase = DefaultFetchNotiListUseCase(notiRepository: notiRepository)
+        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
+        let viewModel = NotiViewModel(
+            changeNotiUseCase: changeNotiUseCase,
+            changeNotiDetailUseCase: changeNotiDetailUseCase,
+            fetchNotiListUseCase: fetchNotiListUseCase,
+            logAnalyticsEventUseCase: logAnalyticsEventUseCase
+        )
+        return NotiViewController(viewModel: viewModel)
     }
 }

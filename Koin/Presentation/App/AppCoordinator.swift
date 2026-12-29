@@ -64,6 +64,12 @@ final class AppCoordinator: NSObject {
         }
     }
 
+    // MARK: - Setting
+    func showNotiSetting() {
+        let viewController = factory.makeNotiViewController()
+        navigationController.pushViewController(viewController, animated: true)
+    }
+
     // MARK: - Camera
     func takePhoto(completion: @escaping (UIImage?) -> Void) {
         cameraCompletion = completion
