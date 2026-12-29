@@ -11,5 +11,6 @@ enum NoticeAISummaryState: Equatable {
     case readyToSummarize
     case summarizing
     case success([NoticeAISummaryItem])
+    case noContent
     case failure(NoticeSummaryError)
 }

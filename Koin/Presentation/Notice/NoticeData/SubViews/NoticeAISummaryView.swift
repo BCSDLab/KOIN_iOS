@@ -65,10 +65,10 @@ struct NoticeAISummaryView: ActionBindableView {
                 EmptyView()
             case .summarizing:
                 summarizingView
-            case let .success(items) where items.isEmpty:
-                messageView("요약할 내용이 없어요.")
             case let .success(items):
                 successView(items)
+            case .noContent:
+                messageView("요약할 내용이 없어요.")
             case let .failure(error):
                 messageView(message(for: error), description: description(for: error), showsRetryButton: error == .failed)
             }

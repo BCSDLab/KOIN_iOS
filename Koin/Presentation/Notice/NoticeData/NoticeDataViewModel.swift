@@ -107,7 +107,7 @@ extension NoticeDataViewModel {
         if case let .unavailable(error) = summarizeNoticeUseCase.checkAvailability() {
             return .failure(error)
         }
-        return summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) ? .readyToSummarize : .success([])
+        return summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) ? .readyToSummarize : .noContent
     }
     
     private func refreshSummaryAvailability() {
@@ -117,6 +117,7 @@ extension NoticeDataViewModel {
     
     private func summarizeNotice() {
         guard let noticeData else { return }
+        
         outputSubject.send(.updateAISummary(.summarizing))
         summarySubscription = summarizeNoticeUseCase.summarize(noticeId: noticeId, title: noticeData.title, html: noticeData.rawContent).sink(
             receiveCompletion: { [weak self] completion in
@@ -125,7 +126,7 @@ extension NoticeDataViewModel {
                 }
             },
             receiveValue: { [weak self] items in
-                self?.outputSubject.send(.updateAISummary(.success(items)))
+                self?.outputSubject.send(.updateAISummary(items.isEmpty ? .noContent : .success(items)))
             }
         )
     }

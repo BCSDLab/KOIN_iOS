@@ -33,9 +33,12 @@ struct NoticeDataViewModelSummaryTests {
         #expect(states(useCase: StubSummarizeNoticeUseCase(availability: .unavailable(error)), tapCount: 0) == [.failure(error)])
     }
 
-    @Test("요약할 내용이 없는 공지는 빈 결과를 보여준다")
-    func 요약할_내용이_없으면_빈_결과를_보여준다() {
-        #expect(states(useCase: StubSummarizeNoticeUseCase(hasContent: false), tapCount: 0) == [.success([])])
+    @Test("공지에 내용이 없거나 요약 결과가 비어 있으면 내용 없음을 보여준다")
+    func 요약할_내용이_없으면_내용_없음을_보여준다() {
+        #expect(states(useCase: StubSummarizeNoticeUseCase(hasContent: false), tapCount: 0) == [.noContent])
+        #expect(states(useCase: StubSummarizeNoticeUseCase(results: [.success([])]), tapCount: 1) == [
+            .readyToSummarize, .summarizing, .noContent
+        ])
     }
 
     @Test("저장된 요약이 있으면 사용할 수 없는 기기에서도 버튼 없이 바로 보여준다")
