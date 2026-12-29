@@ -7,6 +7,7 @@
 
 import Combine
 import UIKit
+import UniformTypeIdentifiers
 
 @MainActor
 final class AppCoordinator: NSObject {
@@ -15,6 +16,7 @@ final class AppCoordinator: NSObject {
     let factory: AppFactory & SettingFactory = DIContainer.shared
     private lazy var homeCoordinator = HomeCoordinator(navigationController: navigationController)
     private var subscriptions = Set<AnyCancellable>()
+    private var cameraCompletion: ((UIImage?) -> Void)?
 
     private var topPresenter: UIViewController {
         var presenter: UIViewController = navigationController
@@ -41,6 +43,17 @@ final class AppCoordinator: NSObject {
     func start() {
         let splash = factory.makeSplashViewController(coordinator: self)
         navigationController.setViewControllers([splash], animated: false)
+    }
+
+    // MARK: - Camera
+    func takePhoto(completion: @escaping (UIImage?) -> Void) {
+        cameraCompletion = completion
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.cameraDevice = .rear
+        picker.mediaTypes = [UTType.image.identifier]
+        picker.delegate = self
+        topPresenter.present(picker, animated: true)
     }
 
     // MARK: - Server Error
@@ -113,5 +126,26 @@ extension AppCoordinator: ForceModifyUserViewControllerCoordinator {
             let viewController = factory.makeChangeMyProfileViewController()
             navigationController.pushViewController(viewController, animated: true)
         }
+    }
+}
+
+// MARK: - UIImagePickerControllerDelegate
+extension AppCoordinator: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+    func imagePickerController(
+        _ picker: UIImagePickerController,
+        didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+    ) {
+        finishCamera(picker, image: info[.originalImage] as? UIImage)
+    }
+
+    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        finishCamera(picker, image: nil)
+    }
+
+    private func finishCamera(_ picker: UIImagePickerController, image: UIImage?) {
+        picker.dismiss(animated: true)
+        let completion = cameraCompletion
+        cameraCompletion = nil
+        completion?(image)
     }
 }
