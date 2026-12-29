@@ -8,6 +8,7 @@
 import Combine
 import Foundation
 import FoundationModels
+import Kingfisher
 import Testing
 import UIKit
 @testable import koin
@@ -53,6 +54,33 @@ struct NoticeSummaryServiceTests {
     ])
     func 이미지만_있는_공지도_요약할_수_있다(html: String, expected: Bool) {
         #expect(NoticeTextExtractor().hasContent(in: html) == expected)
+    }
+
+    @Test("이미지는 세 장까지만 읽고, 작은 아이콘은 세지 않지만 받지 못한 이미지는 센다")
+    func 이미지는_세_장까지만_읽는다() async {
+        let images = [
+            "https://test.invalid/icon.png": textImage("", size: CGSize(width: 50, height: 50)),
+            "https://test.invalid/1.png": textImage("ALPHA"),
+            "https://test.invalid/2.png": textImage("BRAVO"),
+            "https://test.invalid/3.png": textImage("CHARLIE")
+        ]
+        for (url, image) in images { try? await ImageCache.default.store(image, forKey: url, toDisk: false) }
+        defer { images.keys.forEach { ImageCache.default.removeImage(forKey: $0) } }
+        let html = "<p>본문</p>" + ["icon", "failed", "1", "2", "3"].map { "<img src=\"https://test.invalid/\($0).png\">" }.joined()
+
+        let text = await NoticeTextExtractor().extractTextIncludingImages(from: html)
+
+        // 글자 인식이 한두 글자 틀릴 수 있어 앞부분만 비교한다.
+        #expect(text.hasPrefix("본문 ALPHA BRA"))
+        #expect(!text.contains("CHAR"))
+    }
+
+    private func textImage(_ text: String, size: CGSize = CGSize(width: 600, height: 200)) -> UIImage {
+        UIGraphicsImageRenderer(size: size).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            (text as NSString).draw(at: CGPoint(x: 40, y: 50), withAttributes: [.font: UIFont.boldSystemFont(ofSize: 80)])
+        }
     }
 
     @Test("글자가 없는 이미지는 빈 문자열이다")

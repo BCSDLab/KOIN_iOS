@@ -6,10 +6,10 @@
 //
 
 import Foundation
-import Kingfisher
 import SwiftSoup
 import UIKit
 import Vision
+import Kingfisher
 
 /// 공지 본문 HTML과 이미지에서 요약에 쓸 글자를 꺼낸다.
 struct NoticeTextExtractor {
@@ -43,20 +43,24 @@ struct NoticeTextExtractor {
     
     func extractTextIncludingImages(from html: String) async -> String {
         var text = extractText(from: html)
-        var remainingImageCount = maxImageCount
+        var triedImageCount = 0
         
         for url in extractImageURLs(from: html) {
-            guard remainingImageCount > 0, text.count < maxTextLength, !Task.isCancelled else { break }
-            guard let image = try? await KingfisherManager.shared.retrieveImage(with: url).image else {
-                remainingImageCount -= 1
-                continue
-            }
-            guard min(image.size.width, image.size.height) >= minImageLength else { continue }
+            guard triedImageCount < maxImageCount, text.count < maxTextLength, !Task.isCancelled else { break }
             
-            remainingImageCount -= 1
-            text += " " + (await recognizeText(in: image))
+            let image = try? await KingfisherManager.shared.retrieveImage(with: url).image
+            if let image, isIcon(image) { continue }
+            
+            triedImageCount += 1
+            if let image {
+                text += " " + (await recognizeText(in: image))
+            }
         }
         return String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxTextLength))
+    }
+    
+    private func isIcon(_ image: UIImage) -> Bool {
+        min(image.size.width, image.size.height) < minImageLength
     }
     
     func expandTwoDigitYears(in text: String) -> String {
