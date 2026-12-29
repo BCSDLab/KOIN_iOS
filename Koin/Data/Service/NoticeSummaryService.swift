@@ -70,13 +70,13 @@ extension DefaultNoticeSummaryService {
     
     private static func generateSummary(title: String, html: String) async -> Result<[NoticeAISummaryItem], NoticeSummaryError> {
         let textExtractor = NoticeTextExtractor()
-        let text = await textExtractor.extractTextIncludingImages(from: html)
-        
-        guard !text.isEmpty else { return .success([]) }
-        
-        let prompt = textExtractor.expandTwoDigitYears(in: "제목: \(title)\n본문: \(text)")
-        let session = LanguageModelSession(instructions: instructions)
         do {
+            let text = try await textExtractor.extractTextIncludingImages(from: html)
+            
+            guard !text.isEmpty else { return .success([]) }
+            
+            let prompt = textExtractor.expandTwoDigitYears(in: "제목: \(title)\n본문: \(text)")
+            let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: textExtractor.replaceTildes(in: prompt),
                 generating: GeneratedNoticeSummaryDto.self,

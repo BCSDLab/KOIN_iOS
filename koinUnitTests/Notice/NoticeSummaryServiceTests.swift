@@ -57,7 +57,7 @@ struct NoticeSummaryServiceTests {
     }
 
     @Test("이미지는 세 장까지만 읽고, 작은 아이콘은 세지 않지만 받지 못한 이미지는 센다")
-    func 이미지는_세_장까지만_읽는다() async {
+    func 이미지는_세_장까지만_읽는다() async throws {
         let images = [
             "https://test.invalid/icon.png": textImage("", size: CGSize(width: 50, height: 50)),
             "https://test.invalid/1.png": textImage("ALPHA"),
@@ -68,11 +68,30 @@ struct NoticeSummaryServiceTests {
         defer { images.keys.forEach { ImageCache.default.removeImage(forKey: $0) } }
         let html = "<p>본문</p>" + ["icon", "failed", "1", "2", "3"].map { "<img src=\"https://test.invalid/\($0).png\">" }.joined()
 
-        let text = await NoticeTextExtractor().extractTextIncludingImages(from: html)
+        let text = try await NoticeTextExtractor().extractTextIncludingImages(from: html)
 
         // 글자 인식이 한두 글자 틀릴 수 있어 앞부분만 비교한다.
         #expect(text.hasPrefix("본문 ALPHA BRA"))
         #expect(!text.contains("CHAR"))
+    }
+
+    @Test("이미지를 받지 못하면 다른 글자가 있을 때만 요약을 이어간다")
+    func 이미지를_받지_못하면_글자가_있을_때만_이어간다() async throws {
+        let failedImage = "<img src=\"https://test.invalid/failed.png\">"
+
+        #expect(try await NoticeTextExtractor().extractTextIncludingImages(from: "<p>본문</p>" + failedImage) == "본문")
+        await #expect(throws: (any Error).self) {
+            try await NoticeTextExtractor().extractTextIncludingImages(from: failedImage)
+        }
+    }
+
+    @Test("글자가 없는 이미지만 있으면 오류 없이 빈 문자열이다")
+    func 글자가_없는_이미지만_있으면_빈_문자열이다() async throws {
+        let url = "https://test.invalid/blank.png"
+        try await ImageCache.default.store(textImage(""), forKey: url, toDisk: false)
+        defer { ImageCache.default.removeImage(forKey: url) }
+
+        #expect(try await NoticeTextExtractor().extractTextIncludingImages(from: "<img src=\"\(url)\">").isEmpty)
     }
 
     private func textImage(_ text: String, size: CGSize = CGSize(width: 600, height: 200)) -> UIImage {
@@ -84,10 +103,10 @@ struct NoticeSummaryServiceTests {
     }
 
     @Test("글자가 없는 이미지는 빈 문자열이다")
-    func 글자가_없는_이미지는_빈_문자열이다() async {
+    func 글자가_없는_이미지는_빈_문자열이다() async throws {
         let image = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200)).image { _ in }
 
-        #expect(await NoticeTextExtractor().recognizeText(in: image).isEmpty)
+        #expect(try await NoticeTextExtractor().recognizeText(in: image).isEmpty)
     }
 
     @Test("날짜의 두 자리 연도만 네 자리로 바꾼다", arguments: [
