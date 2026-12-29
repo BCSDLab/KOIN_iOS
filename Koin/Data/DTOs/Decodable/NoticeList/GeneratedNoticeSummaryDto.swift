@@ -24,7 +24,7 @@ struct GeneratedNoticeSummaryItemDto {
     var text: String
 }
 
-/// 분류를 바꾸면 NoticeSummaryService의 instructions도 함께 수정한다.
+/// 각 분류를 언제 쓰는지는 NoticeSummaryService의 instructions(프롬프트)에 적혀 있다. case를 바꾸면 함께 수정한다.
 @available(iOS 26.0, *)
 @Generable
 enum GeneratedNoticeSummaryCategoryDto {
