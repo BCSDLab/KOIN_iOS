@@ -64,6 +64,7 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
     private static func generateSummary(title: String, html: String) async -> Result<[NoticeAISummaryItem], NoticeSummaryError> {
         let textExtractor = NoticeTextExtractor()
         let text = await textExtractor.extractTextIncludingImages(from: html)
+        
         guard !text.isEmpty else { return .success([]) }
         
         let session = LanguageModelSession(instructions: instructions)
@@ -73,16 +74,18 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
                 generating: GeneratedNoticeSummary.self,
                 options: GenerationOptions(temperature: 0)
             )
-            return .success(makeItems(from: response.content.items.map { ($0.category.icon, $0.text) }))
+            return .success(makeSummaryItems(from: response.content.items.map { ($0.category.icon, $0.text) }))
         } catch {
             return .failure(generationError(for: error))
         }
     }
     
-    static func makeItems(from items: [(icon: String, text: String)]) -> [NoticeAISummaryItem] {
+    static func makeSummaryItems(from items: [(icon: String, text: String)]) -> [NoticeAISummaryItem] {
         items.compactMap { item in
             let text = item.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            
             guard !text.isEmpty else { return nil }
+            
             return NoticeAISummaryItem(icon: item.icon, text: text)
         }
     }
@@ -103,7 +106,8 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
         #if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             switch error {
-            case LanguageModelError.rateLimited, LanguageModelError.timeout,
+            case LanguageModelError.rateLimited,
+                LanguageModelError.timeout,
                 LanguageModelSession.Error.concurrentRequests,
                 SystemLanguageModel.Error.assetsUnavailable:
                 return .temporarilyUnavailable

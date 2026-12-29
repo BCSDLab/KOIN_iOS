@@ -120,7 +120,7 @@ struct NoticeSummaryServiceTests {
 
     @Test("빈 문장은 결과에서 제외한다")
     func 빈_문장은_결과에서_제외한다() {
-        let items = DefaultNoticeSummaryService.makeItems(from: [("📅", "3월 2일까지 신청해요."), ("📍", " ")])
+        let items = DefaultNoticeSummaryService.makeSummaryItems(from: [("📅", "3월 2일까지 신청해요."), ("📍", " ")])
 
         #expect(items == [NoticeAISummaryItem(icon: "📅", text: "3월 2일까지 신청해요.")])
     }
