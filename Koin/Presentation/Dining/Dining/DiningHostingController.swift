@@ -19,6 +19,10 @@ protocol DiningHostingControllerCoordinator: AnyObject {
         onSoldOutSwitchToggled: @escaping (Bool) -> Void,
         onImageUploadSwitchToggled: @escaping (Bool) -> Void
     )
+    func showReportModal(contentView: DiningReportModalView)
+    func dismissReportModal()
+    func showZoomedImage(url: String)
+    func takePhoto(completion: @escaping (UIImage?) -> Void)
 }
 
 final class DiningHostingController: UIHostingController<DiningView>, HostingControllerProtocol {
@@ -101,6 +105,10 @@ final class DiningHostingController: UIHostingController<DiningView>, HostingCon
         case .showReportModal(let selectedPlace):
             showReportModal(selectedPlace: selectedPlace)
         case .didFinishReporting:
+            if let coordinator {
+                coordinator.dismissReportModal()
+                return
+            }
             dismiss(animated: true)
         case .showZoomedImage(let imageUrl):
             showZoomedImage(imageUrl: imageUrl)
@@ -228,6 +236,10 @@ extension DiningHostingController {
                         category: .click
                     )
                 }
+                if let coordinator {
+                    coordinator.dismissReportModal()
+                    return
+                }
                 dismiss(animated: true)
             },
             onPlaceSelected: { [weak self] place in
@@ -268,6 +280,10 @@ extension DiningHostingController {
         guard let modalView else {
             return
         }
+        if let coordinator {
+            coordinator.showReportModal(contentView: modalView)
+            return
+        }
         let modalViewController = KoinModalViewController(configuration: .init(
             appearance: .new,
             content: .custom(customView: modalView),
@@ -285,6 +301,10 @@ extension DiningHostingController {
 
 extension DiningHostingController {
     private func showZoomedImage(imageUrl: String) {
+        if let coordinator {
+            coordinator.showZoomedImage(url: imageUrl)
+            return
+        }
         let zoomedImageViewController = ZoomedImageViewController()
         zoomedImageViewController.setImage(url: imageUrl)
         present(zoomedImageViewController, animated: true)
@@ -356,6 +376,11 @@ extension DiningHostingController: UIImagePickerControllerDelegate, UINavigation
     
     private func presentPickerController() {
         DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if let coordinator {
+                coordinator.takePhoto(completion: didTakePhoto)
+                return
+            }
             let picker = UIImagePickerController()
             picker.sourceType = .camera
             picker.cameraDevice = .rear
@@ -363,10 +388,15 @@ extension DiningHostingController: UIImagePickerControllerDelegate, UINavigation
             
             picker.delegate = self
             
-            self?.presentedViewController?.present(picker, animated: true)
+            presentedViewController?.present(picker, animated: true)
         }
     }
     
+    private func didTakePhoto(_ image: UIImage?) {
+        guard let image else { return }
+        modalView?.configure(evidenceImage: image)
+    }
+
     private func requestCameraPermission(completion: @escaping (Bool)->Void) {
         AVCaptureDevice.requestAccess(for: .video, completionHandler: completion)
     }

@@ -58,6 +58,31 @@ extension DiningCoordinator: DiningHostingControllerCoordinator {
         navigationController.topViewController?.presentBottomSheet(contentView, configuration: .init(cornerRadius: 16))
     }
 
+    func showReportModal(contentView: DiningReportModalView) {
+        let viewController = KoinModalViewController(configuration: .init(
+            appearance: .new,
+            content: .custom(customView: contentView),
+            button: .none,
+            layout: .init(
+                width: 340,
+                contentTopPadding: 16,
+                contentHorizontalPadding: 20,
+                contentBottomPadding: 16
+            )
+        ))
+        navigationController.present(viewController, animated: true)
+    }
+
+    func dismissReportModal() {
+        navigationController.dismiss(animated: true)
+    }
+
+    func showZoomedImage(url: String) {
+        let viewController = ZoomedImageViewController()
+        viewController.setImage(url: url)
+        navigationController.present(viewController, animated: true)
+    }
+
     private func showNotiSetting() {
         appCoordinator?.showNotiSetting()
     }
