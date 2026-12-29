@@ -30,6 +30,13 @@ struct NoticeSummaryServiceTests {
         #expect(NoticeTextExtractor().extractText(from: html) == "대상 기간 신청")
     }
 
+    @Test("문단 바로 뒤에 이어지는 글자도 띄어쓰기로 구분한다")
+    func 문단_바로_뒤의_글자도_띄어쓰기로_구분한다() {
+        let html = "<div><span>기간</span><p>내일</p><span>장소</span></div>"
+
+        #expect(NoticeTextExtractor().extractText(from: html) == "기간 내일 장소")
+    }
+
     @Test("이미지만 있는 본문은 빈 문자열이다")
     func 이미지만_있는_본문은_빈_문자열이다() {
         #expect(NoticeTextExtractor().extractText(from: "<p><img src=\"a.png\"></p>").isEmpty)
