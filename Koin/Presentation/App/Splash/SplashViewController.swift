@@ -27,7 +27,7 @@ final class SplashViewController: UIViewController, LottieAnimationManageable {
 
     // MARK: - UI Components
     let lottieAnimationView = LottieAnimationView().then {
-        $0.animation = LottieAnimation.named("floatingLogo")
+        $0.animation = LottieAnimation.named("waveLogo")
         $0.loopMode = .loop
         $0.contentMode = .scaleAspectFit
     }
@@ -90,9 +90,10 @@ extension SplashViewController {
 
     private func setUpConstraints() {
         lottieAnimationView.snp.makeConstraints {
-            $0.centerX.equalToSuperview()
-            $0.centerY.equalToSuperview().offset(-8.76)
-            $0.size.equalTo(142.3)
+            $0.centerX.equalToSuperview().offset(6.22)
+            $0.centerY.equalToSuperview().offset(6.6)
+            $0.width.equalTo(152.28)
+            $0.height.equalTo(101.52)
         }
     }
 
