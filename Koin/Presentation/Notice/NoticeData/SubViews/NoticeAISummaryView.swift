@@ -120,7 +120,7 @@ struct NoticeAISummaryView: ActionBindableView {
             
             describedMessage(
                 "게시글 요약이 진행 중입니다.",
-                description: "20~30초 정도 소요되며 기기 성능에 따라 소요 시간이 달라질 수 있어요."
+                description: "5초~10초 정도 소요되며 기기 성능에 따라 소요 시간이 달라질 수 있어요."
             )
         }
         .frame(maxWidth: .infinity)
