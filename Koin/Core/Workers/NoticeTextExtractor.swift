@@ -23,14 +23,22 @@ struct NoticeTextExtractor {
     }
     
     func extractImageURLs(from html: String) -> [URL] {
-        let images = (try? SwiftSoup.parse(html).select("img").array()) ?? []
+        guard let images = try? SwiftSoup.parse(html).select("img").array() else { return [] }
+        
         var urls: [URL] = []
         for image in images {
-            guard let source = try? image.attr("src"), let url = URL(string: source),
-                  ["http", "https"].contains(url.scheme?.lowercased()), !urls.contains(url) else { continue }
+            guard let url = downloadableURL(of: image), !urls.contains(url) else { continue }
             urls.append(url)
         }
         return urls
+    }
+    
+    private func downloadableURL(of image: Element) -> URL? {
+        guard let source = try? image.attr("src"),
+              let url = URL(string: source),
+              ["http", "https"].contains(url.scheme?.lowercased()) else { return nil }
+        
+        return url
     }
     
     func extractTextIncludingImages(from html: String) async -> String {
