@@ -59,8 +59,13 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
         }
         .eraseToAnyPublisher()
     }
+}
+
+// MARK: - 요약 생성
+
+@available(iOS 26.0, *)
+extension DefaultNoticeSummaryService {
     
-    @available(iOS 26.0, *)
     private static func generateSummary(title: String, html: String) async -> Result<[NoticeAISummaryItem], NoticeSummaryError> {
         let textExtractor = NoticeTextExtractor()
         let text = await textExtractor.extractTextIncludingImages(from: html)
@@ -90,7 +95,6 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
         }
     }
     
-    @available(iOS 26.0, *)
     static func availabilityError(for reason: SystemLanguageModel.Availability.UnavailableReason) -> NoticeSummaryError {
         switch reason {
         case .deviceNotEligible: return .deviceNotSupported
@@ -100,7 +104,6 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
         }
     }
     
-    @available(iOS 26.0, *)
     static func generationError(for error: Error) -> NoticeSummaryError {
         // iOS 27 오류 타입은 Xcode 26 SDK에 없어서 컴파일러 버전으로 구분한다.
         #if compiler(>=6.4)
