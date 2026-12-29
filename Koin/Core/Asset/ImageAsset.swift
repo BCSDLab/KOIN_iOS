@@ -55,6 +55,7 @@ public enum ImageAsset: String {
     // MARK: - Chat
     case basicPicture
     case block
+    case chatImageUploading
     
     // MARK: - Department
     case departmentAlert

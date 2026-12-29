@@ -88,15 +88,4 @@ final class DefaultLostItemRepository: LostItemRepository {
         service.blockUser(articleId: articleId, chatRoomId: chatRoomId)
     }
 
-    func fetchChatRoom() -> AnyPublisher<[LostItemChatRoomDto], ErrorResponse> {
-        service.fetchChatRoom()
-    }
-
-    func fetchChatDetail(articleId: Int, chatRoomId: Int) -> AnyPublisher<[LostItemChatDetailDto], ErrorResponse> {
-        service.fetchChatDetail(articleId: articleId, chatRoomId: chatRoomId)
-    }
-
-    func postChatDetail(articleId: Int, chatRoomId: Int, request: LostItemPostChatDetailRequest) -> AnyPublisher<LostItemChatDetailDto, ErrorResponse> {
-        service.postChatDetail(articleId: articleId, chatRoomId: chatRoomId, request: request)
-    }
 }

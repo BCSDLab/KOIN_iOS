@@ -97,35 +97,11 @@ final class DefaultRecruitRepository: RecruitRepository {
         return try await service.upsertMyProfile(request).toDomain()
     }
 
-    func fetchTeamChatData(
-        recruitmentId: Int,
-        chatRoomId: Int
-    ) async throws -> RecruitChatData {
-        try await service.fetchChatData(recruitmentId: recruitmentId, chatRoomId: chatRoomId).toDomain()
-    }
-
     func fetchDirectChatData(
         recruitmentId: Int,
         applicationId: Int
     ) async throws -> RecruitChatData {
         try await service.fetchDirectChatData(recruitmentId: recruitmentId, applicationId: applicationId).toDomain()
-    }
-
-    func fetchChatMessages(
-        recruitmentId: Int,
-        chatRoomId: Int
-    ) async throws -> RecruitChatMessageList {
-        let messages = try await service.fetchChatMessages(recruitmentId: recruitmentId, chatRoomId: chatRoomId)
-        return messages.toDomain(myUserId: UserDataManager.shared.id)
-    }
-
-    func postChatMessage(
-        recruitmentId: Int,
-        chatRoomId: Int,
-        request: RecruitChatPostRequest
-    ) async throws {
-        let request = RecruitChatPostRequestDto(from: request)
-        try await service.postChatMessage(recruitmentId: recruitmentId, chatRoomId: chatRoomId, request)
     }
 
     func fetchNotificationList(page: Int) async throws -> RecruitNotificationList {

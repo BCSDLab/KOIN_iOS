@@ -57,6 +57,20 @@ extension Date {
         dateFormatter.dateFormat = "yyyy년 M월 d일"
         return dateFormatter.string(from: self)
     }
+
+    func formatDateToMM월DD일() -> String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "ko_KR")
+        dateFormatter.dateFormat = "MM월 dd일"
+        return dateFormatter.string(from: self)
+    }
+
+    func formatDateToYYYY년MM월DD일() -> String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "ko_KR")
+        dateFormatter.dateFormat = "yyyy년 MM월 dd일"
+        return dateFormatter.string(from: self)
+    }
     
     func formatDateToHHMM(isHH: Bool) -> String {
         let dateFormatter = DateFormatter()

@@ -248,10 +248,7 @@ extension HomeHostingController {
                 showToast(message: "로그인이 필요한 기능입니다.")
                 return
             }
-            navigationController?.pushViewController(
-                LostItemChatListTableViewController(viewModel: LostItemChatListTableViewModel()),
-                animated: true
-            )
+            navigationController?.pushViewController(makeChatListViewController(), animated: true)
         case "lostitem":
             navigationController?.pushViewController(makeLostItemListViewController(), animated: true)
         case "home", .none:
@@ -309,6 +306,14 @@ extension HomeHostingController {
             )
         )
         return LoginViewController(viewModel: viewModel)
+    }
+
+    private func makeChatListViewController() -> UIViewController {
+        let chatService = DefaultChatService()
+        let chatRepository = DefaultChatRepository(service: chatService)
+        let fetchChatRoomListUseCase = DefaultFetchChatRoomListUseCase(repository: chatRepository)
+        let viewModel = ChatListTableViewModel(fetchChatRoomListUseCase: fetchChatRoomListUseCase)
+        return ChatListTableViewController(viewModel: viewModel)
     }
 
     private func makeLostItemListViewController() -> UIViewController {

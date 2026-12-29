@@ -116,6 +116,13 @@ extension SceneDelegate {
         }
         handledMessageIds.append(messageId)
 
+        if userInfo["notification_type"] as? String == "CHAT_MESSAGE",
+           let roomId = userInfo["room_id"] as? String {
+            let controller = makeChatRoomHostingController(source: .room(roomId: roomId))
+            navigationController?.pushViewController(controller, animated: true)
+            return
+        }
+
         // 팀원모집 알림은 aps.category / schemeUri 없이 type, notification_id 로 온다.
         if let type = userInfo["type"] as? String,
            RecruitNotificationType(rawValue: type) != nil {
@@ -148,8 +155,9 @@ extension SceneDelegate {
         case .chat:
             if let articleId = Int(parsedQuery["articleId"]),
                let chatRoomId = Int(parsedQuery["chatRoomId"]) {
-                let viewModel = LostItemChatViewModel(articleId: articleId, chatRoomId: chatRoomId, articleTitle: nil)
-                let chatViewController = LostItemChatViewController(viewModel: viewModel)
+                let chatViewController = makeChatRoomHostingController(
+                    source: .lostItem(articleId: articleId, chatRoomId: chatRoomId)
+                )
                 navigationController?.pushViewController(chatViewController, animated: true)
             }
         case .callvan:
@@ -159,7 +167,7 @@ extension SceneDelegate {
             }
         case .callvanChat:
             if let postId = Int(parsedQuery["postId"]) {
-                let callVanChatViewController = makeCallVanChatViewController(postId: postId)
+                let callVanChatViewController = makeChatRoomHostingController(source: .callVan(postId: postId))
                 navigationController?.pushViewController(callVanChatViewController, animated: true)
             }
         case .keyword:
@@ -406,23 +414,44 @@ extension SceneDelegate {
         return callVanDataViewController
     }
     
-    private func makeCallVanChatViewController(postId: Int) -> CallVanChatViewController {
-        let callVanRepository = DefaultCallVanRepository(service: DefaultCallVanService())
-        let coreRepository = DefaultCoreRepository(service: DefaultCoreService())
-        let fetchCallVanChatUseCase = DefaultFetchCallVanChatUseCase(repository: callVanRepository)
-        let postCallVanChatUseCase = DefaultPostCallVanChatUseCase(repository: callVanRepository)
-        let fetchCallVanDataUseCase = DefaultFetchCallVanDataUseCase(repository: callVanRepository)
+    private func makeChatRoomHostingController(source: ChatRoomSource) -> ChatRoomHostingController {
+        let chatService = DefaultChatService()
+        let chatRepository = DefaultChatRepository(service: chatService)
+        let fetchChatRoomListUseCase = DefaultFetchChatRoomListUseCase(repository: chatRepository)
+        let fetchChatRoomUseCase = DefaultFetchChatRoomUseCase(repository: chatRepository)
+        let fetchChatMessagesUseCase = DefaultFetchChatMessagesUseCase(repository: chatRepository)
+        let postChatMessageUseCase = DefaultPostChatMessageUseCase(repository: chatRepository)
+        let readChatMessageUseCase = DefaultReadChatMessageUseCase(repository: chatRepository)
+        let userService = DefaultUserService()
+        let userRepository = DefaultUserRepository(service: userService)
+        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
+        let recruitService = DefaultRecruitService()
+        let recruitRepository = DefaultRecruitRepository(service: recruitService)
+        let fetchRecruitDirectChatDataUseCase = DefaultFetchRecruitDirectChatDataUseCase(repository: recruitRepository)
+        let session = ChatSession(
+            source: source,
+            fetchChatRoomListUseCase: fetchChatRoomListUseCase,
+            fetchChatRoomUseCase: fetchChatRoomUseCase,
+            fetchChatMessagesUseCase: fetchChatMessagesUseCase,
+            postChatMessageUseCase: postChatMessageUseCase,
+            readChatMessageUseCase: readChatMessageUseCase,
+            fetchUserDataUseCase: fetchUserDataUseCase,
+            fetchRecruitDirectChatDataUseCase: fetchRecruitDirectChatDataUseCase
+        )
+        let coreService = DefaultCoreService()
+        let coreRepository = DefaultCoreRepository(service: coreService)
         let uploadFileUseCase = DefaultUploadFileUseCase(coreRepository: coreRepository)
+        let lostItemService = DefaultLostItemService()
+        let lostItemRepository = DefaultLostItemRepository(service: lostItemService)
+        let lostItemBlockUserUseCase = DefaultLostItemBlockUserUseCase(chatRepository: lostItemRepository)
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let viewModel = CallVanChatViewModel(
-            postId: postId,
-            fetchCallVanChatUseCase: fetchCallVanChatUseCase,
-            postCallVanChatUseCase: postCallVanChatUseCase,
-            fetchCallVanDataUseCase: fetchCallVanDataUseCase,
+        let viewModel = ChatRoomViewModel(
+            session: session,
             uploadFileUseCase: uploadFileUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase)
-        let callVanChatViewController = CallVanChatViewController(viewModel: viewModel)
-        return callVanChatViewController
+            lostItemBlockUserUseCase: lostItemBlockUserUseCase,
+            logAnalyticsEventUseCase: logAnalyticsEventUseCase
+        )
+        return ChatRoomHostingController(rootView: ChatRoomView(viewModel: viewModel))
     }
 
     private func makeLostItemData(lostItemId: Int) -> UIViewController {
