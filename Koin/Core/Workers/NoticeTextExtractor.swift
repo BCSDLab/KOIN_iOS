@@ -59,6 +59,11 @@ struct NoticeTextExtractor {
         )
     }
     
+    /// 모델이 물결표를 쓰려다 다른 기호를 반복하는 문제가 있어 붙임표로 바꿔 전달한다.
+    func replaceTildes(in text: String) -> String {
+        text.replacingOccurrences(of: "[~∼～〜–]", with: "-", options: .regularExpression)
+    }
+    
     func recognizeText(in image: UIImage) async -> String {
         guard let cgImage = image.cgImage else { return "" }
         var request = RecognizeTextRequest()

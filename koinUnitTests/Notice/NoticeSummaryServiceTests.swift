@@ -118,6 +118,22 @@ struct NoticeSummaryServiceTests {
         subscription.cancel()
     }
 
+    @Test("모델에 보낼 물결표는 붙임표로 바꾼다")
+    func 물결표는_붙임표로_바꾼다() {
+        #expect(NoticeTextExtractor().replaceTildes(in: "1. 5. 09시 ~ 18시, 3～4학년") == "1. 5. 09시 - 18시, 3-4학년")
+    }
+
+    @available(iOS 26.0, *)
+    @Test("모델이 물결표 대신 쓴 기호만 되돌린다", arguments: [
+        ("신청 기간: 2027.1.4´2027.1.20", "신청기간 2027.1.4 ~ 2027.1.20", "신청 기간: 2027.1.4 ~ 2027.1.20"),
+        ("1월 4일(월) ± 1월 15일(금)", "1월 4일(월) ~ 1월 15일(금)", "1월 4일(월) ~ 1월 15일(금)"),
+        ("1920×1080 크기로 제출", "1920×1080 크기", "1920×1080 크기로 제출"),
+        ("1월 2일까지 신청해요.", "1월 2일까지", "1월 2일까지 신청해요.")
+    ])
+    func 물결표_대신_쓴_기호만_되돌린다(text: String, source: String, expected: String) {
+        #expect(DefaultNoticeSummaryService.restoreTildes(in: text, source: source) == expected)
+    }
+
     @available(iOS 26.0, *)
     @Test("빈 문장은 결과에서 제외한다")
     func 빈_문장은_결과에서_제외한다() {
