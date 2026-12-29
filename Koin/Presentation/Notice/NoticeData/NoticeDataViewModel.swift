@@ -90,29 +90,29 @@ extension NoticeDataViewModel {
                 self?.outputSubject.send(.updateActivityIndictor(false, nil, nil))
             },
             receiveValue: { [weak self] noticeData in
-                self?.outputSubject.send(.updateNoticeData(noticeData))
-                self?.outputSubject.send(.updateActivityIndictor(false, nil, nil))
-                self?.prepareSummary(noticeData)
+                guard let self else { return }
+                
+                self.noticeData = noticeData
+                outputSubject.send(.updateNoticeData(noticeData))
+                outputSubject.send(.updateActivityIndictor(false, nil, nil))
+                outputSubject.send(.updateAISummary(initialSummaryState(for: noticeData)))
             }
         ).store(in: &subscriptions)
     }
     
-    private func prepareSummary(_ noticeData: NoticeDataInfo) {
-        self.noticeData = noticeData
+    private func initialSummaryState(for noticeData: NoticeDataInfo) -> NoticeAISummaryState {
         if let items = summarizeNoticeUseCase.fetchCachedSummary(noticeId: noticeId, title: noticeData.title, html: noticeData.rawContent) {
-            outputSubject.send(.updateAISummary(.success(items)))
-        } else if case let .unavailable(error) = summarizeNoticeUseCase.checkAvailability() {
-            outputSubject.send(.updateAISummary(.failure(error)))
-        } else if summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) {
-            outputSubject.send(.updateAISummary(.readyToSummarize))
-        } else {
-            outputSubject.send(.updateAISummary(.success([])))
+            return .success(items)
         }
+        if case let .unavailable(error) = summarizeNoticeUseCase.checkAvailability() {
+            return .failure(error)
+        }
+        return summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) ? .readyToSummarize : .success([])
     }
     
     private func refreshSummaryAvailability() {
         guard let noticeData, summarySubscription == nil else { return }
-        prepareSummary(noticeData)
+        outputSubject.send(.updateAISummary(initialSummaryState(for: noticeData)))
     }
     
     private func summarizeNotice() {
