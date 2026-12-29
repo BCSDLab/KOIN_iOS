@@ -1,0 +1,82 @@
+//
+//  NoticeTextExtractor.swift
+//  koin
+//
+//  Created by 이은지 on 12/28/26.
+//
+
+import Foundation
+import Kingfisher
+import SwiftSoup
+import UIKit
+import Vision
+
+/// 공지 본문 HTML과 이미지에서 요약에 쓸 글자를 꺼낸다.
+struct NoticeTextExtractor {
+    
+    let maxTextLength = 2500
+    private let maxImageCount = 3
+    private let minImageLength: CGFloat = 100
+    
+    func hasContent(in html: String) -> Bool {
+        !extractText(from: html).isEmpty || !extractImageURLs(from: html).isEmpty
+    }
+    
+    func extractImageURLs(from html: String) -> [URL] {
+        let images = (try? SwiftSoup.parse(html).select("img").array()) ?? []
+        var urls: [URL] = []
+        for image in images {
+            guard let source = try? image.attr("src"), let url = URL(string: source),
+                  ["http", "https"].contains(url.scheme?.lowercased()), !urls.contains(url) else { continue }
+            urls.append(url)
+        }
+        return urls
+    }
+    
+    func extractTextIncludingImages(from html: String) async -> String {
+        var text = extractText(from: html)
+        var remainingImageCount = maxImageCount
+        
+        for url in extractImageURLs(from: html) {
+            guard remainingImageCount > 0, text.count < maxTextLength, !Task.isCancelled else { break }
+            guard let image = try? await KingfisherManager.shared.retrieveImage(with: url).image else {
+                remainingImageCount -= 1
+                continue
+            }
+            guard min(image.size.width, image.size.height) >= minImageLength else { continue }
+            
+            remainingImageCount -= 1
+            text += " " + (await recognizeText(in: image))
+        }
+        return String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxTextLength))
+    }
+    
+    func expandTwoDigitYears(in text: String) -> String {
+        text.replacingOccurrences(
+            of: #"(?<![\d.]|\.\s)(2\d)(?=\.\s?(?:1[0-2]|0?[1-9])\.\s?(?:3[01]|[12]\d|0?[1-9])(?!\d))"#,
+            with: "20$1",
+            options: .regularExpression
+        )
+    }
+    
+    func recognizeText(in image: UIImage) async -> String {
+        guard let cgImage = image.cgImage else { return "" }
+        var request = RecognizeTextRequest()
+        request.recognitionLanguages = [Locale.Language(identifier: "ko-KR"), Locale.Language(identifier: "en-US")]
+        let observations = (try? await request.perform(on: cgImage)) ?? []
+        return observations.compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+    }
+    
+    func extractText(from html: String) -> String {
+        guard let body = try? SwiftSoup.parse(html).body() else { return "" }
+        let text = rawText(of: body).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return String(text.prefix(maxTextLength))
+    }
+    
+    private func rawText(of node: Node) -> String {
+        if let textNode = node as? TextNode { return textNode.getWholeText() }
+        let text = node.getChildNodes().map { rawText(of: $0) }.joined()
+        guard let element = node as? Element else { return text }
+        return element.isBlock() || element.tagName() == "br" ? " \(text) " : text
+    }
+}

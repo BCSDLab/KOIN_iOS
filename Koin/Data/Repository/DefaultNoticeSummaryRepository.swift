@@ -10,28 +10,33 @@ import Combine
 final class DefaultNoticeSummaryRepository: NoticeSummaryRepository {
     
     private let service: NoticeSummaryService
+    private let cacher: NoticeSummaryCacher
     
-    init(service: NoticeSummaryService) {
+    init(
+        service: NoticeSummaryService,
+        cacher: NoticeSummaryCacher = NoticeSummaryCacher()
+    ) {
         self.service = service
+        self.cacher = cacher
     }
     
-    func checkAvailability() -> NoticeSummaryError? {
+    func checkAvailability() -> NoticeSummaryAvailability {
         return service.checkAvailability()
     }
     
     func hasContent(html: String) -> Bool {
-        return service.hasContent(html: html)
+        return NoticeTextExtractor().hasContent(in: html)
     }
     
     func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]? {
-        return service.fetchCachedSummary(noticeId: noticeId, title: title, html: html)
+        return cacher.fetch(noticeId: noticeId, title: title, html: html)
     }
     
     func summarizeNotice(noticeId: Int, title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError> {
         return service.summarizeNotice(title: title, html: html)
-            .handleEvents(receiveOutput: { [service] summaryLines in
+            .handleEvents(receiveOutput: { [cacher] summaryLines in
                 if !summaryLines.isEmpty {
-                    service.saveSummary(summaryLines, noticeId: noticeId, title: title, html: html)
+                    cacher.save(summaryLines, noticeId: noticeId, title: title, html: html)
                 }
             })
             .eraseToAnyPublisher()

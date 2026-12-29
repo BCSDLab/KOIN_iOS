@@ -30,7 +30,7 @@ struct NoticeDataViewModelSummaryTests {
         NoticeSummaryError.deviceNotSupported, .appleIntelligenceDisabled, .modelNotReady
     ])
     func 사용할_수_없으면_요약_전에_사유를_보여준다(error: NoticeSummaryError) {
-        #expect(states(useCase: StubSummarizeNoticeUseCase(availabilityError: error), tapCount: 0) == [.failure(error)])
+        #expect(states(useCase: StubSummarizeNoticeUseCase(availability: .unavailable(error)), tapCount: 0) == [.failure(error)])
     }
 
     @Test("요약할 내용이 없는 공지는 빈 결과를 보여준다")
@@ -40,14 +40,14 @@ struct NoticeDataViewModelSummaryTests {
 
     @Test("저장된 요약이 있으면 사용할 수 없는 기기에서도 버튼 없이 바로 보여준다")
     func 저장된_요약이_있으면_바로_보여준다() {
-        let useCase = StubSummarizeNoticeUseCase(availabilityError: .appleIntelligenceDisabled, cachedItems: items)
+        let useCase = StubSummarizeNoticeUseCase(availability: .unavailable(.appleIntelligenceDisabled), cachedItems: items)
 
         #expect(states(useCase: useCase, tapCount: 0) == [.success(items)])
     }
 
     @Test("앱으로 돌아오면 요약 전에만 사용 가능 여부를 다시 확인한다")
     func 앱으로_돌아오면_요약_전에만_다시_확인한다() {
-        let useCase = StubSummarizeNoticeUseCase(availabilityError: .appleIntelligenceDisabled, results: [.success(items)])
+        let useCase = StubSummarizeNoticeUseCase(availability: .unavailable(.appleIntelligenceDisabled), results: [.success(items)])
         let viewModel = makeNoticeDataViewModel(summarizeNoticeUseCase: useCase)
         let input = PassthroughSubject<NoticeDataViewModel.Input, Never>()
         var states: [NoticeAISummaryState] = []
@@ -59,7 +59,7 @@ struct NoticeDataViewModelSummaryTests {
         #expect(states.isEmpty)
 
         input.send(.getNoticeData)
-        useCase.availabilityError = nil
+        useCase.availability = .available
         input.send(.refreshSummaryAvailability)
         #expect(states == [.failure(.appleIntelligenceDisabled), .readyToSummarize])
 
@@ -96,25 +96,25 @@ private func makeNoticeDataViewModel(summarizeNoticeUseCase: SummarizeNoticeUseC
 }
 
 private final class StubSummarizeNoticeUseCase: SummarizeNoticeUseCase {
-    var availabilityError: NoticeSummaryError?
+    var availability: NoticeSummaryAvailability
     private let hasContent: Bool
     private let cachedItems: [NoticeAISummaryItem]?
     private var results: [Result<[NoticeAISummaryItem], NoticeSummaryError>]
 
     init(
-        availabilityError: NoticeSummaryError? = nil,
+        availability: NoticeSummaryAvailability = .available,
         hasContent: Bool = true,
         cachedItems: [NoticeAISummaryItem]? = nil,
         results: [Result<[NoticeAISummaryItem], NoticeSummaryError>] = []
     ) {
-        self.availabilityError = availabilityError
+        self.availability = availability
         self.hasContent = hasContent
         self.cachedItems = cachedItems
         self.results = results
     }
 
-    func checkAvailability() -> NoticeSummaryError? {
-        availabilityError
+    func checkAvailability() -> NoticeSummaryAvailability {
+        availability
     }
 
     func hasContent(html: String) -> Bool {

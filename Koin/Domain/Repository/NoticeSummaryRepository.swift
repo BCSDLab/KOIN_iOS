@@ -8,7 +8,7 @@
 import Combine
 
 protocol NoticeSummaryRepository {
-    func checkAvailability() -> NoticeSummaryError?
+    func checkAvailability() -> NoticeSummaryAvailability
     func hasContent(html: String) -> Bool
     func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]?
     func summarizeNotice(noticeId: Int, title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError>

@@ -16,6 +16,11 @@ struct NoticeAISummaryItem: Identifiable, Equatable, Codable {
     let text: String
 }
 
+enum NoticeSummaryAvailability {
+    case available
+    case unavailable(NoticeSummaryError)
+}
+
 enum NoticeSummaryError: Error {
     case failed
     case temporarilyUnavailable

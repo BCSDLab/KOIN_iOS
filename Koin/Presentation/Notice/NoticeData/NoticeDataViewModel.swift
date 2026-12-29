@@ -101,7 +101,7 @@ extension NoticeDataViewModel {
         self.noticeData = noticeData
         if let items = summarizeNoticeUseCase.fetchCachedSummary(noticeId: noticeId, title: noticeData.title, html: noticeData.rawContent) {
             outputSubject.send(.updateAISummary(.success(items)))
-        } else if let error = summarizeNoticeUseCase.checkAvailability() {
+        } else if case let .unavailable(error) = summarizeNoticeUseCase.checkAvailability() {
             outputSubject.send(.updateAISummary(.failure(error)))
         } else if summarizeNoticeUseCase.hasContent(html: noticeData.rawContent) {
             outputSubject.send(.updateAISummary(.readyToSummarize))

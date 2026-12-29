@@ -817,6 +817,8 @@
 		833D9C432C7061EC00982145 /* NoticeArticlesInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C422C7061EC00982145 /* NoticeArticlesInfo.swift */; };
 		833D9C452C70672C00982145 /* NoticeListService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C442C70672C00982145 /* NoticeListService.swift */; };
 		7C5A1E04307F000100E27FCB /* NoticeSummaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5A1E03307F000100E27FCB /* NoticeSummaryService.swift */; };
+		AA20000000000000000063 /* NoticeSummaryCacher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000063 /* NoticeSummaryCacher.swift */; };
+		AA20000000000000000064 /* NoticeTextExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000064 /* NoticeTextExtractor.swift */; };
 		833D9C472C7067AE00982145 /* NoticeListAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C462C7067AE00982145 /* NoticeListAPI.swift */; };
 		833D9C492C7068CB00982145 /* DefaultNoticeListRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C482C7068CB00982145 /* DefaultNoticeListRepository.swift */; };
 		7C5A1E08307F000100E27FCB /* DefaultNoticeSummaryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5A1E07307F000100E27FCB /* DefaultNoticeSummaryRepository.swift */; };
@@ -2105,6 +2107,8 @@
 		833D9C422C7061EC00982145 /* NoticeArticlesInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeArticlesInfo.swift; sourceTree = "<group>"; };
 		833D9C442C70672C00982145 /* NoticeListService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeListService.swift; sourceTree = "<group>"; };
 		7C5A1E03307F000100E27FCB /* NoticeSummaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeSummaryService.swift; sourceTree = "<group>"; };
+		AA10000000000000000063 /* NoticeSummaryCacher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeSummaryCacher.swift; sourceTree = "<group>"; };
+		AA10000000000000000064 /* NoticeTextExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeTextExtractor.swift; sourceTree = "<group>"; };
 		833D9C462C7067AE00982145 /* NoticeListAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeListAPI.swift; sourceTree = "<group>"; };
 		833D9C482C7068CB00982145 /* DefaultNoticeListRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultNoticeListRepository.swift; sourceTree = "<group>"; };
 		7C5A1E07307F000100E27FCB /* DefaultNoticeSummaryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultNoticeSummaryRepository.swift; sourceTree = "<group>"; };
@@ -6250,6 +6254,8 @@
 				D27DD0852BA608310081FD36 /* ImageCacher.swift */,
 				0FCD163C2BA80EAA00C23A2F /* KeychainWorker.swift */,
 				D2D422602BAC2D7300A8AF04 /* EncodingWorker.swift */,
+				AA10000000000000000063 /* NoticeSummaryCacher.swift */,
+				AA10000000000000000064 /* NoticeTextExtractor.swift */,
 				D224217F2C8ADE6200E8B480 /* PasswordValidator.swift */,
 				D2B2193C2D66828200EAF5B1 /* WebSocketManager.swift */,
 				D261BB972D79418600A67F06 /* UserDataManager.swift */,
@@ -7327,6 +7333,8 @@
 				D2FFA9702D5F4DC500EF8E56 /* CheckLoginUseCase.swift in Sources */,
 				833D9C452C70672C00982145 /* NoticeListService.swift in Sources */,
 				7C5A1E04307F000100E27FCB /* NoticeSummaryService.swift in Sources */,
+				AA20000000000000000063 /* NoticeSummaryCacher.swift in Sources */,
+				AA20000000000000000064 /* NoticeTextExtractor.swift in Sources */,
 				7CA60D652F6619B7007C08C1 /* DefaultCallVanRepository.swift in Sources */,
 				D2D462602D63A81500C60864 /* LostItemChatRoomDto.swift in Sources */,
 				D20AD6ED2E028FA20067760A /* FindIdEmailRequest.swift in Sources */,

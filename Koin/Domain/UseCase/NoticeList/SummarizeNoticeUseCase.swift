@@ -8,7 +8,7 @@
 import Combine
 
 protocol SummarizeNoticeUseCase {
-    func checkAvailability() -> NoticeSummaryError?
+    func checkAvailability() -> NoticeSummaryAvailability
     func hasContent(html: String) -> Bool
     func fetchCachedSummary(noticeId: Int, title: String, html: String) -> [NoticeAISummaryItem]?
     func summarize(noticeId: Int, title: String, html: String) -> AnyPublisher<[NoticeAISummaryItem], NoticeSummaryError>
@@ -22,7 +22,7 @@ final class DefaultSummarizeNoticeUseCase: SummarizeNoticeUseCase {
         self.noticeSummaryRepository = noticeSummaryRepository
     }
     
-    func checkAvailability() -> NoticeSummaryError? {
+    func checkAvailability() -> NoticeSummaryAvailability {
         return noticeSummaryRepository.checkAvailability()
     }
     
