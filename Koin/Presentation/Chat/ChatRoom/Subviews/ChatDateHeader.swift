@@ -10,15 +10,8 @@ import SwiftUI
 struct ChatDateHeader: View {
     let date: Date
 
-    private static let formatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ko_KR")
-        formatter.dateFormat = "yyyy년 M월 d일"
-        return formatter
-    }()
-
     var body: some View {
-        Text(Self.formatter.string(from: date))
+        Text(date.formatDateToYYYY년M월D일())
             .font(.appFont(.pretendardMedium, size: 12))
             .foregroundStyle(Color.appColor(.new600))
             .frame(height: 19)

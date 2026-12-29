@@ -30,7 +30,6 @@ extension Array where Element == ChatMessage {
         olderLoadCount: Int,
         profileIndexByUserId: inout [Int: Int]
     ) -> [ExyteChat.Message] {
-        let formatter = chatTimeFormatter()
         return enumerated().map { index, message in
             let isMine = message.userId.map { $0 == myUserId } ?? false
 
@@ -45,7 +44,7 @@ extension Array where Element == ChatMessage {
 
             // customData
             var customData: [String: any Sendable] = [
-                ChatMessageCustomKey.time.rawValue: formatter.string(from: message.date),
+                ChatMessageCustomKey.time.rawValue: message.date.formatDateToHHMM(isHH: true),
                 ChatMessageCustomKey.isLeftUser.rawValue: message.isLeftUser,
                 ChatMessageCustomKey.profileImage.rawValue: profileImage.rawValue
             ]
@@ -104,7 +103,7 @@ extension ChatPendingImage {
             status: .sending,
             createdAt: date,
             customData: [
-                ChatMessageCustomKey.time.rawValue: chatTimeFormatter().string(from: date),
+                ChatMessageCustomKey.time.rawValue: date.formatDateToHHMM(isHH: true),
                 ChatMessageCustomKey.pendingImage.rawValue: image
             ]
         )
@@ -132,14 +131,6 @@ private func profileImage(
     let profileIndex = profileIndexByUserId[userId] ?? Swift.min(profileIndexByUserId.count, profiles.count - 1)
     profileIndexByUserId[userId] = profileIndex
     return profiles[profileIndex]
-}
-
-private func chatTimeFormatter() -> DateFormatter {
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "ko_KR")
-    formatter.timeZone = .current
-    formatter.dateFormat = "HH:mm"
-    return formatter
 }
 
 private func redrawKey(unreadCount: Int, olderLoadCount: Int, isLeftUser: Bool) -> UUID? {

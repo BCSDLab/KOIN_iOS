@@ -220,22 +220,15 @@ extension ChatListTableViewController {
             return ""
         }
         let calendar = Calendar.current
-        let now = Date()
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ko_KR")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-
-        if calendar.isDate(date, inSameDayAs: now) {
-            formatter.dateFormat = "a h:mm"
+        if calendar.isDateInToday(date) {
+            return date.formatDateToHHMM(isHH: false)
         } else if calendar.isDateInYesterday(date) {
             return "어제"
-        } else if calendar.isDate(date, equalTo: now, toGranularity: .year) {
-            formatter.dateFormat = "MM월 dd일"
+        } else if calendar.isDate(date, equalTo: Date(), toGranularity: .year) {
+            return date.formatDateToMM월DD일()
         } else {
-            formatter.dateFormat = "yyyy년 MM월 dd일"
+            return date.formatDateToYYYY년MM월DD일()
         }
-        return formatter.string(from: date)
     }
 
     private func makeChatRoomHostingController(source: ChatRoomSource) -> ChatRoomHostingController {
