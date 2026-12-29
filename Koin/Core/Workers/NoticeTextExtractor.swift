@@ -51,9 +51,8 @@ struct NoticeTextExtractor {
     // MARK: - HTML 읽기 (SwiftSoup)
     
     func extractText(from html: String) -> String {
-        guard let body = try? SwiftSoup.parse(html).body() else { return "" }
+        guard let text = try? SwiftSoup.parse(html).body()?.text() else { return "" }
         
-        let text = spacedText(of: body).split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return String(text.prefix(maxTextLength))
     }
     
@@ -74,20 +73,6 @@ struct NoticeTextExtractor {
               ["http", "https"].contains(url.scheme?.lowercased()) else { return nil }
         
         return url
-    }
-    
-    /// SwiftSoup의 text()는 "추진내용추진일정"처럼 표의 셀이나 문단을 붙일 때가 있어 직접 띄어 준다.
-    private func spacedText(of node: Node) -> String {
-        if let textNode = node as? TextNode { return textNode.getWholeText() }
-        
-        let childrenText = node.getChildNodes().map { spacedText(of: $0) }.joined()
-        return isSeparated(node) ? " \(childrenText) " : childrenText
-    }
-    
-    /// 문단, 표의 셀, <br>처럼 앞뒤 글자와 떨어져 보이는 태그인지 확인한다.
-    private func isSeparated(_ node: Node) -> Bool {
-        guard let element = node as? Element else { return false }
-        return element.isBlock() || element.tagName() == "br"
     }
     
     // MARK: - 이미지 읽기 (Kingfisher, Vision)
