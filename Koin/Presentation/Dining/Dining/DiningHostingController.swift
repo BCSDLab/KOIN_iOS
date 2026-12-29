@@ -11,8 +11,17 @@ import UniformTypeIdentifiers
 import SnapKit
 import Then
 
+@MainActor
+protocol DiningHostingControllerCoordinator: AnyObject {
+    func showCoopShop()
+}
+
 final class DiningHostingController: UIHostingController<DiningView>, HostingControllerProtocol {
     
+    // MARK: - Properties
+    // Coordinator 전환 중: 로그인 경로의 탭바와 딥링크·푸시는 아직 coordinator 없이 식단 화면을 만든다. 로그인 단계·마지막 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: DiningHostingControllerCoordinator?
+
     // MARK: - Modal
     private var modalView: DiningReportModalView?
     
@@ -50,7 +59,11 @@ final class DiningHostingController: UIHostingController<DiningView>, HostingCon
     }
     
     // MARK: - Initializer
-    override init(rootView: DiningView) {
+    init(
+        rootView: DiningView,
+        coordinator: DiningHostingControllerCoordinator? = nil
+    ) {
+        self.coordinator = coordinator
         super.init(rootView: rootView)
         bindAction(to: rootView)
     }
@@ -138,6 +151,10 @@ extension DiningHostingController {
             label: EventParameter.EventLabel.Dining.cafeteriaCafeteriaInfoEntryClick,
             value: "학생식당정보"
         )
+        if let coordinator {
+            coordinator.showCoopShop()
+            return
+        }
         navigateToCoopInfo()
     }
 

@@ -9,12 +9,20 @@ import Combine
 import UIKit
 import UniformTypeIdentifiers
 
+enum AppDestination {
+    case dining(DiningCoordinator.Route)
+}
+
 @MainActor
 final class AppCoordinator: NSObject {
     // MARK: - Properties
     let navigationController: UINavigationController
     let factory: AppFactory & SettingFactory = DIContainer.shared
     private lazy var homeCoordinator = HomeCoordinator(navigationController: navigationController)
+    private lazy var diningCoordinator = DiningCoordinator(
+        navigationController: navigationController,
+        appCoordinator: self
+    )
     private var subscriptions = Set<AnyCancellable>()
     private var cameraCompletion: ((UIImage?) -> Void)?
 
@@ -45,6 +53,14 @@ final class AppCoordinator: NSObject {
         navigationController.setViewControllers([splash], animated: false)
     }
 
+    // MARK: - Destination
+    func show(_ destination: AppDestination) {
+        switch destination {
+        case .dining(let route):
+            diningCoordinator.start(route)
+        }
+    }
+
     // MARK: - Camera
     func takePhoto(completion: @escaping (UIImage?) -> Void) {
         cameraCompletion = completion
@@ -61,7 +77,6 @@ final class AppCoordinator: NSObject {
         let presenter = topPresenter
         guard !(presenter is ErrorViewController),
               !(presenter is ForceUpdateViewController),
-              presenter.viewIfLoaded?.window != nil,
               !presenter.isBeingDismissed else { return }
 
         let errorViewController = factory.makeErrorViewController(coordinator: self)

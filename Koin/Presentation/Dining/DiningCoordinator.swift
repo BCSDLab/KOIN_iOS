@@ -1,0 +1,46 @@
+//
+//  DiningCoordinator.swift
+//  koin
+//
+//  Created by 홍기정 on 12/29/26.
+//
+
+import UIKit
+
+@MainActor
+final class DiningCoordinator: Coordinator {
+    enum Route {
+        case dining
+    }
+
+    // MARK: - Properties
+    private let navigationController: UINavigationController
+    private(set) weak var appCoordinator: AppCoordinator?
+    private let factory: DiningFactory = DIContainer.shared
+
+    // MARK: - Initializer
+    init(
+        navigationController: UINavigationController,
+        appCoordinator: AppCoordinator
+    ) {
+        self.navigationController = navigationController
+        self.appCoordinator = appCoordinator
+    }
+
+    // MARK: - Start
+    func start(_ route: Route) {
+        switch route {
+        case .dining:
+            let viewController = factory.makeDiningViewController(coordinator: self)
+            navigationController.pushViewController(viewController, animated: true)
+        }
+    }
+}
+
+// MARK: - DiningHostingControllerCoordinator
+extension DiningCoordinator: DiningHostingControllerCoordinator {
+    func showCoopShop() {
+        let viewController = factory.makeCoopShopViewController()
+        navigationController.pushViewController(viewController, animated: true)
+    }
+}
