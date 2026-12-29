@@ -18,7 +18,10 @@ final class AppCoordinator: NSObject {
     // MARK: - Properties
     let navigationController: UINavigationController
     let factory: AppFactory & SettingFactory = DIContainer.shared
-    private lazy var homeCoordinator = HomeCoordinator(navigationController: navigationController)
+    private lazy var homeCoordinator = HomeCoordinator(
+        navigationController: navigationController,
+        appCoordinator: self
+    )
     private lazy var diningCoordinator = DiningCoordinator(
         navigationController: navigationController,
         appCoordinator: self

@@ -8,14 +8,19 @@
 import UIKit
 
 @MainActor
-final class HomeCoordinator {
+final class HomeCoordinator: Coordinator {
     // MARK: - Properties
     private let navigationController: UINavigationController
+    private(set) weak var appCoordinator: AppCoordinator?
     private let factory: HomeFactory & NoticeFactory = DIContainer.shared
 
     // MARK: - Initializer
-    init(navigationController: UINavigationController) {
+    init(
+        navigationController: UINavigationController,
+        appCoordinator: AppCoordinator
+    ) {
         self.navigationController = navigationController
+        self.appCoordinator = appCoordinator
     }
 
     // MARK: - Start
@@ -34,7 +39,14 @@ final class HomeCoordinator {
 // MARK: - HomeTabBarControllerCoordinator
 extension HomeCoordinator: HomeTabBarControllerCoordinator {
     func showNotification() {
-        let viewController = factory.makeNotificationViewController()
+        let viewController = factory.makeNotificationViewController(coordinator: self)
         navigationController.pushViewController(viewController, animated: true)
+    }
+}
+
+// MARK: - HomeHostingControllerCoordinator, CategoryHostingControllerCoordinator, NotificationViewControllerCoordinator
+extension HomeCoordinator: HomeHostingControllerCoordinator, CategoryHostingControllerCoordinator, NotificationViewControllerCoordinator {
+    func showDining() {
+        appCoordinator?.show(.dining(.dining))
     }
 }

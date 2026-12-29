@@ -9,9 +9,16 @@ import UIKit
 import Combine
 import SnapKit
 
+@MainActor
+protocol NotificationViewControllerCoordinator: AnyObject {
+    func showDining()
+}
+
 final class NotificationViewController: UIViewController {
     
     // MARK: - Properties
+    // Coordinator 전환 중: 로그인 경로의 탭바는 아직 coordinator 없이 만들어진다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: NotificationViewControllerCoordinator?
     private let viewModel: NotificationViewModel
     private let inputSubject = PassthroughSubject<NotificationViewModel.Input, Never>()
     private var subscriptions = Set<AnyCancellable>()
@@ -20,8 +27,12 @@ final class NotificationViewController: UIViewController {
     private let notificationListView = NotificationListView(behavior: .allAtOnce)
 
     // MARK: - Initialization
-    init(viewModel: NotificationViewModel) {
+    init(
+        viewModel: NotificationViewModel,
+        coordinator: NotificationViewControllerCoordinator? = nil
+    ) {
         self.viewModel = viewModel
+        self.coordinator = coordinator
         super.init(nibName: nil, bundle: nil)
     }
     required init?(coder: NSCoder) {
@@ -153,6 +164,10 @@ extension NotificationViewController {
     }
     
     private func navigateToDining() {
+        if let coordinator {
+            coordinator.showDining()
+            return
+        }
         let viewController = makeDiningViewController()
         navigationController?.pushViewController(viewController, animated: true)
     }

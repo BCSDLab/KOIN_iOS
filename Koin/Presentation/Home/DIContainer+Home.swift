@@ -10,22 +10,22 @@ import UIKit
 @MainActor
 protocol HomeFactory {
     func makeHomeTabBarController(
-        coordinator: HomeTabBarControllerCoordinator,
+        coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator,
         noticeListViewController: UIViewController,
         showsBanner: Bool
     ) -> HomeTabBarController
-    func makeNotificationViewController() -> UIViewController
+    func makeNotificationViewController(coordinator: NotificationViewControllerCoordinator) -> UIViewController
 }
 
 @MainActor
 extension DIContainer: HomeFactory {
     func makeHomeTabBarController(
-        coordinator: HomeTabBarControllerCoordinator,
+        coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator,
         noticeListViewController: UIViewController,
         showsBanner: Bool
     ) -> HomeTabBarController {
-        let homeViewController = makeHomeHostingController(showsBanner: showsBanner)
-        let categoryViewController = makeCategoryHostingController()
+        let homeViewController = makeHomeHostingController(coordinator: coordinator, showsBanner: showsBanner)
+        let categoryViewController = makeCategoryHostingController(coordinator: coordinator)
         let profileViewController = makeProfileHostingController()
 
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
@@ -47,7 +47,7 @@ extension DIContainer: HomeFactory {
         )
     }
 
-    func makeNotificationViewController() -> UIViewController {
+    func makeNotificationViewController(coordinator: NotificationViewControllerCoordinator) -> UIViewController {
         let notificatioHistoryRepository = DefaultNotificationHistoryRepository(service: DefaultNotificationHistoryService())
         let fetchNotificationHistoryUseCase = DefaultFetchNotificationHistoryUseCase(notificationHistoryRepository: notificatioHistoryRepository)
         let deleteNotificationHistoryUseCase = DefaultDeleteNotificationHistoryUseCase(repository: notificatioHistoryRepository)
@@ -59,13 +59,19 @@ extension DIContainer: HomeFactory {
             updateNotificationHistoryUseCase: updateNotificationHistoryUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase
         )
-        return NotificationViewController(viewModel: viewModel)
+        return NotificationViewController(
+            viewModel: viewModel,
+            coordinator: coordinator
+        )
     }
 }
 
 @MainActor
 extension DIContainer {
-    private func makeHomeHostingController(showsBanner: Bool) -> UIViewController {
+    private func makeHomeHostingController(
+        coordinator: HomeHostingControllerCoordinator,
+        showsBanner: Bool
+    ) -> UIViewController {
         let callVanRepository = DefaultCallVanRepository(service: DefaultCallVanService())
         let shopRepository = DefaultShopRepository(service: DefaultShopService())
         let coreRepository = DefaultCoreRepository(service: DefaultCoreService())
@@ -107,17 +113,23 @@ extension DIContainer {
             showsBanner: showsBanner
         )
         let homeView = HomeView(viewModel: viewModel)
-        return HomeHostingController(rootView: homeView)
+        return HomeHostingController(
+            rootView: homeView,
+            coordinator: coordinator
+        )
     }
 
-    private func makeCategoryHostingController() -> UIViewController {
+    private func makeCategoryHostingController(coordinator: CategoryHostingControllerCoordinator) -> UIViewController {
         let checkLoginUseCase = DefaultCheckLoginUseCase(userRepository: DefaultUserRepository(service: DefaultUserService()))
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
         let categoryRootView = CategoryView(
             viewModel: CategoryViewModel(
                 checkLoginUseCase: checkLoginUseCase,
                 logAnalyticsEventUseCase: logAnalyticsEventUseCase))
-        return CategoryHostingController(rootView: categoryRootView)
+        return CategoryHostingController(
+            rootView: categoryRootView,
+            coordinator: coordinator
+        )
     }
 
     private func makeProfileHostingController() -> UIViewController {

@@ -9,10 +9,23 @@ import SwiftUI
 import UIKit
 
 @MainActor
+protocol HomeHostingControllerCoordinator: AnyObject {
+    func showDining()
+}
+
+@MainActor
 final class HomeHostingController: UIHostingController<HomeView>, HostingControllerProtocol {
 
+    // MARK: - Properties
+    // Coordinator 전환 중: 로그인 경로의 탭바는 아직 coordinator 없이 만들어진다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: HomeHostingControllerCoordinator?
+
     // MARK: - Initializer
-    override init(rootView: HomeView) {
+    init(
+        rootView: HomeView,
+        coordinator: HomeHostingControllerCoordinator? = nil
+    ) {
+        self.coordinator = coordinator
         super.init(rootView: rootView)
         view.backgroundColor = .appColor(.newBackground)
         view.isOpaque = true
@@ -26,6 +39,10 @@ final class HomeHostingController: UIHostingController<HomeView>, HostingControl
     func execute(action: RootView.Action) {
         switch action {
         case .showDining:
+            if let coordinator {
+                coordinator.showDining()
+                return
+            }
             navigationController?.pushViewController(makeDiningViewController(), animated: true)
         case .showBusTimetable:
             navigationController?.pushViewController(makeBusTimetableViewController(), animated: true)
@@ -208,6 +225,10 @@ extension HomeHostingController {
         case "shop":
             navigationController?.pushViewController(makeShopViewController(), animated: true)
         case "dining":
+            if let coordinator {
+                coordinator.showDining()
+                return
+            }
             navigationController?.pushViewController(makeDiningViewController(), animated: true)
         case "keyword":
             navigationController?.pushViewController(makeManageNoticeKeywordViewController(), animated: true)
