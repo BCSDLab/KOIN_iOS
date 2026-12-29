@@ -808,6 +808,7 @@
 		832FCC932CD667AC0044AF23 /* diningShare.gif in Resources */ = {isa = PBXBuildFile; fileRef = 832FCC912CD667940044AF23 /* diningShare.gif */; };
 		833D9C122C6B26A900982145 /* NoticeListType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C112C6B26A900982145 /* NoticeListType.swift */; };
 		833D9C222C6B4F6E00982145 /* NoticeListDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C212C6B4F6E00982145 /* NoticeListDto.swift */; };
+		AA20000000000000000065 /* GeneratedNoticeSummaryDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000065 /* GeneratedNoticeSummaryDto.swift */; };
 		833D9C282C6B58ED00982145 /* NoticeKeywordDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C272C6B58ED00982145 /* NoticeKeywordDto.swift */; };
 		833D9C342C70418100982145 /* NoticeListPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C332C70418100982145 /* NoticeListPages.swift */; };
 		833D9C392C7058C300982145 /* NoticeListRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833D9C382C7058C200982145 /* NoticeListRepository.swift */; };
@@ -2098,6 +2099,7 @@
 		832FCC912CD667940044AF23 /* diningShare.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = diningShare.gif; sourceTree = "<group>"; };
 		833D9C112C6B26A900982145 /* NoticeListType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeListType.swift; sourceTree = "<group>"; };
 		833D9C212C6B4F6E00982145 /* NoticeListDto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeListDto.swift; sourceTree = "<group>"; };
+		AA10000000000000000065 /* GeneratedNoticeSummaryDto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneratedNoticeSummaryDto.swift; sourceTree = "<group>"; };
 		833D9C272C6B58ED00982145 /* NoticeKeywordDto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeKeywordDto.swift; sourceTree = "<group>"; };
 		833D9C332C70418100982145 /* NoticeListPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeListPages.swift; sourceTree = "<group>"; };
 		833D9C382C7058C200982145 /* NoticeListRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeListRepository.swift; sourceTree = "<group>"; };
@@ -5477,6 +5479,7 @@
 			isa = PBXGroup;
 			children = (
 				833D9C212C6B4F6E00982145 /* NoticeListDto.swift */,
+				AA10000000000000000065 /* GeneratedNoticeSummaryDto.swift */,
 				833D9C272C6B58ED00982145 /* NoticeKeywordDto.swift */,
 			);
 			path = NoticeList;
@@ -7420,6 +7423,7 @@
 				7CFC442B3085217F00623C1F /* DiningNotiBottomSheetContentView.swift in Sources */,
 				D223D6192D9C0EFC00C29BE6 /* BannerDto.swift in Sources */,
 				833D9C222C6B4F6E00982145 /* NoticeListDto.swift in Sources */,
+				AA20000000000000000065 /* GeneratedNoticeSummaryDto.swift in Sources */,
 				7C372F1E2F1CD8FB00149729 /* LostItemDataHeaderView.swift in Sources */,
 				835DC2042C84C39E00488506 /* ManageRecentSearchedWordUseCase.swift in Sources */,
 				83DD0D862C4FA84900278ABD /* BusService.swift in Sources */,

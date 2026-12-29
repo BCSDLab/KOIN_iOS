@@ -76,7 +76,7 @@ extension DefaultNoticeSummaryService {
         do {
             let response = try await session.respond(
                 to: textExtractor.expandTwoDigitYears(in: "제목: \(title)\n본문: \(text)"),
-                generating: GeneratedNoticeSummary.self,
+                generating: GeneratedNoticeSummaryDto.self,
                 options: GenerationOptions(temperature: 0)
             )
             return .success(makeSummaryItems(from: response.content.items.map { ($0.category.icon, $0.text) }))
@@ -129,47 +129,4 @@ extension DefaultNoticeSummaryService {
         }
     }
     
-}
-
-@available(iOS 26.0, *)
-@Generable
-struct GeneratedNoticeSummary {
-    @Guide(description: "Summary lines, one per topic", .maximumCount(3))
-    var items: [GeneratedNoticeSummaryItem]
-}
-
-@available(iOS 26.0, *)
-@Generable
-struct GeneratedNoticeSummaryItem {
-    @Guide(description: "The category that best matches the sentence")
-    var category: GeneratedNoticeSummaryCategory
-    
-    @Guide(description: "One summary sentence in Korean")
-    var text: String
-}
-
-@available(iOS 26.0, *)
-@Generable
-enum GeneratedNoticeSummaryCategory {
-    case calendar
-    case target
-    case location
-    case action
-    case money
-    case notice
-    case document
-    case other
-    
-    var icon: String {
-        switch self {
-        case .calendar: return "📅"
-        case .target: return "🎯"
-        case .location: return "📍"
-        case .action: return "📝"
-        case .money: return "💰"
-        case .notice: return "📌"
-        case .document: return "📎"
-        case .other: return "✅"
-        }
-    }
 }
