@@ -53,7 +53,7 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
             // TODO: 요약 흐름을 async/await로 옮기면 Deferred·Future와 함께 제거한다.
             var task: Task<Void, Never>?
             return Future<[NoticeAISummaryItem], NoticeSummaryError> { promise in
-                task = Task { promise(await Self.summarize(title: title, html: html)) }
+                task = Task { promise(await Self.generateSummary(title: title, html: html)) }
             }
             .handleEvents(receiveCancel: { task?.cancel() })
         }
@@ -61,7 +61,7 @@ final class DefaultNoticeSummaryService: NoticeSummaryService {
     }
     
     @available(iOS 26.0, *)
-    private static func summarize(title: String, html: String) async -> Result<[NoticeAISummaryItem], NoticeSummaryError> {
+    private static func generateSummary(title: String, html: String) async -> Result<[NoticeAISummaryItem], NoticeSummaryError> {
         let textExtractor = NoticeTextExtractor()
         let text = await textExtractor.extractTextIncludingImages(from: html)
         guard !text.isEmpty else { return .success([]) }
