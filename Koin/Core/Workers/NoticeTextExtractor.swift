@@ -11,7 +11,6 @@ import UIKit
 import Vision
 import Kingfisher
 
-/// 공지 본문 HTML과 이미지에서 요약에 쓸 글자를 꺼낸다.
 struct NoticeTextExtractor {
     
     let maxTextLength = 2500
@@ -95,6 +94,11 @@ struct NoticeTextExtractor {
     }
     
     // MARK: - 모델에 보낼 글자 다듬기
+    
+    /// iOS 26에서는 긴 영어 링크가 많으면 지원하지 않는 언어로 판단해 요약에 실패한다.
+    func removeLinks(in text: String) -> String {
+        text.replacingOccurrences(of: "https?://[A-Za-z0-9._~:/?#@!$&'*+,;=%-]+", with: "", options: .regularExpression)
+    }
     
     func expandTwoDigitYears(in text: String) -> String {
         text.replacingOccurrences(

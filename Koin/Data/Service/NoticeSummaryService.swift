@@ -75,7 +75,8 @@ extension DefaultNoticeSummaryService {
             
             guard !text.isEmpty else { return .success([]) }
             
-            let prompt = textExtractor.expandTwoDigitYears(in: "제목: \(title)\n본문: \(text)")
+            let notice = textExtractor.removeLinks(in: "제목: \(title)\n본문: \(text)")
+            let prompt = textExtractor.expandTwoDigitYears(in: notice)
             let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: textExtractor.replaceTildes(in: prompt),

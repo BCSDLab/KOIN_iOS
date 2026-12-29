@@ -116,6 +116,16 @@ struct NoticeSummaryServiceTests {
         #expect(try await NoticeTextExtractor().recognizeText(in: image).isEmpty)
     }
 
+    @Test("링크만 지우고 바로 뒤에 붙은 글자는 남긴다", arguments: [
+        ("지원: https://jobs.jti.co.kr/a?b=1&c=%20 참고", "지원:  참고"),
+        ("http://a.com에서 신청", "에서 신청"),
+        ("https://a.com(12.1~12.5)", "(12.1~12.5)"),
+        ("jobs.jti.com 접속", "jobs.jti.com 접속")
+    ])
+    func 링크만_지운다(text: String, expected: String) {
+        #expect(NoticeTextExtractor().removeLinks(in: text) == expected)
+    }
+
     @Test("날짜의 두 자리 연도만 네 자리로 바꾼다", arguments: [
         ("기간: 26.12.21.(월)~26.12.25.(금)", "기간: 2026.12.21.(월)~2026.12.25.(금)"),
         ("27. 1. 5. 09:00", "2027. 1. 5. 09:00"),
