@@ -92,7 +92,6 @@ extension ChatListTableViewController {
         let thumbnailContainerView = UIView().then {
             $0.layer.cornerRadius = 12
             $0.clipsToBounds = true
-            $0.backgroundColor = UIColor.appColor(.neutral50)
             $0.layer.borderWidth = 1.0
             $0.layer.borderColor = UIColor.appColor(.neutral200).cgColor
         }
@@ -124,12 +123,14 @@ extension ChatListTableViewController {
         }
         thumbnailContainerView.addSubview(thumbnailImageView)
         if let url = room.imageUrl {
+            thumbnailContainerView.backgroundColor = UIColor.appColor(.neutral100)
             thumbnailImageView.loadImageWithSpinner(from: url)
             thumbnailImageView.snp.remakeConstraints { make in
                 make.centerY.centerX.equalToSuperview()
                 make.width.height.equalTo(48)
             }
         } else {
+            thumbnailContainerView.backgroundColor = UIColor.appColor(.neutral50)
             thumbnailImageView.image = UIImage.appImage(asset: .basicPicture)?.withTintColor(.appColor(.new500), renderingMode: .alwaysOriginal)
             thumbnailImageView.snp.remakeConstraints { make in
                 make.centerY.centerX.equalToSuperview()
@@ -168,9 +169,10 @@ extension ChatListTableViewController {
             $0.height.equalTo(19)
         }
         unreadMessageLabel.snp.makeConstraints {
-            $0.top.equalTo(recentTimeLabel.snp.bottom)
+            $0.centerY.equalTo(contentLabel)
             $0.height.equalTo(20)
-            $0.width.equalTo(unreadMessageLabel.intrinsicContentSize.width + 12)
+            $0.width.greaterThanOrEqualTo(20).priority(.required)
+            $0.width.equalTo(unreadMessageLabel.intrinsicContentSize.width + 12).priority(.high)
             $0.trailing.equalTo(recentTimeLabel)
         }
         return cell
@@ -225,7 +227,7 @@ extension ChatListTableViewController {
         formatter.timeZone = calendar.timeZone
 
         if calendar.isDate(date, inSameDayAs: now) {
-            formatter.dateFormat = "a hh시 mm분"
+            formatter.dateFormat = "a h:mm"
         } else if calendar.isDateInYesterday(date) {
             return "어제"
         } else if calendar.isDate(date, equalTo: now, toGranularity: .year) {
