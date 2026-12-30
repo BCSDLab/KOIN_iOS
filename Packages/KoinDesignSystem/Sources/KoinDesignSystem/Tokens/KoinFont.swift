@@ -124,7 +124,7 @@ extension KoinFont {
     }
 
     var baseFont: UIFont {
-        PretendardFont.registerAll
+        PretendardFont.ensureRegistered()
         return UIFont(name: pretendard.rawValue, size: size) ?? .systemFont(ofSize: size)
     }
 
