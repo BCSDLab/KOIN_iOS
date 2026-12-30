@@ -27,7 +27,7 @@ extension Array where Element == ChatMessage {
     func toExyteMessages(
         room: ChatRoom?,
         myUserId: Int?,
-        olderLoadCount: Int,
+        unchangedOlderLoadCount: Int,
         profileIndexByUserId: inout [Int: Int]
     ) -> [ExyteChat.Message] {
         return enumerated().map { index, message in
@@ -81,7 +81,7 @@ extension Array where Element == ChatMessage {
             )
             result.triggerRedraw = redrawKey(
                 unreadCount: unreadCount,
-                olderLoadCount: index == 0 ? olderLoadCount : 0,
+                unchangedOlderLoadCount: index == 0 ? unchangedOlderLoadCount : 0,
                 isLeftUser: message.isLeftUser
             )
             return result
@@ -133,10 +133,10 @@ private func profileImage(
     return profiles[profileIndex]
 }
 
-private func redrawKey(unreadCount: Int, olderLoadCount: Int, isLeftUser: Bool) -> UUID? {
+private func redrawKey(unreadCount: Int, unchangedOlderLoadCount: Int, isLeftUser: Bool) -> UUID? {
     let count = Swift.min(Swift.max(unreadCount, 0), 0xFFFFFFFF)
     return UUID(uuidString: String(
         format: "%08X-%04X-0000-0000-%012X",
-        count, olderLoadCount & 0xFFFF, isLeftUser ? 1 : 0
+        count, unchangedOlderLoadCount & 0xFFFF, isLeftUser ? 1 : 0
     ))
 }

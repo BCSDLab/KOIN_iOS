@@ -47,7 +47,7 @@ final class ChatRoomViewModel: SwiftUIViewModelProtocol {
     private var messages: [ChatMessage] = []
     private var pendingImages: [ChatPendingImage] = []
     private var profileIndexByUserId: [Int: Int] = [:]
-    private var olderLoadCount = 0
+    private var unchangedOlderLoadCount = 0
     private var subscriptions = Set<AnyCancellable>()
 
     // MARK: - Initializer
@@ -94,7 +94,8 @@ extension ChatRoomViewModel {
             guard messages == previousMessages else {
                 return
             }
-            olderLoadCount += 1
+            // 목록이 그대로면 exyte가 로딩 표시를 끄지 않아, 첫 메시지 redraw 값을 바꿔 강제로 갱신
+            unchangedOlderLoadCount += 1
             updateDisplayedMessages()
         }
     }
@@ -281,7 +282,7 @@ extension ChatRoomViewModel {
         displayedMessages = messages.toExyteMessages(
             room: room,
             myUserId: session.myUserId,
-            olderLoadCount: olderLoadCount,
+            unchangedOlderLoadCount: unchangedOlderLoadCount,
             profileIndexByUserId: &profileIndexByUserId
         ) + pendingImages.map {
             $0.toExyteMessage(myUserId: session.myUserId)
