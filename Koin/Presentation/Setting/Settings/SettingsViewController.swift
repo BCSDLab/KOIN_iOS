@@ -8,9 +8,19 @@
 import Combine
 import UIKit
 
+@MainActor
+protocol SettingsViewControllerCoordinator: AnyObject {
+    func showChangeMyProfile(userType: ChangeMyProfileViewController.UserType)
+    func showChangePassword()
+    func showNotiSetting()
+    func showPolicy(policyType: PolicyType)
+}
+
 final class SettingsViewController: UIViewController {
     
     // MARK: - Properties
+    // Coordinator 전환 중: 로그인 경로의 탭바에서 들어온 설정 화면은 아직 coordinator 없이 만들어진다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: SettingsViewControllerCoordinator?
     private let viewModel: SettingsViewModel
     private let inputSubject: PassthroughSubject<SettingsViewModel.Input, Never> = .init()
     private var subscriptions: Set<AnyCancellable> = []
@@ -71,8 +81,12 @@ final class SettingsViewController: UIViewController {
     
     // MARK: - Initialization
     
-    init(viewModel: SettingsViewModel) {
+    init(
+        viewModel: SettingsViewModel,
+        coordinator: SettingsViewControllerCoordinator? = nil
+    ) {
         self.viewModel = viewModel
+        self.coordinator = coordinator
         super.init(nibName: nil, bundle: nil)
         navigationItem.title = "설정"
     }
@@ -188,6 +202,10 @@ extension SettingsViewController {
     }
     
     private func navigateToProfile(type: UserType) {
+        if let coordinator {
+            coordinator.showChangeMyProfile(userType: type == .student ? .student : .general)
+            return
+        }
         let modifyUseCase = DefaultModifyUseCase(userRepository: DefaultUserRepository(service: DefaultUserService()))
         let fetchDeptListUseCase = DefaultFetchDeptListUseCase(timetableRepository: DefaultTimetableRepository(service: DefaultTimetableService()))
         let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: DefaultUserRepository(service: DefaultUserService()))
@@ -198,6 +216,10 @@ extension SettingsViewController {
     }
     
     private func navigateToChangePassword() {
+        if let coordinator {
+            coordinator.showChangePassword()
+            return
+        }
         let userRepository = DefaultUserRepository(service: DefaultUserService())
         let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
         let checkPasswordUseCase = DefaultCheckPasswordUseCase(userRepository: userRepository)
@@ -209,6 +231,10 @@ extension SettingsViewController {
     
     private func navigateToNoti() {
         inputSubject.send(.logEvent(EventParameter.EventLabel.Dining.accountConfigNotificationConfigEntryClick, "알림설정"))
+        if let coordinator {
+            coordinator.showNotiSetting()
+            return
+        }
         let notiRepository = DefaultNotiRepository(service: DefaultNotiService())
         let changeNotiUseCase = DefaultChangeNotiUseCase(notiRepository: notiRepository)
         let changeNotiDetailUseCase = DefaultChangeNotiDetailUseCase(notiRepository: notiRepository)
@@ -218,11 +244,19 @@ extension SettingsViewController {
     }
     
     @objc private func personalPolicyButtonTapped() {
+        if let coordinator {
+            coordinator.showPolicy(policyType: .personalInformation)
+            return
+        }
         let viewController = PolicyViewController(policyType: .personalInformation)
         navigationController?.pushViewController(viewController, animated: true)
     }
     
     @objc private func koinPolicyButtonTapped() {
+        if let coordinator {
+            coordinator.showPolicy(policyType: .koin)
+            return
+        }
         let viewController = PolicyViewController(policyType: .koin)
         navigationController?.pushViewController(viewController, animated: true)
     }

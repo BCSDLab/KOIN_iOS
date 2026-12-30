@@ -33,7 +33,7 @@ final class SettingCoordinator: Coordinator {
     func start(_ route: Route) {
         switch route {
         case .settings:
-            let viewController = factory.makeSettingsViewController()
+            let viewController = factory.makeSettingsViewController(coordinator: self)
             navigationController.pushViewController(viewController, animated: true)
         case .changeMyProfile(let userType):
             let viewController = factory.makeChangeMyProfileViewController(userType: userType)
@@ -42,5 +42,26 @@ final class SettingCoordinator: Coordinator {
             let viewController = factory.makeNotiViewController()
             navigationController.pushViewController(viewController, animated: true)
         }
+    }
+}
+
+// MARK: - SettingsViewControllerCoordinator
+extension SettingCoordinator: SettingsViewControllerCoordinator {
+    func showChangeMyProfile(userType: ChangeMyProfileViewController.UserType) {
+        start(.changeMyProfile(userType))
+    }
+
+    func showChangePassword() {
+        let viewController = factory.makeChangePasswordViewController()
+        navigationController.pushViewController(viewController, animated: true)
+    }
+
+    func showNotiSetting() {
+        start(.noti)
+    }
+
+    func showPolicy(policyType: PolicyType) {
+        let viewController = factory.makePolicyViewController(policyType: policyType)
+        navigationController.pushViewController(viewController, animated: true)
     }
 }

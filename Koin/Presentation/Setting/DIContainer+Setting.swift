@@ -9,16 +9,21 @@ import UIKit
 
 @MainActor
 protocol SettingFactory {
-    func makeSettingsViewController() -> UIViewController
+    func makeSettingsViewController(coordinator: SettingsViewControllerCoordinator) -> UIViewController
     func makeChangeMyProfileViewController(userType: ChangeMyProfileViewController.UserType) -> UIViewController
+    func makeChangePasswordViewController() -> UIViewController
     func makeNotiViewController() -> UIViewController
+    func makePolicyViewController(policyType: PolicyType) -> UIViewController
 }
 
 extension DIContainer: SettingFactory {
-    func makeSettingsViewController() -> UIViewController {
+    func makeSettingsViewController(coordinator: SettingsViewControllerCoordinator) -> UIViewController {
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
         let viewModel = SettingsViewModel(logAnalyticsEventUseCase: logAnalyticsEventUseCase)
-        return SettingsViewController(viewModel: viewModel)
+        return SettingsViewController(
+            viewModel: viewModel,
+            coordinator: coordinator
+        )
     }
 
     func makeChangeMyProfileViewController(userType: ChangeMyProfileViewController.UserType) -> UIViewController {
@@ -46,6 +51,21 @@ extension DIContainer: SettingFactory {
         )
     }
 
+    func makeChangePasswordViewController() -> UIViewController {
+        let userRepository = DefaultUserRepository(service: DefaultUserService())
+        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
+        let checkPasswordUseCase = DefaultCheckPasswordUseCase(userRepository: userRepository)
+        let modifyUseCase = DefaultModifyUseCase(userRepository: userRepository)
+        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
+        let viewModel = ChangePasswordViewModel(
+            fetchUserDataUseCase: fetchUserDataUseCase,
+            checkPasswordUseCase: checkPasswordUseCase,
+            modifyUseCase: modifyUseCase,
+            logAnalyticsEventUseCase: logAnalyticsEventUseCase
+        )
+        return ChangePasswordViewController(viewModel: viewModel)
+    }
+
     func makeNotiViewController() -> UIViewController {
         let notiRepository = DefaultNotiRepository(service: DefaultNotiService())
         let changeNotiUseCase = DefaultChangeNotiUseCase(notiRepository: notiRepository)
@@ -59,5 +79,9 @@ extension DIContainer: SettingFactory {
             logAnalyticsEventUseCase: logAnalyticsEventUseCase
         )
         return NotiViewController(viewModel: viewModel)
+    }
+
+    func makePolicyViewController(policyType: PolicyType) -> UIViewController {
+        return PolicyViewController(policyType: policyType)
     }
 }
