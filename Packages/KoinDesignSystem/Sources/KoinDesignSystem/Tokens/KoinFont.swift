@@ -29,10 +29,6 @@ public enum KoinFont: CaseIterable, Sendable {
 
 public extension KoinFont {
 
-    var uiFont: UIFont {
-        UIFontMetrics(forTextStyle: textStyle.uiKit).scaledFont(for: baseFont)
-    }
-
     var attributes: [NSAttributedString.Key: Any] {
         let font = uiFont
         let lineHeight = font.pointSize * Self.lineHeightMultiple
@@ -76,7 +72,11 @@ private struct KoinFontModifier: ViewModifier {
 
 extension KoinFont {
 
-    static let lineHeightMultiple: CGFloat = 1.6
+    private static let lineHeightMultiple: CGFloat = 1.6
+
+    var uiFont: UIFont {
+        UIFontMetrics(forTextStyle: textStyle.uiKit).scaledFont(for: baseFont)
+    }
 
     var pretendard: PretendardFont {
         switch self {
