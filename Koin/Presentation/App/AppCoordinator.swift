@@ -18,7 +18,7 @@ enum AppDestination {
 final class AppCoordinator: NSObject {
     // MARK: - Properties
     let navigationController: UINavigationController
-    let factory: AppFactory = DIContainer.shared
+    let factory: AppFactory & NoticeFactory & LostItemFactory = DIContainer.shared
     private lazy var homeCoordinator = HomeCoordinator(
         navigationController: navigationController,
         appCoordinator: self
@@ -74,6 +74,18 @@ final class AppCoordinator: NSObject {
     // MARK: - Navigation
     func pop() {
         navigationController.popViewController(animated: true)
+    }
+
+    // MARK: - Notice
+    func showManageNoticeKeyword() {
+        let viewController = factory.makeManageNoticeKeywordViewController()
+        navigationController.pushViewController(viewController, animated: true)
+    }
+
+    // MARK: - LostItem
+    func showLostItemKeyword() {
+        let viewController = factory.makeLostItemKeywordViewController()
+        navigationController.pushViewController(viewController, animated: true)
     }
 
     // MARK: - Camera

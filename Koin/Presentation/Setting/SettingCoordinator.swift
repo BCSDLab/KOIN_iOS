@@ -75,4 +75,12 @@ extension SettingCoordinator: ChangeMyProfileViewControllerCoordinator, ChangePa
         let viewController = RevokeModalViewController(onRevokeButtonTapped: onRevokeButtonTapped)
         navigationController.present(viewController, animated: true)
     }
+
+    func showManageNoticeKeyword() {
+        appCoordinator?.showManageNoticeKeyword()
+    }
+
+    func showLostItemKeyword() {
+        appCoordinator?.showLostItemKeyword()
+    }
 }

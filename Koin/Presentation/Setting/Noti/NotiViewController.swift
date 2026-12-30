@@ -11,6 +11,8 @@ import UIKit
 
 @MainActor
 protocol NotiViewControllerCoordinator: AnyObject {
+    func showManageNoticeKeyword()
+    func showLostItemKeyword()
     func pop()
 }
 
@@ -356,6 +358,10 @@ extension NotiViewController {
     
     @objc private func moveManageKeywordVC() {
         inputSubject.send(.logEvent(EventParameter.EventLabel.Notice.notificationConfigKeywordManageEntryClick, "공지사항 키워드 알림"))
+        if let coordinator {
+            coordinator.showManageNoticeKeyword()
+            return
+        }
         let noticeListRepository = DefaultNoticeListRepository(service: DefaultNoticeService())
         let notiRepository = DefaultNotiRepository(service: DefaultNotiService())
         let ga4Repository = GA4AnalyticsRepository(service: GA4AnalyticsService())
@@ -380,6 +386,10 @@ extension NotiViewController {
     }
 
     @objc private func moveLostItemManageKeywordVC() {
+        if let coordinator {
+            coordinator.showLostItemKeyword()
+            return
+        }
         let userRepository = DefaultUserRepository(service: DefaultUserService())
         let notiRepository = DefaultNotiRepository(service: DefaultNotiService())
         let lostItemRepository = DefaultLostItemRepository(service: DefaultLostItemService())
