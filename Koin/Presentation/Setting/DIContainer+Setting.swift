@@ -9,12 +9,12 @@ import UIKit
 
 @MainActor
 protocol SettingFactory {
-    func makeChangeMyProfileViewController() -> UIViewController
+    func makeChangeMyProfileViewController(userType: ChangeMyProfileViewController.UserType) -> UIViewController
     func makeNotiViewController() -> UIViewController
 }
 
 extension DIContainer: SettingFactory {
-    func makeChangeMyProfileViewController() -> UIViewController {
+    func makeChangeMyProfileViewController(userType: ChangeMyProfileViewController.UserType) -> UIViewController {
         let analyticsService = GA4AnalyticsService()
         let analyticsRepository = GA4AnalyticsRepository(service: analyticsService)
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: analyticsRepository)
@@ -35,7 +35,7 @@ extension DIContainer: SettingFactory {
         )
         return ChangeMyProfileViewController(
             viewModel: viewModel,
-            userType: .student
+            userType: userType
         )
     }
 

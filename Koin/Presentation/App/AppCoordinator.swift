@@ -11,18 +11,23 @@ import UniformTypeIdentifiers
 
 enum AppDestination {
     case dining(DiningCoordinator.Route)
+    case setting(SettingCoordinator.Route)
 }
 
 @MainActor
 final class AppCoordinator: NSObject {
     // MARK: - Properties
     let navigationController: UINavigationController
-    let factory: AppFactory & SettingFactory = DIContainer.shared
+    let factory: AppFactory = DIContainer.shared
     private lazy var homeCoordinator = HomeCoordinator(
         navigationController: navigationController,
         appCoordinator: self
     )
     private lazy var diningCoordinator = DiningCoordinator(
+        navigationController: navigationController,
+        appCoordinator: self
+    )
+    private lazy var settingCoordinator = SettingCoordinator(
         navigationController: navigationController,
         appCoordinator: self
     )
@@ -61,13 +66,9 @@ final class AppCoordinator: NSObject {
         switch destination {
         case .dining(let route):
             diningCoordinator.start(route)
+        case .setting(let route):
+            settingCoordinator.start(route)
         }
-    }
-
-    // MARK: - Setting
-    func showNotiSetting() {
-        let viewController = factory.makeNotiViewController()
-        navigationController.pushViewController(viewController, animated: true)
     }
 
     // MARK: - Camera
@@ -146,9 +147,7 @@ extension AppCoordinator: SplashViewControllerCoordinator {
 extension AppCoordinator: ForceModifyUserViewControllerCoordinator {
     func showChangeMyProfile() {
         navigationController.dismiss(animated: true) { [weak self] in
-            guard let self else { return }
-            let viewController = factory.makeChangeMyProfileViewController()
-            navigationController.pushViewController(viewController, animated: true)
+            self?.show(.setting(.changeMyProfile(.student)))
         }
     }
 }

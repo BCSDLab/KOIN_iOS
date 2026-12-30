@@ -84,6 +84,6 @@ extension DiningCoordinator: DiningHostingControllerCoordinator {
     }
 
     private func showNotiSetting() {
-        appCoordinator?.showNotiSetting()
+        appCoordinator?.show(.setting(.noti))
     }
 }
