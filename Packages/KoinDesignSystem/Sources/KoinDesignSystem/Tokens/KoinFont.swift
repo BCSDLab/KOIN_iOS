@@ -105,14 +105,21 @@ extension KoinFont {
     }
 
     var textStyle: (swiftUI: Font.TextStyle, uiKit: UIFont.TextStyle) {
-        switch size {
-        case ..<12: return (.caption2, .caption2)
-        case ..<13: return (.caption, .caption1)
-        case ..<14: return (.footnote, .footnote)
-        case ..<16: return (.subheadline, .subheadline)
-        case ..<17: return (.callout, .callout)
-        case ..<20: return (.body, .body)
-        default: return (.title3, .title3)
+        switch self {
+        case .regular10:
+            return (.caption2, .caption2)
+        case .regular12, .medium12, .bold12:
+            return (.caption, .caption1)
+        case .regular13, .medium13, .bold13:
+            return (.footnote, .footnote)
+        case .regular14, .medium14, .bold14, .regular15, .medium15, .bold15:
+            return (.subheadline, .subheadline)
+        case .regular16, .medium16, .bold16:
+            return (.callout, .callout)
+        case .regular18, .medium18, .bold18:
+            return (.body, .body)
+        case .bold20:
+            return (.title3, .title3)
         }
     }
 
