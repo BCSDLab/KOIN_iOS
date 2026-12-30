@@ -1,0 +1,25 @@
+appId: com.bcsdlab.koin.stage
+---
+- assertVisible:
+    id: dining-date-${output.expected.date}
+    selected: true
+# The page is identified by the completed request's date, not the picker's date.
+- extendedWaitUntil:
+    visible:
+      id: ${output.expected.page}
+    timeout: 30000
+- runFlow:
+    when:
+      true: ${output.expected.empty}
+    commands:
+      - assertVisible: '오늘은 식단이 없어요\.'
+- runFlow:
+    when:
+      true: ${!output.expected.empty}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: ${output.expected.dish}
+            text: ${output.expected.text}
+          direction: DOWN
+          timeout: 15000

@@ -44,6 +44,7 @@ final class DefaultFetchDiningListUseCase: FetchDiningListUseCase {
                 DiningType.allCases.map { type in
                     let items = self?.filterByDiningType(diningList, type: type) ?? []
                     return DiningList(
+                        date: date,
                         diningType: type,
                         items: self?.sortDiningList(items) ?? []
                     )

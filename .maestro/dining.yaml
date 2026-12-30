@@ -1,5 +1,5 @@
 appId: com.bcsdlab.koin.stage
-name: Guest dining entry and meal content change
+name: Guest dining entry, meal and date content changes
 ---
 - launchApp:
     clearState: true
@@ -16,17 +16,23 @@ name: Guest dining entry and meal content change
 - extendedWaitUntil:
     visible: '아침'
     timeout: 30000
+- runScript: dining/expectations.js
+- tapOn:
+    id: dining-date-${output.baselineDate}
 - tapOn: '아침'
-- extendedWaitUntil:
-    visible:
-      id: dining-menu-0
-    timeout: 30000
+- evalScript: ${output.expected = output.breakfast}
+- runFlow: dining/assert-result.yaml
 - takeScreenshot: dining-breakfast
 - tapOn: '저녁'
-- extendedWaitUntil:
-    visible:
-      id: dining-menu-2
-    timeout: 30000
+- evalScript: ${output.expected = output.dinner}
+- runFlow: dining/assert-result.yaml
 - assertNotVisible:
-    id: dining-menu-0
+    id: dining-menu-0-${output.baselineDate}
 - takeScreenshot: dining-dinner
+- tapOn:
+    id: dining-date-${output.alternateDate}
+- evalScript: ${output.expected = output.alternateDinner}
+- runFlow: dining/assert-result.yaml
+- assertNotVisible:
+    id: dining-menu-2-${output.baselineDate}
+- takeScreenshot: dining-date-dinner

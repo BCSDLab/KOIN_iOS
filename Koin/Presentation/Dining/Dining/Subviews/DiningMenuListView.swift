@@ -80,7 +80,7 @@ struct DiningMenuListView: View {
             .padding(.vertical, 20)
         }
         .scrollIndicators(.hidden)
-        .accessibilityIdentifier("dining-menu-\(list.diningType.index)")
+        .accessibilityIdentifier("dining-menu-\(list.diningType.index)-\(list.date.formatDateToYYMMDD())")
         .background{
             if list.items.isEmpty {
                 DiningEmptyView()
