@@ -32,6 +32,9 @@ final class ChatRoomViewModel: SwiftUIViewModelProtocol {
     private(set) var isLoading = false
     private(set) var toastMessage: String?
     private(set) var didBlockUser = false
+    var canSend: Bool {
+        room?.canSend != false
+    }
     var roomId: String? { room?.roomId }
 
     // MARK: - Properties
@@ -153,7 +156,8 @@ extension ChatRoomViewModel {
 
     private func sendText(_ text: String) {
         let content = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !content.isEmpty else {
+        guard !content.isEmpty,
+              canSend else {
             return
         }
         if room?.domainType == .callVan {
@@ -177,6 +181,7 @@ extension ChatRoomViewModel {
 
     private func sendImage(_ data: Data) {
         guard let room,
+              room.canSend,
               let image = UIImage(data: data) else {
             return
         }

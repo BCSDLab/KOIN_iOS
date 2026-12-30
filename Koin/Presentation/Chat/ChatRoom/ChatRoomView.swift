@@ -47,6 +47,7 @@ struct ChatRoomView: ActionBindableView {
                 ChatInputBar(text: params.text, pickImage: { sendAction(.pickImage) }) {
                     viewModel.execute(.sendText($0))
                 }
+                .disabled(!viewModel.canSend)
             }
         )
         .enableLoadMoreOlderMessages(
