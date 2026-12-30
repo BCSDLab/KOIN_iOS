@@ -3,10 +3,7 @@ import UIKit
 
 public extension UIColor {
 
-    /// Figma 색 스타일과 1:1로 대응하는 색 토큰.
     enum Koin {
-
-        // MARK: - Primary/main
 
         public static let primaryMain100 = UIColor(hex: 0xCFF1F9)
         public static let primaryMain200 = UIColor(hex: 0xA2DFF3)
@@ -18,8 +15,6 @@ public extension UIColor {
         public static let primaryMain800 = UIColor(hex: 0x072552)
         public static let primaryMain900 = UIColor(hex: 0x041A44)
 
-        // MARK: - New/main
-
         public static let newMain100 = UIColor(hex: 0xEAD3FE)
         public static let newMain200 = UIColor(hex: 0xDDB1FE)
         public static let newMain300 = UIColor(hex: 0xCE86FD)
@@ -30,8 +25,6 @@ public extension UIColor {
         public static let newMain800 = UIColor(hex: 0x600481)
         public static let newMain900 = UIColor(hex: 0x44025E)
 
-        // MARK: - Sub
-
         public static let sub100 = UIColor(hex: 0xFEF2D1)
         public static let sub200 = UIColor(hex: 0xFEE1A4)
         public static let sub300 = UIColor(hex: 0xFCCC77)
@@ -41,8 +34,6 @@ public extension UIColor {
         public static let sub700 = UIColor(hex: 0xB1580F)
         public static let sub800 = UIColor(hex: 0x8F3F09)
         public static let sub900 = UIColor(hex: 0x762E05)
-
-        // MARK: - Neutral
 
         public static let neutral0 = UIColor(hex: 0xFFFFFF)
         public static let neutral50 = UIColor(hex: 0xFAFAFA)
@@ -55,8 +46,6 @@ public extension UIColor {
         public static let neutral700 = UIColor(hex: 0x1F1F1F)
         public static let neutral800 = UIColor(hex: 0x000000)
 
-        // MARK: - Danger
-
         public static let danger50 = UIColor(hex: 0xFFFBFB)
         public static let danger100 = UIColor(hex: 0xFEF2F2)
         public static let danger200 = UIColor(hex: 0xFFEBEE)
@@ -65,8 +54,6 @@ public extension UIColor {
         public static let danger500 = UIColor(hex: 0xEB6F70)
         public static let danger600 = UIColor(hex: 0xF64C4C)
         public static let danger700 = UIColor(hex: 0xEC2D30)
-
-        // MARK: - Warning
 
         public static let warning50 = UIColor(hex: 0xFFFDFA)
         public static let warning100 = UIColor(hex: 0xFFF9EE)
@@ -77,8 +64,6 @@ public extension UIColor {
         public static let warning600 = UIColor(hex: 0xFFAD0D)
         public static let warning700 = UIColor(hex: 0xFE9B0E)
 
-        // MARK: - Success
-
         public static let success50 = UIColor(hex: 0xFBFEFC)
         public static let success100 = UIColor(hex: 0xF2FAF6)
         public static let success200 = UIColor(hex: 0xE5F5EC)
@@ -87,8 +72,6 @@ public extension UIColor {
         public static let success500 = UIColor(hex: 0x6BC497)
         public static let success600 = UIColor(hex: 0x47B881)
         public static let success700 = UIColor(hex: 0x0C9D61)
-
-        // MARK: - Info
 
         public static let info50 = UIColor(hex: 0xF8FCFF)
         public static let info100 = UIColor(hex: 0xF1F8FF)
@@ -103,10 +86,7 @@ public extension UIColor {
 
 public extension Color {
 
-    /// `UIColor.Koin`을 SwiftUI에서 쓰기 위한 색 토큰.
     enum Koin {
-
-        // MARK: - Primary/main
 
         public static let primaryMain100 = Color(uiColor: UIColor.Koin.primaryMain100)
         public static let primaryMain200 = Color(uiColor: UIColor.Koin.primaryMain200)
@@ -118,8 +98,6 @@ public extension Color {
         public static let primaryMain800 = Color(uiColor: UIColor.Koin.primaryMain800)
         public static let primaryMain900 = Color(uiColor: UIColor.Koin.primaryMain900)
 
-        // MARK: - New/main
-
         public static let newMain100 = Color(uiColor: UIColor.Koin.newMain100)
         public static let newMain200 = Color(uiColor: UIColor.Koin.newMain200)
         public static let newMain300 = Color(uiColor: UIColor.Koin.newMain300)
@@ -130,8 +108,6 @@ public extension Color {
         public static let newMain800 = Color(uiColor: UIColor.Koin.newMain800)
         public static let newMain900 = Color(uiColor: UIColor.Koin.newMain900)
 
-        // MARK: - Sub
-
         public static let sub100 = Color(uiColor: UIColor.Koin.sub100)
         public static let sub200 = Color(uiColor: UIColor.Koin.sub200)
         public static let sub300 = Color(uiColor: UIColor.Koin.sub300)
@@ -141,8 +117,6 @@ public extension Color {
         public static let sub700 = Color(uiColor: UIColor.Koin.sub700)
         public static let sub800 = Color(uiColor: UIColor.Koin.sub800)
         public static let sub900 = Color(uiColor: UIColor.Koin.sub900)
-
-        // MARK: - Neutral
 
         public static let neutral0 = Color(uiColor: UIColor.Koin.neutral0)
         public static let neutral50 = Color(uiColor: UIColor.Koin.neutral50)
@@ -155,8 +129,6 @@ public extension Color {
         public static let neutral700 = Color(uiColor: UIColor.Koin.neutral700)
         public static let neutral800 = Color(uiColor: UIColor.Koin.neutral800)
 
-        // MARK: - Danger
-
         public static let danger50 = Color(uiColor: UIColor.Koin.danger50)
         public static let danger100 = Color(uiColor: UIColor.Koin.danger100)
         public static let danger200 = Color(uiColor: UIColor.Koin.danger200)
@@ -165,8 +137,6 @@ public extension Color {
         public static let danger500 = Color(uiColor: UIColor.Koin.danger500)
         public static let danger600 = Color(uiColor: UIColor.Koin.danger600)
         public static let danger700 = Color(uiColor: UIColor.Koin.danger700)
-
-        // MARK: - Warning
 
         public static let warning50 = Color(uiColor: UIColor.Koin.warning50)
         public static let warning100 = Color(uiColor: UIColor.Koin.warning100)
@@ -177,8 +147,6 @@ public extension Color {
         public static let warning600 = Color(uiColor: UIColor.Koin.warning600)
         public static let warning700 = Color(uiColor: UIColor.Koin.warning700)
 
-        // MARK: - Success
-
         public static let success50 = Color(uiColor: UIColor.Koin.success50)
         public static let success100 = Color(uiColor: UIColor.Koin.success100)
         public static let success200 = Color(uiColor: UIColor.Koin.success200)
@@ -187,8 +155,6 @@ public extension Color {
         public static let success500 = Color(uiColor: UIColor.Koin.success500)
         public static let success600 = Color(uiColor: UIColor.Koin.success600)
         public static let success700 = Color(uiColor: UIColor.Koin.success700)
-
-        // MARK: - Info
 
         public static let info50 = Color(uiColor: UIColor.Koin.info50)
         public static let info100 = Color(uiColor: UIColor.Koin.info100)
