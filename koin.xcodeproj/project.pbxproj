@@ -1248,6 +1248,7 @@
 		E3DB42C328CC0291FC430D89 /* RecruitApplicantDataDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC1A22BED5A1C53E5ED9903 /* RecruitApplicantDataDto.swift */; };
 		E5DD3F6BE6C501B7B3BD659C /* RecruitPostRoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F670021A95E0AA103E8F7BED /* RecruitPostRoleView.swift */; };
 		E7CE0A700000000000000003 /* ExyteChat in Frameworks */ = {isa = PBXBuildFile; productRef = E7CE0A700000000000000002 /* ExyteChat */; };
+		D5160A700000000000000003 /* KoinDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = D5160A700000000000000002 /* KoinDesignSystem */; };
 		E7EB12C06B3F32702DE1BDDB /* RecruitNotificationListDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70B18A7091B73080A7AEDDDE /* RecruitNotificationListDto.swift */; };
 		E7EC825F35DF4B0BA7005972 /* ChatReadRequestDto.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBCF64DBBD33435992E75892 /* ChatReadRequestDto.swift */; };
 		E80E3B32333545CD9388D888 /* ChatDateHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16DE74E361941AE9FDC945C /* ChatDateHeader.swift */; };
@@ -2574,6 +2575,7 @@
 				7CB061992F32186800E83CA9 /* SnapKit in Frameworks */,
 				7CB061A42F321BEB00E83CA9 /* Then in Frameworks */,
 				E7CE0A700000000000000003 /* ExyteChat in Frameworks */,
+				D5160A700000000000000003 /* KoinDesignSystem in Frameworks */,
 				7CB061B72F321DEC00E83CA9 /* RxCocoa in Frameworks */,
 				7CB061AD2F321C7800E83CA9 /* KakaoSDKShare in Frameworks */,
 				7CB0619C2F321A5300E83CA9 /* FirebaseAnalytics in Frameworks */,
@@ -6860,6 +6862,7 @@
 				7CB061B82F32223E00E83CA9 /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				7CB061BB2F32230B00E83CA9 /* XCRemoteSwiftPackageReference "SwiftRater" */,
 				7CC2E0E130805838006C6719 /* XCRemoteSwiftPackageReference "swiftui-introspect" */,
+				D5160A700000000000000001 /* XCLocalSwiftPackageReference "Packages/KoinDesignSystem" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A001E2B52845091D00D6C310 /* Products */;
@@ -8546,6 +8549,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		D5160A700000000000000001 /* XCLocalSwiftPackageReference "Packages/KoinDesignSystem" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KoinDesignSystem;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		7CB0618D2F320F3A00E83CA9 /* XCRemoteSwiftPackageReference "SPM-NMapsMap" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -8759,6 +8769,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E7CE0A700000000000000001 /* XCRemoteSwiftPackageReference "Chat" */;
 			productName = ExyteChat;
+		};
+		D5160A700000000000000002 /* KoinDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5160A700000000000000001 /* XCLocalSwiftPackageReference "Packages/KoinDesignSystem" */;
+			productName = KoinDesignSystem;
 		};
 /* End XCSwiftPackageProductDependency section */
 
