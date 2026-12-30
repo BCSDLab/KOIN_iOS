@@ -8,10 +8,17 @@
 import Combine
 import UIKit
 
+@MainActor
+protocol ChangePasswordViewControllerCoordinator: AnyObject {
+    func pop()
+}
+
 final class ChangePasswordViewController: UIViewController {
     
     // MARK: - Properties
     
+    // Coordinator 전환 중: 로그인 경로의 탭바에서 들어온 설정 화면은 아직 coordinator 없이 비밀번호 변경 화면을 만든다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: ChangePasswordViewControllerCoordinator?
     private let viewModel: ChangePasswordViewModel
     private let inputSubject: PassthroughSubject<ChangePasswordViewModel.Input, Never> = .init()
     private var subscriptions: Set<AnyCancellable> = []
@@ -81,8 +88,12 @@ final class ChangePasswordViewController: UIViewController {
     
     // MARK: - Initialization
     
-    init(viewModel: ChangePasswordViewModel) {
+    init(
+        viewModel: ChangePasswordViewModel,
+        coordinator: ChangePasswordViewControllerCoordinator? = nil
+    ) {
         self.viewModel = viewModel
+        self.coordinator = coordinator
         super.init(nibName: nil, bundle: nil)
         navigationItem.title = "비밀번호 변경"
     }
@@ -133,7 +144,7 @@ final class ChangePasswordViewController: UIViewController {
                     bottomInset: 68
                 ))
                 if dismiss {
-                    self?.navigationController?.popViewController(animated: true)
+                    self?.popViewController()
                 }
             case let .showEmail(email):
                 self?.certificationView.fillEmailText(text: email)
@@ -185,6 +196,14 @@ extension ChangePasswordViewController {
             animated: true
         )
         changePasswordView.passwordTextField.becomeFirstResponder()
+    }
+    
+    private func popViewController() {
+        if let coordinator {
+            coordinator.pop()
+            return
+        }
+        navigationController?.popViewController(animated: true)
     }
     
     @objc private func completeButtonTapped() {

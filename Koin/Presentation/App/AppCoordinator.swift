@@ -71,6 +71,11 @@ final class AppCoordinator: NSObject {
         }
     }
 
+    // MARK: - Navigation
+    func pop() {
+        navigationController.popViewController(animated: true)
+    }
+
     // MARK: - Camera
     func takePhoto(completion: @escaping (UIImage?) -> Void) {
         cameraCompletion = completion

@@ -36,10 +36,13 @@ final class SettingCoordinator: Coordinator {
             let viewController = factory.makeSettingsViewController(coordinator: self)
             navigationController.pushViewController(viewController, animated: true)
         case .changeMyProfile(let userType):
-            let viewController = factory.makeChangeMyProfileViewController(userType: userType)
+            let viewController = factory.makeChangeMyProfileViewController(
+                userType: userType,
+                coordinator: self
+            )
             navigationController.pushViewController(viewController, animated: true)
         case .noti:
-            let viewController = factory.makeNotiViewController()
+            let viewController = factory.makeNotiViewController(coordinator: self)
             navigationController.pushViewController(viewController, animated: true)
         }
     }
@@ -52,7 +55,7 @@ extension SettingCoordinator: SettingsViewControllerCoordinator {
     }
 
     func showChangePassword() {
-        let viewController = factory.makeChangePasswordViewController()
+        let viewController = factory.makeChangePasswordViewController(coordinator: self)
         navigationController.pushViewController(viewController, animated: true)
     }
 
@@ -63,5 +66,13 @@ extension SettingCoordinator: SettingsViewControllerCoordinator {
     func showPolicy(policyType: PolicyType) {
         let viewController = factory.makePolicyViewController(policyType: policyType)
         navigationController.pushViewController(viewController, animated: true)
+    }
+}
+
+// MARK: - ChangeMyProfileViewControllerCoordinator, ChangePasswordViewControllerCoordinator, NotiViewControllerCoordinator
+extension SettingCoordinator: ChangeMyProfileViewControllerCoordinator, ChangePasswordViewControllerCoordinator, NotiViewControllerCoordinator {
+    func showRevokeModal(onRevokeButtonTapped: @escaping () -> Void) {
+        let viewController = RevokeModalViewController(onRevokeButtonTapped: onRevokeButtonTapped)
+        navigationController.present(viewController, animated: true)
     }
 }

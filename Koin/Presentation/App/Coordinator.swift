@@ -16,4 +16,8 @@ extension Coordinator {
     func takePhoto(completion: @escaping (UIImage?) -> Void) {
         appCoordinator?.takePhoto(completion: completion)
     }
+
+    func pop() {
+        appCoordinator?.pop()
+    }
 }

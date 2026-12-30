@@ -9,10 +9,17 @@ import Combine
 import SnapKit
 import UIKit
 
+@MainActor
+protocol NotiViewControllerCoordinator: AnyObject {
+    func pop()
+}
+
 final class NotiViewController: UIViewController {
     
     // MARK: - Properties
     
+    // Coordinator 전환 중: 로그인 경로의 탭바와 딥링크·푸시에서 들어온 화면은 아직 coordinator 없이 알림 설정 화면을 만든다. 로그인 단계·마지막 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: NotiViewControllerCoordinator?
     private let viewModel: NotiViewModel
     private let inputSubject: PassthroughSubject<NotiViewModel.Input, Never> = .init()
     private var subscriptions: Set<AnyCancellable> = []
@@ -283,8 +290,12 @@ final class NotiViewController: UIViewController {
     
     // MARK: - Initialization
     
-    init(viewModel: NotiViewModel) {
+    init(
+        viewModel: NotiViewModel,
+        coordinator: NotiViewControllerCoordinator? = nil
+    ) {
         self.viewModel = viewModel
+        self.coordinator = coordinator
         super.init(nibName: nil, bundle: nil)
         navigationItem.title = "알림설정"
     }
@@ -404,11 +415,18 @@ extension NotiViewController {
         let alertController = UIAlertController(title: "세션 만료", message: "세션이 만료되었습니다. 다시 로그인해주세요.", preferredStyle: .alert)
         
         let confirmAction = UIAlertAction(title: "확인", style: .default) { [weak self] _ in
-            self?.navigationController?.popViewController(animated: true)
+            self?.popViewController()
         }
         
         alertController.addAction(confirmAction)
         present(alertController, animated: true, completion: nil)
+    }
+    private func popViewController() {
+        if let coordinator {
+            coordinator.pop()
+            return
+        }
+        navigationController?.popViewController(animated: true)
     }
     @objc private func switchValueChanged(_ sender: UISwitch) {
         
