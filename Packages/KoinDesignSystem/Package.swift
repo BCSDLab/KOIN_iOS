@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "KoinDesignSystem", targets: ["KoinDesignSystem"])
     ],
     targets: [
-        .target(name: "KoinDesignSystem"),
+        .target(name: "KoinDesignSystem", resources: [.process("Resources")]),
         .testTarget(name: "KoinDesignSystemTests", dependencies: ["KoinDesignSystem"])
     ]
 )
