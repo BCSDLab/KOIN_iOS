@@ -54,6 +54,7 @@ public extension UIColor {
         public static let danger500 = UIColor(hex: 0xEB6F70)
         public static let danger600 = UIColor(hex: 0xF64C4C)
         public static let danger700 = UIColor(hex: 0xEC2D30)
+        public static let danger800 = UIColor(hex: 0xB32123)
 
         public static let warning50 = UIColor(hex: 0xFFFDFA)
         public static let warning100 = UIColor(hex: 0xFFF9EE)
@@ -137,6 +138,7 @@ public extension Color {
         public static let danger500 = Color(uiColor: UIColor.Koin.danger500)
         public static let danger600 = Color(uiColor: UIColor.Koin.danger600)
         public static let danger700 = Color(uiColor: UIColor.Koin.danger700)
+        public static let danger800 = Color(uiColor: UIColor.Koin.danger800)
 
         public static let warning50 = Color(uiColor: UIColor.Koin.warning50)
         public static let warning100 = Color(uiColor: UIColor.Koin.warning100)
