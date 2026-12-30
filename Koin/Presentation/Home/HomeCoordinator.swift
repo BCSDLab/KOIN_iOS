@@ -50,3 +50,10 @@ extension HomeCoordinator: HomeHostingControllerCoordinator, CategoryHostingCont
         appCoordinator?.show(.dining(.dining))
     }
 }
+
+// MARK: - ProfileHostingControllerCoordinator
+extension HomeCoordinator: ProfileHostingControllerCoordinator {
+    func showSetting() {
+        appCoordinator?.show(.setting(.settings))
+    }
+}

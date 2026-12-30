@@ -10,6 +10,7 @@ import UIKit
 @MainActor
 final class SettingCoordinator: Coordinator {
     enum Route {
+        case settings
         case changeMyProfile(ChangeMyProfileViewController.UserType)
         case noti
     }
@@ -31,6 +32,9 @@ final class SettingCoordinator: Coordinator {
     // MARK: - Start
     func start(_ route: Route) {
         switch route {
+        case .settings:
+            let viewController = factory.makeSettingsViewController()
+            navigationController.pushViewController(viewController, animated: true)
         case .changeMyProfile(let userType):
             let viewController = factory.makeChangeMyProfileViewController(userType: userType)
             navigationController.pushViewController(viewController, animated: true)

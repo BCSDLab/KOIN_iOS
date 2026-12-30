@@ -10,7 +10,7 @@ import UIKit
 @MainActor
 protocol HomeFactory {
     func makeHomeTabBarController(
-        coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator,
+        coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator & ProfileHostingControllerCoordinator,
         noticeListViewController: UIViewController,
         showsBanner: Bool
     ) -> HomeTabBarController
@@ -20,13 +20,13 @@ protocol HomeFactory {
 @MainActor
 extension DIContainer: HomeFactory {
     func makeHomeTabBarController(
-        coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator,
+        coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator & ProfileHostingControllerCoordinator,
         noticeListViewController: UIViewController,
         showsBanner: Bool
     ) -> HomeTabBarController {
         let homeViewController = makeHomeHostingController(coordinator: coordinator, showsBanner: showsBanner)
         let categoryViewController = makeCategoryHostingController(coordinator: coordinator)
-        let profileViewController = makeProfileHostingController()
+        let profileViewController = makeProfileHostingController(coordinator: coordinator)
 
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
         let checkHasUnreadNotificationHistoryUseCase = DefaultCheckHasUnreadNotificationHistoryUseCase(repository: DefaultNotificationHistoryRepository(service: DefaultNotificationHistoryService()))
@@ -132,7 +132,7 @@ extension DIContainer {
         )
     }
 
-    private func makeProfileHostingController() -> UIViewController {
+    private func makeProfileHostingController(coordinator: ProfileHostingControllerCoordinator) -> UIViewController {
         let timeTableRepository = DefaultTimetableRepository(service: DefaultTimetableService())
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
         let deleteDeviceTokenUseCase = DefaultDeleteDeviceTokenUseCase(repository: DefaultNotiRepository(service: DefaultNotiService()))
@@ -149,6 +149,9 @@ extension DIContainer {
             fetchMainFrameUseCase: fetchMainFrameUseCase
         )
         let profileView = ProfileView(viewModel: profileViewModel)
-        return ProfileHostingController(rootView: profileView)
+        return ProfileHostingController(
+            rootView: profileView,
+            coordinator: coordinator
+        )
     }
 }
