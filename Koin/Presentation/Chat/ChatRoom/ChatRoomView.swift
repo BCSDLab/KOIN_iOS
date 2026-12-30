@@ -64,8 +64,7 @@ struct ChatRoomView: ActionBindableView {
                         .containerRelativeFrame(.vertical)
                 }
                 .refreshable {
-                    viewModel.execute(.start)
-                    try? await Task.sleep(nanoseconds: 200_000_000)
+                    await viewModel.retry()
                 }
             }
         }

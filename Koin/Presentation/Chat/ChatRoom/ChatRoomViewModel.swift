@@ -48,6 +48,7 @@ final class ChatRoomViewModel: SwiftUIViewModelProtocol {
     private var pendingImages: [ChatPendingImage] = []
     private var profileIndexByUserId: [Int: Int] = [:]
     private var unchangedOlderLoadCount = 0
+    private var isRetrying = false
     private var subscriptions = Set<AnyCancellable>()
 
     // MARK: - Initializer
@@ -77,6 +78,13 @@ final class ChatRoomViewModel: SwiftUIViewModelProtocol {
         case .loadOlder: loadOlder()
         case .didShowToast: toastMessage = nil
         }
+    }
+
+    func retry() async {
+        isRetrying = true
+        session.start()
+        _ = await session.statePublisher.values.first { $0 != .opening }
+        isRetrying = false
     }
 }
 
@@ -133,7 +141,7 @@ extension ChatRoomViewModel {
                 }
                 switch state {
                 case .opening:
-                    isLoading = true
+                    isLoading = !isRetrying
                 case .ready:
                     isLoading = false
                     isLoadFailed = false
