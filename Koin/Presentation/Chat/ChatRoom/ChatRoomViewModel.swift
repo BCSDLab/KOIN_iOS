@@ -30,8 +30,9 @@ final class ChatRoomViewModel: SwiftUIViewModelProtocol {
     private(set) var room: ChatRoom?
     private(set) var hasMoreOlder = true
     private(set) var isLoading = false
+    private(set) var isLoadFailed = false
     private(set) var toastMessage: String?
-    private(set) var didBlockUser = false
+    private(set) var closeMessage: String?
     var canSend: Bool {
         room?.canSend != false
     }
@@ -134,9 +135,18 @@ extension ChatRoomViewModel {
                     isLoading = true
                 case .ready:
                     isLoading = false
-                case .loadFailed:
+                    isLoadFailed = false
+                case .roomLoadFailed:
                     isLoading = false
+                    isLoadFailed = true
+                    toastMessage = "채팅방을 불러오지 못했습니다."
+                case .messagesLoadFailed:
+                    isLoading = false
+                    isLoadFailed = true
                     toastMessage = "메시지를 불러오지 못했습니다."
+                case .unavailable:
+                    isLoading = false
+                    closeMessage = "채팅방을 이용할 수 없습니다."
                 case .connectionFailed:
                     toastMessage = "서버 연결에 실패했습니다."
                 }
@@ -252,7 +262,7 @@ extension ChatRoomViewModel {
                     articleId: articleId,
                     chatRoomId: chatRoomId
                 ).firstValue()
-                didBlockUser = true
+                closeMessage = "사용자가 차단되었습니다."
             } catch {
                 toastMessage = "사용자 차단에 실패했습니다."
             }

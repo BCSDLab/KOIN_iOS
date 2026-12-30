@@ -14,7 +14,7 @@ struct ChatRoomView: ActionBindableView {
         case pickImage
         case showImage(String)
         case showToast(String)
-        case didBlockUser
+        case close(String)
     }
 
     // MARK: - Properties
@@ -57,6 +57,18 @@ struct ChatRoomView: ActionBindableView {
             loadingIndicatorBuilder: { ProgressView() }
         )
         .setUpStyles()
+        .overlay {
+            if viewModel.isLoadFailed {
+                ScrollView {
+                    Color.clear
+                        .containerRelativeFrame(.vertical)
+                }
+                .refreshable {
+                    viewModel.execute(.start)
+                    try? await Task.sleep(nanoseconds: 200_000_000)
+                }
+            }
+        }
         .loadingOverlay(viewModel.isLoading)
         .onChange(of: viewModel.room, initial: true) { _, room in
             if let room { sendAction(.updateTitle(room)) }
@@ -67,8 +79,8 @@ struct ChatRoomView: ActionBindableView {
                 viewModel.execute(.didShowToast)
             }
         }
-        .onChange(of: viewModel.didBlockUser) { _, didBlockUser in
-            if didBlockUser { sendAction(.didBlockUser) }
+        .onChange(of: viewModel.closeMessage) { _, closeMessage in
+            if let closeMessage { sendAction(.close(closeMessage)) }
         }
     }
 

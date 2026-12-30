@@ -92,6 +92,7 @@ final class ChatSession {
                   !Task.isCancelled else {
                 return
             }
+            var failedState = ChatSessionState.roomLoadFailed
             do {
                 // 방·내 id 확인
                 let room: ChatRoom
@@ -112,6 +113,7 @@ final class ChatSession {
                     myUserId = id
                 }
                 // 메시지 동기화
+                failedState = .messagesLoadFailed
                 if hasBeenReady {
                     try? await synchronizeMessages(roomId: room.roomId)
                 } else {
@@ -133,7 +135,10 @@ final class ChatSession {
                     return
                 }
                 stop()
-                statePublisher.send(.loadFailed)
+                let errorResponse = error as? ErrorResponse
+                let isUnavailable = errorResponse?.code == "FORBIDDEN_BLOCKED_USER"
+                    || errorResponse?.statusCode == 409
+                statePublisher.send(isUnavailable ? .unavailable : failedState)
             }
         }
         // 화면 상태 표시

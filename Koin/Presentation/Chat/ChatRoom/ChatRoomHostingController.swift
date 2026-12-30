@@ -64,8 +64,8 @@ final class ChatRoomHostingController: UIHostingController<ChatRoomView>, Hostin
             presentZoomedImage(url: url)
         case .showToast(let message):
             showToastMessage(message: message, bottomInset: 60)
-        case .didBlockUser:
-            handleBlockedUser()
+        case .close(let message):
+            close(message: message)
         }
     }
 }
@@ -217,8 +217,8 @@ extension ChatRoomHostingController {
         present(modalViewController, animated: true)
     }
 
-    private func handleBlockedUser() {
-        showToastMessage(message: "사용자가 차단되었습니다.")
+    private func close(message: String) {
+        showToastMessage(message: message)
         navigationController?.popViewController(animated: true)
     }
 }
