@@ -8,6 +8,8 @@
 enum ChatSessionState {
     case opening
     case ready
-    case loadFailed
+    case roomLoadFailed
+    case messagesLoadFailed
+    case unavailable
     case connectionFailed
 }
