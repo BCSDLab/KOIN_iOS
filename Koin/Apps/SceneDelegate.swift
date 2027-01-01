@@ -402,11 +402,6 @@ extension SceneDelegate {
         return ShopSummaryViewController(viewModel: viewModel)
     }
     
-    private func makeTimeTableViewController() -> TimetableViewController {
-        let viewController = TimetableViewController(viewModel: TimetableViewModel())
-        return viewController
-    }
-    
     private func handleLostItemNavigation(navigationController: UINavigationController?) {
         let userRepository = DefaultUserRepository(service: DefaultUserService())
         let lostItemRepository = DefaultLostItemRepository(service: DefaultLostItemService())
