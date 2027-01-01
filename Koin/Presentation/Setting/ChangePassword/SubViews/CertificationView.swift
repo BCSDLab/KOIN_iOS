@@ -25,6 +25,7 @@ final class CertificationView: UIView {
     }
     
     private let idLabel = UILabel().then {
+        $0.text = " "
         $0.font = .appFont(.pretendardRegular, size: 14)
         $0.textColor = UIColor.appColor(.neutral800)
         $0.backgroundColor = .clear
