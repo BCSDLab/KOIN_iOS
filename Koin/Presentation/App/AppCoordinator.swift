@@ -88,6 +88,10 @@ final class AppCoordinator: NSObject {
         navigationController.popViewController(animated: true)
     }
 
+    func dismissModal() {
+        navigationController.dismiss(animated: true)
+    }
+
     // MARK: - Image
     func showZoomedImage(url: String) {
         let viewController = ZoomedImageViewController()

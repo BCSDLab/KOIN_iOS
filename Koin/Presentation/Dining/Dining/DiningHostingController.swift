@@ -20,7 +20,7 @@ protocol DiningHostingControllerCoordinator: AnyObject {
         onImageUploadSwitchToggled: @escaping (Bool) -> Void
     )
     func showReportModal(contentView: DiningReportModalView)
-    func dismissReportModal()
+    func dismissModal()
     func showZoomedImage(url: String)
     func takePhoto(completion: @escaping (UIImage?) -> Void)
 }
@@ -106,7 +106,7 @@ final class DiningHostingController: UIHostingController<DiningView>, HostingCon
             showReportModal(selectedPlace: selectedPlace)
         case .didFinishReporting:
             if let coordinator {
-                coordinator.dismissReportModal()
+                coordinator.dismissModal()
                 return
             }
             dismiss(animated: true)
@@ -237,7 +237,7 @@ extension DiningHostingController {
                     )
                 }
                 if let coordinator {
-                    coordinator.dismissReportModal()
+                    coordinator.dismissModal()
                     return
                 }
                 dismiss(animated: true)

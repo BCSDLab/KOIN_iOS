@@ -21,6 +21,10 @@ extension Coordinator {
         appCoordinator?.pop()
     }
 
+    func dismissModal() {
+        appCoordinator?.dismissModal()
+    }
+
     func showZoomedImage(url: String) {
         appCoordinator?.showZoomedImage(url: url)
     }

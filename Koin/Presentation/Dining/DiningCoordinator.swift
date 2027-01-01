@@ -73,10 +73,6 @@ extension DiningCoordinator: DiningHostingControllerCoordinator {
         navigationController.present(viewController, animated: true)
     }
 
-    func dismissReportModal() {
-        navigationController.dismiss(animated: true)
-    }
-
     private func showNotiSetting() {
         appCoordinator?.show(.setting(.noti))
     }
