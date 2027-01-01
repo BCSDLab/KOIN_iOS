@@ -16,8 +16,8 @@ Other domains (Login, Notice, LostItem, Chat, Bus, Shop, …) and deep links / p
 ## Structure
 
 - One `UINavigationController` for the whole app. `AppCoordinator` owns it and creates each domain coordinator lazily, passing the same navigation controller and itself.
-- A domain coordinator conforms to `Coordinator` (`Koin/Presentation/App/Coordinator.swift`) and holds `private(set) weak var appCoordinator`. `Coordinator` provides default `pop()` and `takePhoto(completion:)` that forward to `AppCoordinator`.
-- A domain coordinator that other domains can open declares `enum Route` and `start(_ route:)`. It is also added as a case of `AppDestination`.
+- A domain coordinator conforms to `Coordinator` (`Koin/Presentation/App/Coordinator.swift`) and holds `private(set) weak var appCoordinator`. `Coordinator` provides default `pop()`, `dismissModal()`, `showZoomedImage(url:)`, and `takePhoto(completion:)` that forward to `AppCoordinator`. Put a move here when several coordinators need the same one.
+- A domain coordinator that other domains can open declares `enum Route` and `start(_ route:)`. It is also added as a case of `AppDestination`. `start(_:)` only switches on the route and calls the matching `show…` method; the screen is built and pushed in that method.
 - Moving to another domain goes through `appCoordinator?.show(.<domain>(.<route>))`. A coordinator does not hold or create another domain's coordinator.
 - `AppCoordinator` presents the camera and the server error screen from `topPresenter` (the top-most presented controller), so they appear above open modals.
 
