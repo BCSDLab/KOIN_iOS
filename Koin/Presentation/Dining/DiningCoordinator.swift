@@ -31,9 +31,14 @@ final class DiningCoordinator: Coordinator {
     func start(_ route: Route) {
         switch route {
         case .dining:
-            let viewController = factory.makeDiningViewController(coordinator: self)
-            navigationController.pushViewController(viewController, animated: true)
+            showDining()
         }
+    }
+
+    // MARK: - Dining
+    private func showDining() {
+        let viewController = factory.makeDiningViewController(coordinator: self)
+        navigationController.pushViewController(viewController, animated: true)
     }
 }
 

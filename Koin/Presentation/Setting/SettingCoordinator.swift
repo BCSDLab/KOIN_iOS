@@ -33,25 +33,29 @@ final class SettingCoordinator: Coordinator {
     func start(_ route: Route) {
         switch route {
         case .settings:
-            let viewController = factory.makeSettingsViewController(coordinator: self)
-            navigationController.pushViewController(viewController, animated: true)
+            showSettings()
         case .changeMyProfile(let userType):
-            let viewController = factory.makeChangeMyProfileViewController(
-                userType: userType,
-                coordinator: self
-            )
-            navigationController.pushViewController(viewController, animated: true)
+            showChangeMyProfile(userType: userType)
         case .noti:
-            let viewController = factory.makeNotiViewController(coordinator: self)
-            navigationController.pushViewController(viewController, animated: true)
+            showNotiSetting()
         }
+    }
+
+    // MARK: - Settings
+    private func showSettings() {
+        let viewController = factory.makeSettingsViewController(coordinator: self)
+        navigationController.pushViewController(viewController, animated: true)
     }
 }
 
 // MARK: - SettingsViewControllerCoordinator
 extension SettingCoordinator: SettingsViewControllerCoordinator {
     func showChangeMyProfile(userType: ChangeMyProfileViewController.UserType) {
-        start(.changeMyProfile(userType))
+        let viewController = factory.makeChangeMyProfileViewController(
+            userType: userType,
+            coordinator: self
+        )
+        navigationController.pushViewController(viewController, animated: true)
     }
 
     func showChangePassword() {
@@ -60,7 +64,8 @@ extension SettingCoordinator: SettingsViewControllerCoordinator {
     }
 
     func showNotiSetting() {
-        start(.noti)
+        let viewController = factory.makeNotiViewController(coordinator: self)
+        navigationController.pushViewController(viewController, animated: true)
     }
 
     func showPolicy(policyType: PolicyType) {
