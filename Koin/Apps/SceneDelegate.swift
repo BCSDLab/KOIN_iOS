@@ -204,7 +204,7 @@ extension SceneDelegate {
             dateFormatter.locale = Locale(identifier: "ko_KR")
             return dateFormatter.date(from: date)
         }()
-        let type = DiningType(rawValue: type)
+        let type = DiningTypeDto(rawValue: type)?.toDomain()
         
         let diningService = DefaultDiningService()
         let shareService = KakaoShareService()
@@ -235,7 +235,9 @@ extension SceneDelegate {
             reportSoldoutDiningUseCase: reportSoldoutDiningUseCase,
             uploadFileUseCase: uploadFileUseCase,
             assignAbTestUseCase: assignAbTestUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase
+            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
+            selectedDate: date,
+            selectedDiningType: type
         )
         let rootView = DiningView(viewModel: viewModel)
         let diningHostingController = DiningHostingController(rootView: rootView)
