@@ -154,8 +154,7 @@ extension AppCoordinator: SplashViewControllerCoordinator {
 
         if needsForceUpdate {
             pendingDeepLink = nil
-            let forceUpdate = factory.makeForceUpdateViewController()
-            navigationController.present(forceUpdate, animated: true)
+            presentForceUpdate()
             return
         }
 
@@ -181,6 +180,11 @@ extension AppCoordinator: SplashViewControllerCoordinator {
             }
             deepLink?()
         }
+    }
+
+    private func presentForceUpdate() {
+        let viewController = factory.makeForceUpdateViewController()
+        navigationController.present(viewController, animated: true)
     }
 
     private func presentForceModifyUser() {
