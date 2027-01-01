@@ -20,4 +20,8 @@ extension Coordinator {
     func pop() {
         appCoordinator?.pop()
     }
+
+    func showZoomedImage(url: String) {
+        appCoordinator?.showZoomedImage(url: url)
+    }
 }

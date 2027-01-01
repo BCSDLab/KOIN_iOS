@@ -77,12 +77,6 @@ extension DiningCoordinator: DiningHostingControllerCoordinator {
         navigationController.dismiss(animated: true)
     }
 
-    func showZoomedImage(url: String) {
-        let viewController = ZoomedImageViewController()
-        viewController.setImage(url: url)
-        navigationController.present(viewController, animated: true)
-    }
-
     private func showNotiSetting() {
         appCoordinator?.show(.setting(.noti))
     }

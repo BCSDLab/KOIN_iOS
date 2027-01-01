@@ -88,6 +88,13 @@ final class AppCoordinator: NSObject {
         navigationController.popViewController(animated: true)
     }
 
+    // MARK: - Image
+    func showZoomedImage(url: String) {
+        let viewController = ZoomedImageViewController()
+        viewController.setImage(url: url)
+        navigationController.present(viewController, animated: true)
+    }
+
     // MARK: - Notice
     func showManageNoticeKeyword() {
         let viewController = factory.makeManageNoticeKeywordViewController()
