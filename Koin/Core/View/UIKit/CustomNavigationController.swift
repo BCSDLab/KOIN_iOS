@@ -22,6 +22,27 @@ final class CustomNavigationController: UINavigationController, UIGestureRecogni
         }
     }
     
+    override func pushViewController(_ viewController: UIViewController, animated: Bool) {
+        guard let sheet = children.last(where: { $0 is KoinBottomSheetController }) as? KoinBottomSheetController else {
+            super.pushViewController(viewController, animated: animated)
+            return
+        }
+        let push: () -> Void = { [weak self] in
+            self?.pushViewController(viewController, animated: animated)
+        }
+        // 열리는 중이거나 열린 시트는 닫은 뒤 push한다.
+        if sheet.isActive {
+            sheet.dismiss(completion: push)
+            return
+        }
+        // 닫히는 중인 시트는 닫힌 뒤 실행할 pendingAction 뒤에 push를 이어 붙인다.
+        let pendingAction = sheet.pendingAction
+        sheet.pendingAction = {
+            pendingAction?()
+            push()
+        }
+    }
+
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard isInteractivePopGesture(gestureRecognizer) else { return true }
         guard viewControllers.count > 1, transitionCoordinator == nil else { return false }
