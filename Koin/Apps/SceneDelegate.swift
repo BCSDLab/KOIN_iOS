@@ -11,7 +11,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     // MARK: - Properties
     var window: UIWindow?
-    private var appCoordinator: AppCoordinator?
+    private(set) var appCoordinator: AppCoordinator?
     private var handledMessageIds: [String] = []
     
     var navigationController: UINavigationController? {
@@ -39,14 +39,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // MARK: - 딥링크 Cold Start
         if let userActivity = connectionOptions.userActivities.first(where: { $0.activityType == NSUserActivityTypeBrowsingWeb }),
            let incomingURL = userActivity.webpageURL {
-            handleIncomingDeepLink(url: incomingURL)
+            appCoordinator.handleDeepLink { [weak self] in
+                self?.handleIncomingDeepLink(url: incomingURL)
+            }
         } else if let urlContext = connectionOptions.urlContexts.first {
-            handleIncomingDeepLink(url: urlContext.url)
+            appCoordinator.handleDeepLink { [weak self] in
+                self?.handleIncomingDeepLink(url: urlContext.url)
+            }
         }
         
         // MARK: - 푸시알림 Cold Start
         if let userInfo = connectionOptions.notificationResponse?.notification.request.content.userInfo {
-            handleNotificationData(userInfo: userInfo)
+            appCoordinator.handleDeepLink { [weak self] in
+                self?.handleNotificationData(userInfo: userInfo)
+            }
         }
     }
     
@@ -57,7 +63,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
               let incomingURL = userActivity.webpageURL else { return }
-        handleIncomingDeepLink(url: incomingURL)
+        appCoordinator?.handleDeepLink { [weak self] in
+            self?.handleIncomingDeepLink(url: incomingURL)
+        }
     }
     
     // MARK: - 딥링크 (URI Scheme) warm start
@@ -66,7 +74,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         openURLContexts URLContexts: Set<UIOpenURLContext>
     ) {
         guard let urlContext = URLContexts.first else { return }
-        handleIncomingDeepLink(url: urlContext.url)
+        appCoordinator?.handleDeepLink { [weak self] in
+            self?.handleIncomingDeepLink(url: urlContext.url)
+        }
     }
 }
 

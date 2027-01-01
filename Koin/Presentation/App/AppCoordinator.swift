@@ -33,6 +33,9 @@ final class AppCoordinator: NSObject {
     )
     private var subscriptions = Set<AnyCancellable>()
     private var cameraCompletion: ((UIImage?) -> Void)?
+    private var isLaunching = true
+    // Coordinator 전환 중: 딥링크·푸시는 아직 SceneDelegate가 화면을 직접 만든다. 앱 실행이 끝날 때까지 보관했다가 실행하고, 마지막 단계에서 DeepLinkParser로 바꾼다.
+    private var pendingDeepLink: (() -> Void)?
 
     private var topPresenter: UIViewController {
         var presenter: UIViewController = navigationController
@@ -69,6 +72,15 @@ final class AppCoordinator: NSObject {
         case .setting(let route):
             settingCoordinator.start(route)
         }
+    }
+
+    // MARK: - DeepLink
+    func handleDeepLink(_ deepLink: @escaping () -> Void) {
+        if isLaunching {
+            pendingDeepLink = deepLink
+            return
+        }
+        deepLink()
     }
 
     // MARK: - Navigation
@@ -114,6 +126,8 @@ final class AppCoordinator: NSObject {
 // MARK: - ErrorViewControllerCoordinator
 extension AppCoordinator: ErrorViewControllerCoordinator {
     func showHome() {
+        isLaunching = false
+        pendingDeepLink = nil
         homeCoordinator.start(showsBanner: false)
         navigationController.dismiss(animated: true)
     }
@@ -128,25 +142,32 @@ extension AppCoordinator: SplashViewControllerCoordinator {
         guard !(topPresenter is ErrorViewController) else { return }
 
         if needsForceUpdate {
+            pendingDeepLink = nil
             let forceUpdate = factory.makeForceUpdateViewController()
             navigationController.present(forceUpdate, animated: true)
             return
         }
 
         let showsForceModifyUser = needsForceModifyUser && !UserDefaults.standard.bool(forKey: "forceModal")
+        let showsBanner = !showsForceModifyUser && pendingDeepLink == nil
         UIView.transition(
             with: navigationController.view,
             duration: 0.3,
             options: .transitionCrossDissolve,
             animations: {
                 UIView.performWithoutAnimation {
-                    self.homeCoordinator.start(showsBanner: !showsForceModifyUser)
+                    self.homeCoordinator.start(showsBanner: showsBanner)
                     self.navigationController.view.layoutIfNeeded()
                 }
             }
         ) { [weak self] _ in
+            guard let self else { return }
+            isLaunching = false
+            let deepLink = pendingDeepLink
+            pendingDeepLink = nil
+            deepLink?()
             if showsForceModifyUser {
-                self?.presentForceModifyUser()
+                presentForceModifyUser()
             }
         }
     }
