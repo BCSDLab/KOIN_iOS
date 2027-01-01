@@ -64,6 +64,7 @@ navigationController?.pushViewController(makeSettingsViewController(), animated:
 - The `coordinator` property carries a `// Coordinator 전환 중: …` comment that names the paths still arriving without a coordinator and the stage that removes the fallback. Keep the comment accurate when those paths change.
 - Moves into a domain that has no coordinator yet are temporary methods on `AppCoordinator` (`showManageNoticeKeyword()`, `showLostItemKeyword()`), which is why `AppCoordinator.factory` also includes `NoticeFactory` and `LostItemFactory`. They move into that domain's coordinator when it is migrated.
 - Old `make…` helpers inside screens remain only for the fallback path. Do not call them from new code.
+- Deep links and push still build their screens in `SceneDelegate`. Every entry point (cold and warm links in `SceneDelegate`, the push tap in `AppDelegate`) wraps its handler in `appCoordinator.handleDeepLink { … }`. While the app is launching, `AppCoordinator` keeps only the last one in `pendingDeepLink` and runs it after Home starts. A force update or the error screen's Home button drops it. A new entry point must go through `handleDeepLink`. The last stage replaces this with `DeepLinkParser`.
 
 ## When changing code
 
