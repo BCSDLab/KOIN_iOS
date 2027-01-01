@@ -165,10 +165,10 @@ extension AppCoordinator: SplashViewControllerCoordinator {
             isLaunching = false
             let deepLink = pendingDeepLink
             pendingDeepLink = nil
-            deepLink?()
             if showsForceModifyUser {
                 presentForceModifyUser()
             }
+            deepLink?()
         }
     }
 
