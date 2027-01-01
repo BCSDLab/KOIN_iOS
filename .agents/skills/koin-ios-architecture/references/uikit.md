@@ -21,7 +21,7 @@ protocol ViewModelProtocol {          // Koin/Core/Protocol/ViewModelProtocol.sw
 - Split large screens into `Subviews/` (table/collection view wrappers, cells).
 - `UITableView` / `UITableViewCell` events go out through publishers (`PassthroughSubject`), not injected closures, unless the user asks for closures.
 - Side effects and network calls stay in the ViewModel or lower layers.
-- Navigation (push/present) happens in the ViewController after building dependencies with local `let`s.
+- Navigation (push/present): in a domain with a coordinator, call the screen's coordinator protocol (`references/coordinator.md`). Elsewhere, the ViewController pushes or presents after building dependencies with local `let`s.
 
 ## Home tab screens
 

@@ -1,7 +1,7 @@
 ---
 name: koin-ios-architecture
-description: Use when adding or changing screens, features, or API flows in the KOIN iOS repo — UIKit ViewControllers, SwiftUI views hosted in UIHostingController, ViewModels (Combine `transform(with:)` or `@Observable` `execute(_:)`), API → Service → Repository → UseCase chains, design tokens, or new Swift files. Triggers on 화면 추가, 기능 수정, API 연결, HostingController, sendAction, ViewModel, SwiftUI, UIKit, Repository, UseCase.
-version: 0.1.0
+description: Use when adding or changing screens, features, or API flows in the KOIN iOS repo — UIKit ViewControllers, SwiftUI views hosted in UIHostingController, ViewModels (Combine `transform(with:)` or `@Observable` `execute(_:)`), API → Service → Repository → UseCase chains, design tokens, navigation through coordinators and DIContainer factories, or new Swift files. Triggers on 화면 추가, 기능 수정, 화면 이동, API 연결, HostingController, sendAction, ViewModel, SwiftUI, UIKit, Repository, UseCase, Coordinator, DIContainer, Factory.
+version: 0.2.0
 ---
 
 # KOIN iOS Architecture
@@ -10,6 +10,7 @@ Follow the patterns that exist in the nearest feature. This skill lists them; re
 
 - UIKit screen → `references/uikit.md`
 - SwiftUI screen (or a UIKit screen that hosts SwiftUI) → `references/swiftui.md`
+- Navigation in a domain with a coordinator, or a new `DIContainer` factory → `references/coordinator.md`
 
 ## Layers (shared by UIKit and SwiftUI)
 
@@ -30,8 +31,10 @@ Presentation (ViewController / HostingController + View, ViewModel)
 
 - The screen that navigates builds the next screen's dependencies with local `let`s, then passes them in. Never construct use cases inline in initializer arguments.
 - Some older ViewModels create their own use cases (`TimetableViewModel`). Keep that inside that feature; do not copy it to new code.
-- Navigation is moving to coordinators one domain at a time. `AppCoordinator` (`Koin/Presentation/App/`) owns app launch: Splash, force update, required-info notice, server error screen. One coordinator file per domain; it conforms to each screen's protocol in an extension inside that file. A screen reaches its coordinator through its own protocol (`<Screen>ViewControllerCoordinator`, declared at the top of the screen's file), injected in `init` and held `weak`.
-- Coordinator-owned screens are built by `DIContainer`, one `…Factory` protocol per domain in `DIContainer+<Domain>.swift` inside that domain's folder (`DIContainer.swift` and `DIContainer+App.swift` live in `Koin/Presentation/App/`). `DIContainer` only builds screens; it never pushes or presents.
+- Navigation is moving to coordinators one domain at a time (App, Home, Dining, Setting so far). Read `references/coordinator.md` before touching navigation in those domains.
+- A screen reaches its coordinator through its own protocol (`<Screen>ViewControllerCoordinator`, declared at the top of the screen's file), injected in `init` and held `weak`. Cross-domain moves go through `AppCoordinator.show(_:)`.
+- Coordinator-owned screens are built by `DIContainer`, one `…Factory` protocol per domain in `DIContainer+<Domain>.swift`. `DIContainer` only builds screens; it never pushes or presents.
+- During the transition some screens keep `if let coordinator { …; return }` followed by the old navigation code, for paths that still create them without a coordinator. Keep both until the stage named in the screen's `// Coordinator 전환 중:` comment.
 - Domains not migrated yet still build and navigate from ViewControllers / HostingControllers. Follow the feature's current pattern; do not migrate a domain inside feature work.
 
 ## Shared UI pieces
