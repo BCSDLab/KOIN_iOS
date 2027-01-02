@@ -8,10 +8,23 @@
 import SwiftUI
 import UIKit
 
+@MainActor
+protocol ProfileHostingControllerCoordinator: AnyObject {
+    func showSetting()
+}
+
 final class ProfileHostingController: UIHostingController<ProfileView>, HostingControllerProtocol {
     
+    // MARK: - Properties
+    // Coordinator 전환 중: 로그인 경로의 탭바는 아직 coordinator 없이 만들어진다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: ProfileHostingControllerCoordinator?
+    
     // MARK: - Initializer
-    override init(rootView: ProfileView) {
+    init(
+        rootView: ProfileView,
+        coordinator: ProfileHostingControllerCoordinator? = nil
+    ) {
+        self.coordinator = coordinator
         super.init(rootView: rootView)
         bindAction(to: rootView)
     }    
@@ -27,6 +40,10 @@ final class ProfileHostingController: UIHostingController<ProfileView>, HostingC
         case .showLogout:
             showLogOutAlert()
         case .showSetting:
+            if let coordinator {
+                coordinator.showSetting()
+                return
+            }
             navigationController?.pushViewController(makeSettingsViewController(), animated: true)
         case let .showTimeTable(mainFrame):
             navigationController?.pushViewController(makeTimeTableViewController(mainFrame: mainFrame), animated: true)

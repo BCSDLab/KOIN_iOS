@@ -25,7 +25,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         let sceneDelegate = response.targetScene?.delegate as? SceneDelegate
         let userInfo = response.notification.request.content.userInfo
         
-        sceneDelegate?.handleNotificationData(userInfo: userInfo)
+        sceneDelegate?.appCoordinator?.handleDeepLink { [weak sceneDelegate] in
+            sceneDelegate?.handleNotificationData(userInfo: userInfo)
+        }
         completionHandler()
     }
     

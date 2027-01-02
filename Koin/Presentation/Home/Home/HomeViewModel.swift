@@ -32,21 +32,21 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private(set) var totalShopCount: Int = 0
     private(set) var isLoading: Bool = false
     private(set) var toastMessage: String?
-    private(set) var forceUpdateVersion: String?
-    private(set) var forceModifyUserRequired = false
     private(set) var bannerToPresent: BannerDto?
     private(set) var isLoggedIn = false
+    private(set) var launchRequirement: LaunchRequirement?
 
     // MARK: - Properties
     private let fetchHomeHeaderUseCase: FetchHomeHeaderUseCase
     private let fetchHomeDiningListUseCase: FetchHomeDiningListUseCase
     private let fetchCountsUseCase: FetchHomeCountsUseCase
-    private let checkVersionUseCase: CheckVersionUseCase
     private let checkLoginUseCase: CheckLoginUseCase
-    private let fetchUserDataUseCase: FetchUserDataUseCase
     private let sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
     private let fetchBannerUseCase: FetchBannerUseCase
+    private let checkLaunchRequirementsUseCase: CheckLaunchRequirementsUseCase
+    private let showsBanner: Bool
+    private let checksLaunchRequirements: Bool
     private var subscriptions: Set<AnyCancellable> = []
 
     // MARK: - Initializer
@@ -54,22 +54,24 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         fetchHomeHeaderUseCase: FetchHomeHeaderUseCase,
         fetchHomeDiningListUseCase: FetchHomeDiningListUseCase,
         fetchCountsUseCase: FetchHomeCountsUseCase,
-        checkVersionUseCase: CheckVersionUseCase,
         checkLoginUseCase: CheckLoginUseCase,
-        fetchUserDataUseCase: FetchUserDataUseCase,
         sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
         logAnalyticsEventUseCase: LogAnalyticsEventUseCase,
-        fetchBannerUseCase: FetchBannerUseCase
+        fetchBannerUseCase: FetchBannerUseCase,
+        checkLaunchRequirementsUseCase: CheckLaunchRequirementsUseCase,
+        showsBanner: Bool,
+        checksLaunchRequirements: Bool
     ) {
         self.fetchHomeHeaderUseCase = fetchHomeHeaderUseCase
         self.fetchHomeDiningListUseCase = fetchHomeDiningListUseCase
         self.fetchCountsUseCase = fetchCountsUseCase
-        self.checkVersionUseCase = checkVersionUseCase
         self.checkLoginUseCase = checkLoginUseCase
-        self.fetchUserDataUseCase = fetchUserDataUseCase
         self.sendDeviceTokenIfNeededUseCase = sendDeviceTokenIfNeededUseCase
         self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
         self.fetchBannerUseCase = fetchBannerUseCase
+        self.checkLaunchRequirementsUseCase = checkLaunchRequirementsUseCase
+        self.showsBanner = showsBanner
+        self.checksLaunchRequirements = checksLaunchRequirements
     }
 
     // MARK: - Public
@@ -79,10 +81,9 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
             checkLogin { [weak self] in
                 self?.checkAndFetchBanner()
             }
-            checkVersion()
-            checkForceModifyUser()
             sendDeviceTokenIfNeeded()
             loadHomeContent()
+            checkLaunchRequirements()
         case .refresh:
             loadHomeContent()
         case .didShowToast:
@@ -97,20 +98,6 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
 
 extension HomeViewModel {
 
-    private func checkVersion() {
-        checkVersionUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink(
-                receiveCompletion: { _ in },
-                receiveValue: { [weak self] response in
-                    if response.0 {
-                        self?.forceUpdateVersion = response.1
-                    }
-                }
-            )
-            .store(in: &subscriptions)
-    }
-
     private func checkLogin(completion: @escaping (() -> Void)) {
         checkLoginUseCase.execute()
             .receive(on: DispatchQueue.main)
@@ -118,30 +105,6 @@ extension HomeViewModel {
                 self?.isLoggedIn = isLoggedIn
                 completion()
             }
-            .store(in: &subscriptions)
-    }
-
-    private func checkForceModifyUser() {
-        guard UserDefaults.standard.bool(forKey: "forceModal") == false else { return }
-
-        fetchUserDataUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink(
-                receiveCompletion: { _ in },
-                receiveValue: { [weak self] userData in
-                    UserDataManager.shared.setUserData(userData: userData)
-                    guard userData.userType == "STUDENT" else { return }
-                    guard userData.name == nil ||
-                            userData.phoneNumber == nil ||
-                            userData.gender == nil ||
-                            userData.major == nil ||
-                            userData.studentNumber == nil
-                    else { return }
-
-                    UserDefaults.standard.set(true, forKey: "forceModal")
-                    self?.forceModifyUserRequired = true
-                }
-            )
             .store(in: &subscriptions)
     }
 
@@ -179,6 +142,8 @@ extension HomeViewModel {
     }
 
     private func checkAndFetchBanner() {
+        guard showsBanner else { return }
+
         if let noShowDate = UserDefaults.standard.object(forKey: "noShowBanner") as? Date,
            let thresholdDate = Calendar.current.date(byAdding: .day, value: 7, to: noShowDate),
            Date() < thresholdDate {
@@ -194,6 +159,17 @@ extension HomeViewModel {
                     self?.bannerToPresent = banner
                 }
             )
+            .store(in: &subscriptions)
+    }
+
+    private func checkLaunchRequirements() {
+        guard checksLaunchRequirements else { return }
+
+        checkLaunchRequirementsUseCase.execute()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] launchRequirement in
+                self?.launchRequirement = launchRequirement
+            }
             .store(in: &subscriptions)
     }
 

@@ -21,11 +21,11 @@ protocol ViewModelProtocol {          // Koin/Core/Protocol/ViewModelProtocol.sw
 - Split large screens into `Subviews/` (table/collection view wrappers, cells).
 - `UITableView` / `UITableViewCell` events go out through publishers (`PassthroughSubject`), not injected closures, unless the user asks for closures.
 - Side effects and network calls stay in the ViewModel or lower layers.
-- Navigation (push/present) happens in the ViewController after building dependencies with local `let`s.
+- Navigation (push/present): in a domain with a coordinator, call the screen's coordinator protocol (`references/coordinator.md`). Elsewhere, the ViewController pushes or presents after building dependencies with local `let`s.
 
 ## Home tab screens
 
-- Structure: window root `CustomNavigationController` → `HomeTabBarController` → tab screens (plain VC or HostingController). Tabs are not wrapped in a navigation controller.
+- Structure: window root `CustomNavigationController` → `HomeTabBarController` (after Splash finishes launch checks) → tab screens (plain VC or HostingController). Tabs are not wrapped in a navigation controller.
 - A tab screen's `navigationController` is the main one. Pushing from a tab hides the tab bar; Back returns to the same tab.
 - The navigation bar shows `HomeTabBarController.navigationItem`. Tab screens do not set `navigationItem` or call `configureNavigationBar`; `HomeTabBarController` sets the logo, bell, and per-tab bar style when the tab changes.
 

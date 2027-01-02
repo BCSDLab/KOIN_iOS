@@ -11,26 +11,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     // MARK: - Properties
     var window: UIWindow?
-    private var isPresentingErrorViewController = false
+    private(set) var appCoordinator: AppCoordinator?
     private var handledMessageIds: [String] = []
     
     var navigationController: UINavigationController? {
         window?.rootViewController as? UINavigationController
-    }
-    
-    // MARK: - Initializer
-    override init() {
-        super.init()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(presentErrorViewController),
-            name: NSNotification.Name("ServerError"),
-            object: nil
-        )
-    }
-    
-    deinit {
-        NotificationCenter.default.removeObserver(self)
     }
     
     // MARK: - cold start
@@ -42,22 +27,32 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // cold start
         guard let windowScene = (scene as? UIWindowScene) else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = CustomNavigationController(rootViewController: makeHomeTabBarController())
+        let navigationController = CustomNavigationController(nibName: nil, bundle: nil)
+        window.rootViewController = navigationController
+        let appCoordinator = AppCoordinator(navigationController: navigationController)
+        self.appCoordinator = appCoordinator
         
         self.window = window
         window.makeKeyAndVisible()
+        appCoordinator.start()
         
         // MARK: - 딥링크 Cold Start
         if let userActivity = connectionOptions.userActivities.first(where: { $0.activityType == NSUserActivityTypeBrowsingWeb }),
            let incomingURL = userActivity.webpageURL {
-            handleIncomingDeepLink(url: incomingURL)
+            appCoordinator.handleDeepLink { [weak self] in
+                self?.handleIncomingDeepLink(url: incomingURL)
+            }
         } else if let urlContext = connectionOptions.urlContexts.first {
-            handleIncomingDeepLink(url: urlContext.url)
+            appCoordinator.handleDeepLink { [weak self] in
+                self?.handleIncomingDeepLink(url: urlContext.url)
+            }
         }
         
         // MARK: - 푸시알림 Cold Start
         if let userInfo = connectionOptions.notificationResponse?.notification.request.content.userInfo {
-            handleNotificationData(userInfo: userInfo)
+            appCoordinator.handleDeepLink { [weak self] in
+                self?.handleNotificationData(userInfo: userInfo)
+            }
         }
     }
     
@@ -68,7 +63,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
               let incomingURL = userActivity.webpageURL else { return }
-        handleIncomingDeepLink(url: incomingURL)
+        appCoordinator?.handleDeepLink { [weak self] in
+            self?.handleIncomingDeepLink(url: incomingURL)
+        }
     }
     
     // MARK: - 딥링크 (URI Scheme) warm start
@@ -77,7 +74,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         openURLContexts URLContexts: Set<UIOpenURLContext>
     ) {
         guard let urlContext = URLContexts.first else { return }
-        handleIncomingDeepLink(url: urlContext.url)
+        appCoordinator?.handleDeepLink { [weak self] in
+            self?.handleIncomingDeepLink(url: urlContext.url)
+        }
     }
 }
 
@@ -86,9 +85,19 @@ extension SceneDelegate {
     private func handleIncomingDeepLink(
         url: URL
     ) {
-        // URL 경로가 "/articles/lost-item"인 경우에 처리
-        if url.host == "lost-item" || (url.host == "articles" && url.path == "/lost-item") {
+        // URL 경로가 "/lost-item"인 경우에 처리
+        if url.path == "/lost-item" {
             handleLostItemNavigation(navigationController: navigationController)
+            return
+        }
+
+        // URL 경로가 "/lost-item/{id}"인 경우 분실물 상세로 이동
+        if url.pathComponents.count == 3,
+           url.pathComponents[1] == "lost-item",
+           let lostItemId = Int(url.pathComponents[2]) {
+            let viewController = makeLostItemData(lostItemId: lostItemId)
+            navigationController?.pushViewController(viewController, animated: true)
+            return
         }
         
         // 카카오톡 식단공유
@@ -193,146 +202,6 @@ extension SceneDelegate {
 
 extension SceneDelegate {
     
-    private func makeHomeTabBarController() -> HomeTabBarController {
-        let homeViewController = makeHomeHostingController()
-        let categoryViewController = makeCategoryHostingController()
-        let noticeViewController = makeNoticeListHostingController()
-        let profileViewController = makeProfileHostingController()
-        
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let checkHasUnreadNotificationHistoryUseCase = DefaultCheckHasUnreadNotificationHistoryUseCase(repository: DefaultNotificationHistoryRepository(service: DefaultNotificationHistoryService()))
-        let viewModel = HomeTabBarViewModel(
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            checkHasUnreadNotificationHistoryUseCase: checkHasUnreadNotificationHistoryUseCase
-        )
-
-        return HomeTabBarController(
-            items: [
-                .init(viewController: homeViewController, tab: .home),
-                .init(viewController: categoryViewController, tab: .category),
-                .init(viewController: noticeViewController, tab: .board),
-                .init(viewController: profileViewController, tab: .profile)
-            ],
-            viewModel: viewModel
-        )
-    }
-
-    private func makeHomeHostingController() -> UIViewController {
-        let callVanRepository = DefaultCallVanRepository(service: DefaultCallVanService())
-        let shopRepository = DefaultShopRepository(service: DefaultShopService())
-        let coreRepository = DefaultCoreRepository(service: DefaultCoreService())
-        let userRepository = DefaultUserRepository(service: DefaultUserService())
-        let notiRepository = DefaultNotiRepository(service: DefaultNotiService())
-        let diningRepository = DefaultDiningRepository(diningService: DefaultDiningService(), shareService: KakaoShareService())
-        let homeRepository = DefaultHomeRepository(service: DefaultHomeService())
-
-        let fetchHomeHeaderUseCase = DefaultFetchHomeHeaderUseCase(homeRepository: homeRepository, userRepository: userRepository)
-        let fetchHomeDiningListUseCase = DefaultFetchHomeDiningListUseCase(
-            fetchDiningListUseCase: DefaultFetchDiningListUseCase(diningRepository: diningRepository),
-            fetchCoopShopListUseCase: DefaultFetchCoopShopListUseCase(diningRepository: diningRepository),
-            dateProvider: DefaultDateProvider()
-        )
-        let fetchCountsUseCase = DefaultFetchHomeCountsUseCase(
-            shopRepository: shopRepository,
-            callvanRepository: callVanRepository
-        )
-        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
-        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
-        let SendDeviceTokenIfNeededUseCase = DefaultSendDeviceTokenIfNeededUseCase(
-            userRepository: userRepository,
-            notiRepository: notiRepository
-        )
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        
-        let viewModel = HomeViewModel(
-            fetchHomeHeaderUseCase: fetchHomeHeaderUseCase,
-            fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
-            fetchCountsUseCase: fetchCountsUseCase,
-            checkVersionUseCase: checkVersionUseCase,
-            checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
-            fetchUserDataUseCase: fetchUserDataUseCase,
-            sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository)
-        )
-        let homeView = HomeView(viewModel: viewModel)
-        return HomeHostingController(rootView: homeView)
-    }
-    
-    private func makeCategoryHostingController() -> UIViewController {
-        let checkLoginUseCase = DefaultCheckLoginUseCase(userRepository: DefaultUserRepository(service: DefaultUserService()))
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let categoryRootView = CategoryView(
-            viewModel: CategoryViewModel(
-                checkLoginUseCase: checkLoginUseCase,
-                logAnalyticsEventUseCase: logAnalyticsEventUseCase))
-        return CategoryHostingController(rootView: categoryRootView)
-    }
-
-    private func makeNoticeListHostingController() -> UIViewController {
-        let noticeService = DefaultNoticeService()
-        let noticeListRepository = DefaultNoticeListRepository(service: noticeService)
-        let fetchNoticeArticlesUseCase = DefaultFetchNoticeArticlesUseCase(noticeListRepository: noticeListRepository)
-        let fetchMyKeywordUseCase = DefaultFetchNotificationKeywordUseCase(noticeListRepository: noticeListRepository)
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let viewModel = NoticeViewModel(
-            fetchNoticeArticlesUseCase: fetchNoticeArticlesUseCase,
-            fetchMyKeywordUseCase: fetchMyKeywordUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase
-        )
-        let noticeListView = NoticeListView(viewModel: viewModel)
-        return NoticeListHostingController(rootView: noticeListView)
-    }
-    
-    private func makeProfileHostingController() -> UIViewController {
-        let timeTableRepository = DefaultTimetableRepository(service: DefaultTimetableService())
-        let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
-        let deleteDeviceTokenUseCase = DefaultDeleteDeviceTokenUseCase(repository: DefaultNotiRepository(service: DefaultNotiService()))
-        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: DefaultUserRepository(service: DefaultUserService()))
-        let fetchMainFrameUseCase = DefaultFetchMainFrameUseCase(
-            fetchFramesUseCase: DefaultFetchFramesUseCase(timetableRepository: timeTableRepository),
-            fetchFrameUseCase: DefaultFetchFrameUseCase(timetableRepository: timeTableRepository),
-            fetchLectureUseCase: DefaultFetchLectureUseCase(timetableRepository: timeTableRepository)
-        )
-        let profileViewModel = ProfileViewModel(
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            deleteDeviceTokenUseCase: deleteDeviceTokenUseCase,
-            fetchUserDataUseCase: fetchUserDataUseCase,
-            fetchMainFrameUseCase: fetchMainFrameUseCase
-        )
-        let profileView = ProfileView(viewModel: profileViewModel)
-        return ProfileHostingController(rootView: profileView)
-    }
-
-    @objc private func presentErrorViewController() {
-        
-        guard isPresentingErrorViewController == false else {
-            return
-        }
-        
-        let completion: ()->Void = { [weak self] in
-            guard let self else { return }
-            window?.rootViewController = CustomNavigationController(rootViewController: makeHomeTabBarController())
-            window?.rootViewController?.dismiss(animated: true) {
-                self.isPresentingErrorViewController = false
-            }
-        }
-        let errorViewController = ErrorViewController(completion: completion).then {
-            $0.modalPresentationStyle = .fullScreen
-        }
-        
-        DispatchQueue.main.async { [weak self] in
-            if let _ = self?.navigationController?.presentedViewController {
-                self?.navigationController?.dismiss(animated: true) {
-                    self?.navigationController?.present(errorViewController, animated: true)
-                }
-            } else {
-                self?.navigationController?.present(errorViewController, animated: true)
-            }
-        }
-        isPresentingErrorViewController = true
-    }
-    
     private func handleDiningNavigation(
         date: String,
         type: String,
@@ -345,7 +214,7 @@ extension SceneDelegate {
             dateFormatter.locale = Locale(identifier: "ko_KR")
             return dateFormatter.date(from: date)
         }()
-        let type = DiningType(rawValue: type)
+        let type = DiningTypeDto(rawValue: type)?.toDomain()
         
         let diningService = DefaultDiningService()
         let shareService = KakaoShareService()
@@ -376,7 +245,9 @@ extension SceneDelegate {
             reportSoldoutDiningUseCase: reportSoldoutDiningUseCase,
             uploadFileUseCase: uploadFileUseCase,
             assignAbTestUseCase: assignAbTestUseCase,
-            logAnalyticsEventUseCase: logAnalyticsEventUseCase
+            logAnalyticsEventUseCase: logAnalyticsEventUseCase,
+            selectedDate: date,
+            selectedDiningType: type
         )
         let rootView = DiningView(viewModel: viewModel)
         let diningHostingController = DiningHostingController(rootView: rootView)
@@ -538,11 +409,6 @@ extension SceneDelegate {
             shopName: nil
         )
         return ShopSummaryViewController(viewModel: viewModel)
-    }
-    
-    private func makeTimeTableViewController() -> TimetableViewController {
-        let viewController = TimetableViewController(viewModel: TimetableViewModel())
-        return viewController
     }
     
     private func handleLostItemNavigation(navigationController: UINavigationController?) {

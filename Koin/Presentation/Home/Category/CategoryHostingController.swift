@@ -10,10 +10,23 @@ import UIKit
 import SafariServices
 
 @MainActor
+protocol CategoryHostingControllerCoordinator: AnyObject {
+    func showDining()
+}
+
+@MainActor
 final class CategoryHostingController: UIHostingController<CategoryView>, HostingControllerProtocol {
     
+    // MARK: - Properties
+    // Coordinator 전환 중: 로그인 경로의 탭바는 아직 coordinator 없이 만들어진다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: CategoryHostingControllerCoordinator?
+
     // MARK: - Initializer
-    override init(rootView: CategoryView) {
+    init(
+        rootView: CategoryView,
+        coordinator: CategoryHostingControllerCoordinator? = nil
+    ) {
+        self.coordinator = coordinator
         super.init(rootView: rootView)
         view.backgroundColor = .appColor(.newBackground)
         view.isOpaque = true
@@ -35,6 +48,10 @@ final class CategoryHostingController: UIHostingController<CategoryView>, Hostin
         case .showDepartment:
             navigationController?.pushViewController(makeDepartmentCategoryController(), animated: true)
         case .showDining:
+            if let coordinator {
+                coordinator.showDining()
+                return
+            }
             navigationController?.pushViewController(makeDiningViewController(), animated: true)
         case .showShop:
             navigationController?.pushViewController(makeShopViewController(), animated: true)

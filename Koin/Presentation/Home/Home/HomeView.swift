@@ -18,10 +18,9 @@ struct HomeView: ActionBindableView {
         case showBusSearch
         case showQRCode
         case showShop
-        case showForceUpdate(String)
-        case showForceModifyUser
         case showToast(String)
         case showBanner(BannerDto, isLoggedIn: Bool)
+        case showLaunchRequirement(LaunchRequirement)
     }
     
     // MARK: - Properties
@@ -108,14 +107,6 @@ struct HomeView: ActionBindableView {
         .onFirstAppear {
             viewModel.execute(.viewDidLoad)
         }
-        .onChange(of: viewModel.forceUpdateVersion) { _, version in
-            guard let version else { return }
-            sendAction(.showForceUpdate(version))
-        }
-        .onChange(of: viewModel.forceModifyUserRequired) { _, isRequired in
-            guard isRequired else { return }
-            sendAction(.showForceModifyUser)
-        }
         .onChange(of: viewModel.toastMessage) { _, message in
             guard let message else { return }
             sendAction(.showToast(message))
@@ -125,6 +116,10 @@ struct HomeView: ActionBindableView {
             guard let banner = viewModel.bannerToPresent else { return }
             sendAction(.showBanner(banner, isLoggedIn: viewModel.isLoggedIn))
             viewModel.execute(.didShowBanner)
+        }
+        .onChange(of: viewModel.launchRequirement) { _, launchRequirement in
+            guard let launchRequirement else { return }
+            sendAction(.showLaunchRequirement(launchRequirement))
         }
         .refreshable {
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="Q5S-GH-A5S">
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24504"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="E88-56-uf5">
+            <objects>
+                <viewController id="Q5S-GH-A5S" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="JNZ-5t-ePw">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="bcsdSymbolLogo" translatesAutoresizingMaskIntoConstraints="NO" id="KwI-0V-urd">
+                                <rect key="frame" x="127.39" y="374.27" width="136.95" height="108.19"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="136.95" id="qQw-LL-cLW"/>
+                                    <constraint firstAttribute="height" constant="108.19" id="Xrm-jI-09U"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="KwI-0V-urd" firstAttribute="centerX" secondItem="JNZ-5t-ePw" secondAttribute="centerX" constant="-0.64" id="YBz-Lt-jqd"/>
+                            <constraint firstItem="KwI-0V-urd" firstAttribute="centerY" secondItem="JNZ-5t-ePw" secondAttribute="centerY" constant="2.36" id="eOx-pd-MFI"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="bTS-lQ-GEh" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="bcsdSymbolLogo" width="100" height="79"/>
+    </resources>
+</document>

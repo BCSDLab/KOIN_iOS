@@ -16,7 +16,7 @@ final class UserDataManager {
     private(set) var major: String = ""
     private(set) var nickname: String = ""
     // TODO: 사용자 정보 요청이 실패하거나 끝나기 전이면 로그인 사용자도 isLoggedIn == false로 보인다.
-    // TODO: 앱 시작 시 이 값을 채우는 곳은 HomeViewModel.checkForceModifyUser() 하나인데, forceModal == true면 바로 return한다.
+    // TODO: 앱 시작 시 이 값을 채우는 곳은 CheckNeedsModifyUserUseCase 하나인데, CheckLaunchRequirementsUseCase는 강제 업데이트 대상이거나 forceModal == true면 이 UseCase를 호출하지 않는다.
     //       그래서 한 번 강제 수정 대상이었던 학생은 재실행 후 로그인·프로필 수정 전까지 비로그인으로 보인다.
     private(set) var userType: UserType?
     var isStudent: Bool { isLoggedIn && userType == .student }

@@ -8,10 +8,17 @@
 import Combine
 import UIKit
 
+@MainActor
+protocol ChangePasswordViewControllerCoordinator: AnyObject {
+    func pop()
+}
+
 final class ChangePasswordViewController: UIViewController {
     
     // MARK: - Properties
     
+    // Coordinator 전환 중: 로그인 경로의 탭바에서 들어온 설정 화면은 아직 coordinator 없이 비밀번호 변경 화면을 만든다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: ChangePasswordViewControllerCoordinator?
     private let viewModel: ChangePasswordViewModel
     private let inputSubject: PassthroughSubject<ChangePasswordViewModel.Input, Never> = .init()
     private var subscriptions: Set<AnyCancellable> = []
@@ -50,17 +57,43 @@ final class ChangePasswordViewController: UIViewController {
         button.layer.cornerRadius = 8
     }
     
+    private let scrollView = UIScrollView().then {
+        $0.isPagingEnabled = true
+        $0.isScrollEnabled = false
+        $0.bounces = false
+        $0.showsHorizontalScrollIndicator = false
+        $0.showsVerticalScrollIndicator = false
+        $0.contentInsetAdjustmentBehavior = .never
+    }
+    
+    private let stackView = UIStackView().then {
+        $0.axis = .horizontal
+        $0.alignment = .fill
+        $0.distribution = .fill
+        $0.spacing = 0
+    }
+    
+    private let certificationPageView = UIScrollView().then {
+        $0.keyboardDismissMode = .interactive
+    }
+    
+    private let changePasswordPageView = UIScrollView().then {
+        $0.keyboardDismissMode = .interactive
+    }
+    
     private let certificationView = CertificationView(frame: .zero).then { view in
     }
     
-    private lazy var changePasswordView = ChangePasswordView(frame: .zero, viewModel: viewModel).then { view in
-        view.isHidden = true
-    }
+    private lazy var changePasswordView = ChangePasswordView(frame: .zero, viewModel: viewModel)
     
     // MARK: - Initialization
     
-    init(viewModel: ChangePasswordViewModel) {
+    init(
+        viewModel: ChangePasswordViewModel,
+        coordinator: ChangePasswordViewControllerCoordinator? = nil
+    ) {
         self.viewModel = viewModel
+        self.coordinator = coordinator
         super.init(nibName: nil, bundle: nil)
         navigationItem.title = "비밀번호 변경"
     }
@@ -89,6 +122,13 @@ final class ChangePasswordViewController: UIViewController {
         configureNavigationBar(style: .empty)
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if viewModel.currentStep == 1 {
+            certificationView.passwordTextField.becomeFirstResponder()
+        }
+    }
+    
     
     // MARK: - Bind
     
@@ -105,7 +145,7 @@ final class ChangePasswordViewController: UIViewController {
                     bottomInset: 68
                 ))
                 if dismiss {
-                    self?.navigationController?.popViewController(animated: true)
+                    self?.popViewController()
                 }
             case let .showEmail(email):
                 self?.certificationView.fillEmailText(text: email)
@@ -138,7 +178,7 @@ extension ChangePasswordViewController {
     }
     
     private func showErrorMessage(message: String) {
-        if !certificationView.isHidden {
+        if viewModel.currentStep == 1 {
             certificationView.showErrorMessage(message: message)
         }
     }
@@ -148,11 +188,23 @@ extension ChangePasswordViewController {
         progressStepLabel.text = "2 / 2"
         progressView.progress = 1.0
         completeButton.setTitle("완료", for: .normal)
-        certificationView.isHidden = true
-        changePasswordView.isHidden = false
         completeButton.backgroundColor = UIColor.appColor(.neutral300)
         completeButton.setTitleColor(UIColor.appColor(.neutral600), for: .normal)
         completeButton.isEnabled = false
+        view.layoutIfNeeded()
+        scrollView.setContentOffset(
+            CGPoint(x: scrollView.bounds.width, y: 0),
+            animated: true
+        )
+        changePasswordView.passwordTextField.becomeFirstResponder()
+    }
+    
+    private func popViewController() {
+        if let coordinator {
+            coordinator.pop()
+            return
+        }
+        navigationController?.popViewController(animated: true)
     }
     
     @objc private func completeButtonTapped() {
@@ -167,7 +219,13 @@ extension ChangePasswordViewController {
 extension ChangePasswordViewController {
     
     private func setUpLayOuts() {
-        [progressTitleLabel, progressStepLabel, progressView, certificationView, changePasswordView, completeButton].forEach {
+        certificationPageView.addSubview(certificationView)
+        changePasswordPageView.addSubview(changePasswordView)
+        [certificationPageView, changePasswordPageView].forEach {
+            stackView.addArrangedSubview($0)
+        }
+        scrollView.addSubview(stackView)
+        [progressTitleLabel, progressStepLabel, progressView, scrollView, completeButton].forEach {
             view.addSubview($0)
         }
     }
@@ -187,20 +245,34 @@ extension ChangePasswordViewController {
             make.trailing.equalTo(progressStepLabel.snp.trailing)
             make.height.equalTo(3)
         }
-        certificationView.snp.makeConstraints { make in
+        scrollView.snp.makeConstraints { make in
             make.top.equalTo(progressView.snp.bottom).offset(28)
-            make.leading.equalTo(view.snp.leading).offset(24)
-            make.trailing.equalTo(view.snp.trailing).offset(-24)
+            make.leading.trailing.equalToSuperview()
+            make.bottom.equalTo(completeButton.snp.top)
+        }
+        stackView.snp.makeConstraints { make in
+            make.edges.equalTo(scrollView.contentLayoutGuide)
+            make.height.equalTo(scrollView.frameLayoutGuide)
+        }
+        [certificationPageView, changePasswordPageView].forEach {
+            $0.snp.makeConstraints { make in
+                make.width.equalTo(scrollView.frameLayoutGuide)
+            }
+        }
+        certificationView.snp.makeConstraints { make in
+            make.top.bottom.equalTo(certificationPageView.contentLayoutGuide)
+            make.leading.trailing.equalTo(certificationPageView.contentLayoutGuide).inset(24)
+            make.width.equalTo(certificationPageView.frameLayoutGuide).offset(-48)
             make.height.equalTo(200)
         }
         changePasswordView.snp.makeConstraints { make in
-            make.top.equalTo(progressView.snp.bottom).offset(28)
-            make.leading.equalTo(view.snp.leading).offset(24)
-            make.trailing.equalTo(view.snp.trailing).offset(-24)
+            make.top.bottom.equalTo(changePasswordPageView.contentLayoutGuide)
+            make.leading.trailing.equalTo(changePasswordPageView.contentLayoutGuide).inset(24)
+            make.width.equalTo(changePasswordPageView.frameLayoutGuide).offset(-48)
             make.height.equalTo(300)
         }
         completeButton.snp.makeConstraints { make in
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).offset(-10)
+            make.bottom.equalTo(view.keyboardLayoutGuide.snp.top).offset(-10)
             make.leading.trailing.equalToSuperview().inset(24)
             make.height.equalTo(48)
         }

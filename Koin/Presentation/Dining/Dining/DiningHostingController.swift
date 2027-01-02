@@ -11,8 +11,26 @@ import UniformTypeIdentifiers
 import SnapKit
 import Then
 
+@MainActor
+protocol DiningHostingControllerCoordinator: AnyObject {
+    func showCoopShop()
+    func showNotiBottomSheet(
+        initialValue: DiningNoti,
+        onSoldOutSwitchToggled: @escaping (Bool) -> Void,
+        onImageUploadSwitchToggled: @escaping (Bool) -> Void
+    )
+    func showReportModal(contentView: DiningReportModalView)
+    func dismissModal()
+    func showZoomedImage(url: String)
+    func takePhoto(completion: @escaping (UIImage?) -> Void)
+}
+
 final class DiningHostingController: UIHostingController<DiningView>, HostingControllerProtocol {
     
+    // MARK: - Properties
+    // Coordinator 전환 중: 로그인 경로의 탭바와 딥링크·푸시는 아직 coordinator 없이 식단 화면을 만든다. 로그인 단계·마지막 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: DiningHostingControllerCoordinator?
+
     // MARK: - Modal
     private var modalView: DiningReportModalView?
     
@@ -50,7 +68,11 @@ final class DiningHostingController: UIHostingController<DiningView>, HostingCon
     }
     
     // MARK: - Initializer
-    override init(rootView: DiningView) {
+    init(
+        rootView: DiningView,
+        coordinator: DiningHostingControllerCoordinator? = nil
+    ) {
+        self.coordinator = coordinator
         super.init(rootView: rootView)
         bindAction(to: rootView)
     }
@@ -83,6 +105,10 @@ final class DiningHostingController: UIHostingController<DiningView>, HostingCon
         case .showReportModal(let selectedPlace):
             showReportModal(selectedPlace: selectedPlace)
         case .didFinishReporting:
+            if let coordinator {
+                coordinator.dismissModal()
+                return
+            }
             dismiss(animated: true)
         case .showZoomedImage(let imageUrl):
             showZoomedImage(imageUrl: imageUrl)
@@ -138,6 +164,10 @@ extension DiningHostingController {
             label: EventParameter.EventLabel.Dining.cafeteriaCafeteriaInfoEntryClick,
             value: "학생식당정보"
         )
+        if let coordinator {
+            coordinator.showCoopShop()
+            return
+        }
         navigateToCoopInfo()
     }
 
@@ -206,6 +236,10 @@ extension DiningHostingController {
                         category: .click
                     )
                 }
+                if let coordinator {
+                    coordinator.dismissModal()
+                    return
+                }
                 dismiss(animated: true)
             },
             onPlaceSelected: { [weak self] place in
@@ -246,6 +280,10 @@ extension DiningHostingController {
         guard let modalView else {
             return
         }
+        if let coordinator {
+            coordinator.showReportModal(contentView: modalView)
+            return
+        }
         let modalViewController = KoinModalViewController(configuration: .init(
             appearance: .new,
             content: .custom(customView: modalView),
@@ -263,6 +301,10 @@ extension DiningHostingController {
 
 extension DiningHostingController {
     private func showZoomedImage(imageUrl: String) {
+        if let coordinator {
+            coordinator.showZoomedImage(url: imageUrl)
+            return
+        }
         let zoomedImageViewController = ZoomedImageViewController()
         zoomedImageViewController.setImage(url: imageUrl)
         present(zoomedImageViewController, animated: true)
@@ -273,6 +315,14 @@ extension DiningHostingController {
     private func presentNotiBottomSheet(_ initialValue: DiningNoti) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, viewIfLoaded?.window != nil else { return }
+            if let coordinator {
+                coordinator.showNotiBottomSheet(
+                    initialValue: initialValue,
+                    onSoldOutSwitchToggled: rootView.didTapSoldOutSwitch,
+                    onImageUploadSwitchToggled: rootView.didTapImageUploadSwitch
+                )
+                return
+            }
             let contentView = DiningNotiBottomSheetContentView(
                 onSoldOutSwitchToggled: rootView.didTapSoldOutSwitch,
                 onImageUploadSwitchToggled: rootView.didTapImageUploadSwitch,
@@ -326,6 +376,11 @@ extension DiningHostingController: UIImagePickerControllerDelegate, UINavigation
     
     private func presentPickerController() {
         DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if let coordinator {
+                coordinator.takePhoto(completion: didTakePhoto)
+                return
+            }
             let picker = UIImagePickerController()
             picker.sourceType = .camera
             picker.cameraDevice = .rear
@@ -333,10 +388,15 @@ extension DiningHostingController: UIImagePickerControllerDelegate, UINavigation
             
             picker.delegate = self
             
-            self?.presentedViewController?.present(picker, animated: true)
+            presentedViewController?.present(picker, animated: true)
         }
     }
     
+    private func didTakePhoto(_ image: UIImage?) {
+        guard let image else { return }
+        modalView?.configure(evidenceImage: image)
+    }
+
     private func requestCameraPermission(completion: @escaping (Bool)->Void) {
         AVCaptureDevice.requestAccess(for: .video, completionHandler: completion)
     }

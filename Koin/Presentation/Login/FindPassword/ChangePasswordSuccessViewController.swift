@@ -106,7 +106,7 @@ extension ChangePasswordSuccessViewController {
             items: [
                 .init(viewController: homeViewController, tab: .home),
                 .init(viewController: categoryViewController, tab: .category),
-                .init(viewController: noticeViewController, tab: .board),
+                .init(viewController: noticeViewController, tab: .notice),
                 .init(viewController: profileViewController, tab: .profile)
             ],
             viewModel: viewModel
@@ -132,24 +132,29 @@ extension ChangePasswordSuccessViewController {
             shopRepository: shopRepository,
             callvanRepository: callVanRepository
         )
-        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
-        let fetchUserDataUseCase = DefaultFetchUserDataUseCase(userRepository: userRepository)
         let SendDeviceTokenIfNeededUseCase = DefaultSendDeviceTokenIfNeededUseCase(
             userRepository: userRepository,
             notiRepository: notiRepository
         )
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
         
+        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
+        let checkNeedsModifyUserUseCase = DefaultCheckNeedsModifyUserUseCase(userRepository: userRepository)
+        let checkLaunchRequirementsUseCase = DefaultCheckLaunchRequirementsUseCase(
+            checkVersionUseCase: checkVersionUseCase,
+            checkNeedsModifyUserUseCase: checkNeedsModifyUserUseCase
+        )
         let viewModel = HomeViewModel(
             fetchHomeHeaderUseCase: fetchHomeHeaderUseCase,
             fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
             fetchCountsUseCase: fetchCountsUseCase,
-            checkVersionUseCase: checkVersionUseCase,
             checkLoginUseCase: DefaultCheckLoginUseCase(userRepository: userRepository),
-            fetchUserDataUseCase: fetchUserDataUseCase,
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
-            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository)
+            fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository),
+            checkLaunchRequirementsUseCase: checkLaunchRequirementsUseCase,
+            showsBanner: true,
+            checksLaunchRequirements: false
         )
         let homeView = HomeView(viewModel: viewModel)
         return HomeHostingController(rootView: homeView)

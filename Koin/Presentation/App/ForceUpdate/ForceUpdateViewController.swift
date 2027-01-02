@@ -105,6 +105,7 @@ final class ForceUpdateViewController: UIViewController, LottieAnimationManageab
         super.viewDidLoad()
         configureView()
         bind()
+        setUpObserver()
         setAddTarget()
         setupLottie()
     }
@@ -116,28 +117,12 @@ final class ForceUpdateViewController: UIViewController, LottieAnimationManageab
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        navigationController?.navigationBar.isHidden = true
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         inputSubject.send(.logEvent(EventParameter.EventLabel.ForceUpdate.forcedUpdateAppUpdateExposure, "v\(version)"))
     }
     
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-        navigationController?.navigationBar.isHidden = false
-    }
-    
     private func bind() {
-        let outputSubject = viewModel.transform(with: inputSubject.eraseToAnyPublisher())
-        outputSubject.receive(on: DispatchQueue.main).sink { [weak self] output in
-            switch output {
-            case let.isLowVersion(isLow):
-                if !isLow {
-                    self?.dismiss()
-                }
-            }
-        }.store(in: &subscriptions)
-        
-        setupCustomNotificationObservers()
+        _ = viewModel.transform(with: inputSubject.eraseToAnyPublisher())
     }
     
     private func setAddTarget() {
@@ -145,30 +130,16 @@ final class ForceUpdateViewController: UIViewController, LottieAnimationManageab
         errorCheckButton.addTarget(self, action: #selector(errorCheckButtonTapped), for: .touchUpInside)
     }
     
-    private func setupCustomNotificationObservers() {
+    private func setUpObserver() {
         // 백그라운드 진입 시
         NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
             .sink { [weak self] _ in
                 self?.inputSubject.send(.logEvent(EventParameter.EventLabel.ForceUpdate.forcedUpdateAppUpdateExit, "앱 이탈"))
             }.store(in: &subscriptions)
-        
-        // 포그라운드 복귀 시
-        NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
-            .sink { [weak self] _ in
-                self?.inputSubject.send(.checkVersion)
-            }.store(in: &subscriptions)
     }
 }
 
 extension ForceUpdateViewController {
-    private func dismiss() {
-        dismiss(animated: true, completion: nil)
-    }
-    
-    @objc private func closeButtonTapped() {
-        navigationController?.popViewController(animated: false)
-    }
-    
     @objc private func updateButtonTapped() {
         openStore()
         inputSubject.send(.logEvent(EventParameter.EventLabel.ForceUpdate.forcedUpdateAppUpdateStoreEntryClick, "업데이트하기"))

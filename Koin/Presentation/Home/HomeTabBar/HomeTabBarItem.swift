@@ -15,7 +15,7 @@ struct HomeTabBarItem {
 enum HomeTab: Int, CaseIterable {
     case home
     case category
-    case board
+    case notice
     case profile
     
     var title: String {
@@ -24,7 +24,7 @@ enum HomeTab: Int, CaseIterable {
             return "홈"
         case .category:
             return "카테고리"
-        case .board:
+        case .notice:
             return "게시판"
         case .profile:
             return "프로필"
@@ -37,7 +37,7 @@ enum HomeTab: Int, CaseIterable {
             return .tabbarHome
         case .category:
             return .tabbarCategory
-        case .board:
+        case .notice:
             return .tabbarNotice
         case .profile:
             return .tabbarProfile
@@ -50,7 +50,7 @@ enum HomeTab: Int, CaseIterable {
             return .mainMainNavigationMainEntryClick
         case .category:
             return .mainMainNavigationCategoryMenuEntryClick
-        case .board:
+        case .notice:
             return .mainMainNoticeEntryNavigationEntryClick
         case .profile:
             return .mainMainNavigationProfileEntryClick

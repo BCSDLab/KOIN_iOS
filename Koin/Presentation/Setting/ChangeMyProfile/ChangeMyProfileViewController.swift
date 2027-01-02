@@ -8,6 +8,12 @@
 import Combine
 import UIKit
 
+@MainActor
+protocol ChangeMyProfileViewControllerCoordinator: AnyObject {
+    func showRevokeModal(onRevokeButtonTapped: @escaping () -> Void)
+    func pop()
+}
+
 final class ChangeMyProfileViewController: UIViewController {
     
     enum UserType {
@@ -15,6 +21,8 @@ final class ChangeMyProfileViewController: UIViewController {
         case general
     }
     
+    // Coordinator 전환 중: 로그인 경로(탭바의 설정 화면, 로그인 화면, 필수 정보 안내 화면)에서는 아직 coordinator 없이 만들어진다. 로그인 단계에서 coordinator가 없을 때의 직접 이동 코드와 함께 제거한다.
+    private weak var coordinator: ChangeMyProfileViewControllerCoordinator?
     private let viewModel: ChangeMyProfileViewModel
     private let inputSubject: PassthroughSubject<ChangeMyProfileViewModel.Input, Never> = .init()
     private var subscriptions: Set<AnyCancellable> = []
@@ -221,9 +229,14 @@ final class ChangeMyProfileViewController: UIViewController {
     
     // MARK: - Initialization
     
-    init(viewModel: ChangeMyProfileViewModel, userType: UserType) {
+    init(
+        viewModel: ChangeMyProfileViewModel,
+        userType: UserType,
+        coordinator: ChangeMyProfileViewControllerCoordinator? = nil
+    ) {
         self.viewModel = viewModel
         self.userType = userType
+        self.coordinator = coordinator
         super.init(nibName: nil, bundle: nil)
         navigationItem.title = "내 프로필"
     }
@@ -350,7 +363,7 @@ final class ChangeMyProfileViewController: UIViewController {
                 case .nickname: break
                 case .save:
                     if success {
-                        self?.navigationController?.popViewController(animated: true)
+                        self?.popViewController()
                         self?.inputSubject.send(.logEvent(EventParameter.EventLabel.Account.editProfileProfileEditConfirmClick, "정보수정 완료"))
                     }
                     else {
@@ -360,7 +373,7 @@ final class ChangeMyProfileViewController: UIViewController {
                 self?.showToast(message: message, success: true)
             case let .showToastMessage(message, success):
                 self?.showToast(message: message, success: success)
-                self?.navigationController?.popViewController(animated: true)
+                self?.popViewController()
             case let .showProfile(profile):
                 self?.showProfile(profile)
             case let .showDeptDropDownList(deptList):
@@ -472,10 +485,21 @@ final class ChangeMyProfileViewController: UIViewController {
 
 extension ChangeMyProfileViewController {
     @objc private func revokeButtonTapped() {
+        if let coordinator {
+            coordinator.showRevokeModal(onRevokeButtonTapped: viewModel.revoke)
+            return
+        }
         let revokeModalViewController = RevokeModalViewController { [weak self] in
             self?.viewModel.revoke()
         }
         present(revokeModalViewController, animated: true, completion: nil)
+    }
+    private func popViewController() {
+        if let coordinator {
+            coordinator.pop()
+            return
+        }
+        navigationController?.popViewController(animated: true)
     }
     @objc private func inquryButtonTapped() {
         if let url = URL(string:

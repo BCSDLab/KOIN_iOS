@@ -62,6 +62,7 @@ Example: `Koin/Presentation/Home/Category/`.
 
 - One concrete HostingController per screen. No shared base hosting controller.
 - The View receives only `sendAction`. Push, present, pop, dismiss and toast go through `sendAction` → `execute(action:)` in the HostingController.
+- In a domain with a coordinator, `execute(action:)` calls the HostingController's coordinator protocol instead of pushing (`case .showDining: coordinator.showDining()`). See `coordinator.md`.
 - Pure UI actions (close, fixed navigation) can call `sendAction` directly from the View. When business logic decides, go ViewModel → state → View → `sendAction`.
 - ViewModels never touch `UINavigationController`, ViewControllers, toast, or dismiss. They expose state; the View forwards it.
 - Use cases stay Combine-based (`.sink`, `subscriptions`). Do not introduce async/await or new task containers in a feature without asking.
