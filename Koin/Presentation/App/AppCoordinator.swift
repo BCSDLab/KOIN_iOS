@@ -151,6 +151,14 @@ final class AppCoordinator: NSObject {
 // MARK: - ErrorViewControllerCoordinator
 extension AppCoordinator: ErrorViewControllerCoordinator {
     func showHome() {
+        if let sheet = navigationController.children.last(where: { $0 is KoinBottomSheetController }) as? KoinBottomSheetController,
+           sheet.isActive {
+            sheet.dismiss { [weak self] in
+                self?.showHome()
+            }
+            return
+        }
+
         isLaunching = false
         pendingDeepLink = nil
         homeCoordinator.start(
