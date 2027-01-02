@@ -24,12 +24,16 @@ final class HomeCoordinator: Coordinator {
     }
 
     // MARK: - Start
-    func start(showsBanner: Bool) {
+    func start(
+        showsBanner: Bool,
+        checksLaunchRequirements: Bool
+    ) {
         let noticeListViewController = factory.makeNoticeListViewController()
         let homeTabBarController = factory.makeHomeTabBarController(
             coordinator: self,
             noticeListViewController: noticeListViewController,
-            showsBanner: showsBanner
+            showsBanner: showsBanner,
+            checksLaunchRequirements: checksLaunchRequirements
         )
         navigationController.setViewControllers([homeTabBarController], animated: false)
         navigationController.setNavigationBarHidden(false, animated: false)
@@ -48,6 +52,14 @@ extension HomeCoordinator: HomeTabBarControllerCoordinator {
 extension HomeCoordinator: HomeHostingControllerCoordinator, CategoryHostingControllerCoordinator, NotificationViewControllerCoordinator {
     func showDining() {
         appCoordinator?.show(.dining(.dining))
+    }
+
+    func presentForceUpdate() {
+        appCoordinator?.presentForceUpdate()
+    }
+
+    func presentForceModifyUser() {
+        appCoordinator?.presentForceModifyUser()
     }
 }
 

@@ -34,6 +34,8 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private(set) var toastMessage: String?
     private(set) var bannerToPresent: BannerDto?
     private(set) var isLoggedIn = false
+    private(set) var needsForceUpdate = false
+    private(set) var needsForceModifyUser = false
 
     // MARK: - Properties
     private let fetchHomeHeaderUseCase: FetchHomeHeaderUseCase
@@ -43,7 +45,10 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private let sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
     private let fetchBannerUseCase: FetchBannerUseCase
+    private let checkVersionUseCase: CheckVersionUseCase
+    private let checkNeedsModifyUserUseCase: CheckNeedsModifyUserUseCase
     private let showsBanner: Bool
+    private let checksLaunchRequirements: Bool
     private var subscriptions: Set<AnyCancellable> = []
 
     // MARK: - Initializer
@@ -55,7 +60,10 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
         logAnalyticsEventUseCase: LogAnalyticsEventUseCase,
         fetchBannerUseCase: FetchBannerUseCase,
-        showsBanner: Bool
+        checkVersionUseCase: CheckVersionUseCase,
+        checkNeedsModifyUserUseCase: CheckNeedsModifyUserUseCase,
+        showsBanner: Bool,
+        checksLaunchRequirements: Bool
     ) {
         self.fetchHomeHeaderUseCase = fetchHomeHeaderUseCase
         self.fetchHomeDiningListUseCase = fetchHomeDiningListUseCase
@@ -64,7 +72,10 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         self.sendDeviceTokenIfNeededUseCase = sendDeviceTokenIfNeededUseCase
         self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
         self.fetchBannerUseCase = fetchBannerUseCase
+        self.checkVersionUseCase = checkVersionUseCase
+        self.checkNeedsModifyUserUseCase = checkNeedsModifyUserUseCase
         self.showsBanner = showsBanner
+        self.checksLaunchRequirements = checksLaunchRequirements
     }
 
     // MARK: - Public
@@ -76,6 +87,7 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
             }
             sendDeviceTokenIfNeeded()
             loadHomeContent()
+            checkLaunchRequirements()
         case .refresh:
             loadHomeContent()
         case .didShowToast:
@@ -152,6 +164,47 @@ extension HomeViewModel {
                 }
             )
             .store(in: &subscriptions)
+    }
+
+    private func checkLaunchRequirements() {
+        guard checksLaunchRequirements else { return }
+
+        checkVersion()
+            .flatMap { [weak self] needsForceUpdate -> AnyPublisher<(needsForceUpdate: Bool, needsForceModifyUser: Bool), Never> in
+                guard let self, !needsForceUpdate else {
+                    return Just((needsForceUpdate, false)).eraseToAnyPublisher()
+                }
+                return checkForceModifyUser()
+                    .map { (false, $0) }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] result in
+                self?.needsForceUpdate = result.needsForceUpdate
+                self?.needsForceModifyUser = result.needsForceModifyUser
+            }
+            .store(in: &subscriptions)
+    }
+
+    private func checkVersion() -> AnyPublisher<Bool, Never> {
+        checkVersionUseCase.execute()
+            .map { $0.needsUpdate }
+            .catch { _ in
+                Just(false)
+            }
+            .replaceEmpty(with: false)
+            .eraseToAnyPublisher()
+    }
+
+    private func checkForceModifyUser() -> AnyPublisher<Bool, Never> {
+        guard !UserDefaults.standard.bool(forKey: "forceModal") else {
+            return Just(false).eraseToAnyPublisher()
+        }
+
+        return checkNeedsModifyUserUseCase.execute()
+            .replaceError(with: false)
+            .replaceEmpty(with: false)
+            .eraseToAnyPublisher()
     }
 
     private func makeLogAnalyticsEvent(

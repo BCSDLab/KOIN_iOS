@@ -20,6 +20,8 @@ struct HomeView: ActionBindableView {
         case showShop
         case showToast(String)
         case showBanner(BannerDto, isLoggedIn: Bool)
+        case showForceUpdate
+        case showForceModifyUser
     }
     
     // MARK: - Properties
@@ -115,6 +117,14 @@ struct HomeView: ActionBindableView {
             guard let banner = viewModel.bannerToPresent else { return }
             sendAction(.showBanner(banner, isLoggedIn: viewModel.isLoggedIn))
             viewModel.execute(.didShowBanner)
+        }
+        .onChange(of: viewModel.needsForceUpdate) { _, needsForceUpdate in
+            guard needsForceUpdate else { return }
+            sendAction(.showForceUpdate)
+        }
+        .onChange(of: viewModel.needsForceModifyUser) { _, needsForceModifyUser in
+            guard needsForceModifyUser else { return }
+            sendAction(.showForceModifyUser)
         }
         .refreshable {
 

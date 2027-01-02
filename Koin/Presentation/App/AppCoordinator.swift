@@ -122,6 +122,20 @@ final class AppCoordinator: NSObject {
         topPresenter.present(picker, animated: true)
     }
 
+    // MARK: - Launch Requirements
+    func presentForceUpdate() {
+        let viewController = factory.makeForceUpdateViewController()
+        navigationController.present(viewController, animated: true)
+    }
+
+    func presentForceModifyUser() {
+        guard navigationController.presentedViewController == nil else { return }
+
+        let viewController = factory.makeForceModifyUserViewController(coordinator: self)
+        UserDefaults.standard.set(true, forKey: "forceModal")
+        navigationController.present(viewController, animated: true)
+    }
+
     // MARK: - Server Error
     private func presentErrorViewController() {
         let presenter = topPresenter
@@ -139,7 +153,10 @@ extension AppCoordinator: ErrorViewControllerCoordinator {
     func showHome() {
         isLaunching = false
         pendingDeepLink = nil
-        homeCoordinator.start(showsBanner: false)
+        homeCoordinator.start(
+            showsBanner: false,
+            checksLaunchRequirements: true
+        )
         navigationController.dismiss(animated: true)
     }
 }
@@ -166,7 +183,10 @@ extension AppCoordinator: SplashViewControllerCoordinator {
             options: .transitionCrossDissolve,
             animations: {
                 UIView.performWithoutAnimation {
-                    self.homeCoordinator.start(showsBanner: showsBanner)
+                    self.homeCoordinator.start(
+                        showsBanner: showsBanner,
+                        checksLaunchRequirements: false
+                    )
                     self.navigationController.view.layoutIfNeeded()
                 }
             }
@@ -180,19 +200,6 @@ extension AppCoordinator: SplashViewControllerCoordinator {
             }
             deepLink?()
         }
-    }
-
-    private func presentForceUpdate() {
-        let viewController = factory.makeForceUpdateViewController()
-        navigationController.present(viewController, animated: true)
-    }
-
-    private func presentForceModifyUser() {
-        guard navigationController.presentedViewController == nil else { return }
-
-        let viewController = factory.makeForceModifyUserViewController(coordinator: self)
-        UserDefaults.standard.set(true, forKey: "forceModal")
-        navigationController.present(viewController, animated: true)
     }
 }
 

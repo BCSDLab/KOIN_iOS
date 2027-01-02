@@ -143,6 +143,8 @@ extension ForceModifyUserViewController {
         )
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
         
+        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
+        let checkNeedsModifyUserUseCase = DefaultCheckNeedsModifyUserUseCase(userRepository: userRepository)
         let viewModel = HomeViewModel(
             fetchHomeHeaderUseCase: fetchHomeHeaderUseCase,
             fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
@@ -151,7 +153,10 @@ extension ForceModifyUserViewController {
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
             fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository),
-            showsBanner: true
+            checkVersionUseCase: checkVersionUseCase,
+            checkNeedsModifyUserUseCase: checkNeedsModifyUserUseCase,
+            showsBanner: true,
+            checksLaunchRequirements: false
         )
         let homeView = HomeView(viewModel: viewModel)
         return HomeHostingController(rootView: homeView)

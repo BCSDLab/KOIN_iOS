@@ -11,6 +11,8 @@ import UIKit
 @MainActor
 protocol HomeHostingControllerCoordinator: AnyObject {
     func showDining()
+    func presentForceUpdate()
+    func presentForceModifyUser()
 }
 
 @MainActor
@@ -58,6 +60,10 @@ final class HomeHostingController: UIHostingController<HomeView>, HostingControl
             showToastMessage(message: message)
         case let .showBanner(banner, isLoggedIn):
             showBanner(banner, isLoggedIn: isLoggedIn)
+        case .showForceUpdate:
+            coordinator?.presentForceUpdate()
+        case .showForceModifyUser:
+            coordinator?.presentForceModifyUser()
         }
     }
 }

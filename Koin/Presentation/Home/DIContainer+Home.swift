@@ -12,7 +12,8 @@ protocol HomeFactory {
     func makeHomeTabBarController(
         coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator & ProfileHostingControllerCoordinator,
         noticeListViewController: UIViewController,
-        showsBanner: Bool
+        showsBanner: Bool,
+        checksLaunchRequirements: Bool
     ) -> HomeTabBarController
     func makeNotificationViewController(coordinator: NotificationViewControllerCoordinator) -> UIViewController
 }
@@ -22,9 +23,14 @@ extension DIContainer: HomeFactory {
     func makeHomeTabBarController(
         coordinator: HomeTabBarControllerCoordinator & HomeHostingControllerCoordinator & CategoryHostingControllerCoordinator & ProfileHostingControllerCoordinator,
         noticeListViewController: UIViewController,
-        showsBanner: Bool
+        showsBanner: Bool,
+        checksLaunchRequirements: Bool
     ) -> HomeTabBarController {
-        let homeViewController = makeHomeHostingController(coordinator: coordinator, showsBanner: showsBanner)
+        let homeViewController = makeHomeHostingController(
+            coordinator: coordinator,
+            showsBanner: showsBanner,
+            checksLaunchRequirements: checksLaunchRequirements
+        )
         let categoryViewController = makeCategoryHostingController(coordinator: coordinator)
         let profileViewController = makeProfileHostingController(coordinator: coordinator)
 
@@ -70,7 +76,8 @@ extension DIContainer: HomeFactory {
 extension DIContainer {
     private func makeHomeHostingController(
         coordinator: HomeHostingControllerCoordinator,
-        showsBanner: Bool
+        showsBanner: Bool,
+        checksLaunchRequirements: Bool
     ) -> UIViewController {
         let callVanRepository = DefaultCallVanRepository(service: DefaultCallVanService())
         let shopRepository = DefaultShopRepository(service: DefaultShopService())
@@ -101,6 +108,8 @@ extension DIContainer {
             notiRepository: notiRepository
         )
         let logAnalyticsEventUseCase = DefaultLogAnalyticsEventUseCase(repository: GA4AnalyticsRepository(service: GA4AnalyticsService()))
+        let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
+        let checkNeedsModifyUserUseCase = DefaultCheckNeedsModifyUserUseCase(userRepository: userRepository)
 
         let viewModel = HomeViewModel(
             fetchHomeHeaderUseCase: fetchHomeHeaderUseCase,
@@ -110,7 +119,10 @@ extension DIContainer {
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
             fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository),
-            showsBanner: showsBanner
+            checkVersionUseCase: checkVersionUseCase,
+            checkNeedsModifyUserUseCase: checkNeedsModifyUserUseCase,
+            showsBanner: showsBanner,
+            checksLaunchRequirements: checksLaunchRequirements
         )
         let homeView = HomeView(viewModel: viewModel)
         return HomeHostingController(
