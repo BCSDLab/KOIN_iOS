@@ -20,6 +20,7 @@ Other domains (Login, Notice, LostItem, Chat, Bus, Shop, …) and deep links / p
 - A domain coordinator that other domains can open declares `enum Route` and `start(_ route:)`. It is also added as a case of `AppDestination`. `start(_:)` only switches on the route and calls the matching `show…` method; the screen is built and pushed in that method.
 - Moving to another domain goes through `appCoordinator?.show(.<domain>(.<route>))`. A coordinator does not hold or create another domain's coordinator.
 - `AppCoordinator` presents the camera and the server error screen from `topPresenter` (the top-most presented controller), so they appear above open modals.
+- Splash checks the version first and checks required info only when no force update is needed. The error screen's Home button (`showHome()`) closes an open nav-attached sheet, replaces the stack with Home without Splash, and starts Home with `checksLaunchRequirements: true`. Home runs the same checks and calls `presentForceUpdate()` / `presentForceModifyUser()` through its coordinator.
 
 ## Screen side
 
