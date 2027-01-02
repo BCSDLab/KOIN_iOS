@@ -47,11 +47,20 @@ final class SplashViewModel: ViewModelProtocol {
 
     // MARK: - Launch Checks
     private func checkLaunchRequirements() {
-        Publishers.Zip3(checkVersion(), checkForceModifyUser(), waitMinimumDisplayTime())
-            .sink { [weak self] needsForceUpdate, needsForceModifyUser, _ in
+        checkVersion()
+            .flatMap { [weak self] needsForceUpdate -> AnyPublisher<(needsForceUpdate: Bool, needsForceModifyUser: Bool), Never> in
+                guard let self, !needsForceUpdate else {
+                    return Just((needsForceUpdate, false)).eraseToAnyPublisher()
+                }
+                return checkForceModifyUser()
+                    .map { (false, $0) }
+                    .eraseToAnyPublisher()
+            }
+            .zip(waitMinimumDisplayTime())
+            .sink { [weak self] result, _ in
                 self?.outputSubject.send(.finished(
-                    needsForceUpdate: needsForceUpdate,
-                    needsForceModifyUser: needsForceModifyUser
+                    needsForceUpdate: result.needsForceUpdate,
+                    needsForceModifyUser: result.needsForceModifyUser
                 ))
             }
             .store(in: &subscriptions)
