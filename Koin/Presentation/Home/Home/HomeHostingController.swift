@@ -60,10 +60,13 @@ final class HomeHostingController: UIHostingController<HomeView>, HostingControl
             showToastMessage(message: message)
         case let .showBanner(banner, isLoggedIn):
             showBanner(banner, isLoggedIn: isLoggedIn)
-        case .showForceUpdate:
-            coordinator?.presentForceUpdate()
-        case .showForceModifyUser:
-            coordinator?.presentForceModifyUser()
+        case let .showLaunchRequirement(launchRequirement):
+            switch launchRequirement {
+            case .forceUpdate:
+                coordinator?.presentForceUpdate()
+            case .forceModifyUser:
+                coordinator?.presentForceModifyUser()
+            }
         }
     }
 }

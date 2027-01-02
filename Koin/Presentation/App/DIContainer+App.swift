@@ -29,10 +29,11 @@ extension DIContainer: AppFactory {
         let userService = DefaultUserService()
         let userRepository = DefaultUserRepository(service: userService)
         let checkNeedsModifyUserUseCase = DefaultCheckNeedsModifyUserUseCase(userRepository: userRepository)
-        let viewModel = SplashViewModel(
+        let checkLaunchRequirementsUseCase = DefaultCheckLaunchRequirementsUseCase(
             checkVersionUseCase: checkVersionUseCase,
             checkNeedsModifyUserUseCase: checkNeedsModifyUserUseCase
         )
+        let viewModel = SplashViewModel(checkLaunchRequirementsUseCase: checkLaunchRequirementsUseCase)
         return SplashViewController(
             viewModel: viewModel,
             coordinator: coordinator

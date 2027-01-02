@@ -12,10 +12,7 @@ import UIKit
 
 @MainActor
 protocol SplashViewControllerCoordinator: AnyObject {
-    func splashDidFinish(
-        needsForceUpdate: Bool,
-        needsForceModifyUser: Bool
-    )
+    func splashDidFinish(launchRequirement: LaunchRequirement?)
 }
 
 final class SplashViewController: UIViewController, LottieAnimationManageable {
@@ -72,11 +69,8 @@ final class SplashViewController: UIViewController, LottieAnimationManageable {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] output in
                 switch output {
-                case let .finished(needsForceUpdate, needsForceModifyUser):
-                    self?.coordinator?.splashDidFinish(
-                        needsForceUpdate: needsForceUpdate,
-                        needsForceModifyUser: needsForceModifyUser
-                    )
+                case let .finished(launchRequirement):
+                    self?.coordinator?.splashDidFinish(launchRequirement: launchRequirement)
                 }
             }
             .store(in: &subscriptions)

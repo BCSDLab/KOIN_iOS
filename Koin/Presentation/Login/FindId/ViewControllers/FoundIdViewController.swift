@@ -167,6 +167,10 @@ extension FoundIdViewController {
         
         let checkVersionUseCase = DefaultCheckVersionUseCase(coreRepository: coreRepository)
         let checkNeedsModifyUserUseCase = DefaultCheckNeedsModifyUserUseCase(userRepository: userRepository)
+        let checkLaunchRequirementsUseCase = DefaultCheckLaunchRequirementsUseCase(
+            checkVersionUseCase: checkVersionUseCase,
+            checkNeedsModifyUserUseCase: checkNeedsModifyUserUseCase
+        )
         let viewModel = HomeViewModel(
             fetchHomeHeaderUseCase: fetchHomeHeaderUseCase,
             fetchHomeDiningListUseCase: fetchHomeDiningListUseCase,
@@ -175,8 +179,7 @@ extension FoundIdViewController {
             sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
             logAnalyticsEventUseCase: logAnalyticsEventUseCase,
             fetchBannerUseCase: DefaultFetchBannerUseCase(coreRepository: coreRepository),
-            checkVersionUseCase: checkVersionUseCase,
-            checkNeedsModifyUserUseCase: checkNeedsModifyUserUseCase,
+            checkLaunchRequirementsUseCase: checkLaunchRequirementsUseCase,
             showsBanner: true,
             checksLaunchRequirements: false
         )

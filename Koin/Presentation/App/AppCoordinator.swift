@@ -171,19 +171,16 @@ extension AppCoordinator: ErrorViewControllerCoordinator {
 
 // MARK: - SplashViewControllerCoordinator
 extension AppCoordinator: SplashViewControllerCoordinator {
-    func splashDidFinish(
-        needsForceUpdate: Bool,
-        needsForceModifyUser: Bool
-    ) {
+    func splashDidFinish(launchRequirement: LaunchRequirement?) {
         guard !(topPresenter is ErrorViewController) else { return }
 
-        if needsForceUpdate {
+        if launchRequirement == .forceUpdate {
             pendingDeepLink = nil
             presentForceUpdate()
             return
         }
 
-        let showsForceModifyUser = needsForceModifyUser && !UserDefaults.standard.bool(forKey: "forceModal")
+        let showsForceModifyUser = launchRequirement == .forceModifyUser
         let showsBanner = !showsForceModifyUser && pendingDeepLink == nil
         UIView.transition(
             with: navigationController.view,

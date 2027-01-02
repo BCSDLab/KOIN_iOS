@@ -34,8 +34,7 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private(set) var toastMessage: String?
     private(set) var bannerToPresent: BannerDto?
     private(set) var isLoggedIn = false
-    private(set) var needsForceUpdate = false
-    private(set) var needsForceModifyUser = false
+    private(set) var launchRequirement: LaunchRequirement?
 
     // MARK: - Properties
     private let fetchHomeHeaderUseCase: FetchHomeHeaderUseCase
@@ -45,8 +44,7 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
     private let sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase
     private let logAnalyticsEventUseCase: LogAnalyticsEventUseCase
     private let fetchBannerUseCase: FetchBannerUseCase
-    private let checkVersionUseCase: CheckVersionUseCase
-    private let checkNeedsModifyUserUseCase: CheckNeedsModifyUserUseCase
+    private let checkLaunchRequirementsUseCase: CheckLaunchRequirementsUseCase
     private let showsBanner: Bool
     private let checksLaunchRequirements: Bool
     private var subscriptions: Set<AnyCancellable> = []
@@ -60,8 +58,7 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         sendDeviceTokenIfNeededUseCase: SendDeviceTokenIfNeededUseCase,
         logAnalyticsEventUseCase: LogAnalyticsEventUseCase,
         fetchBannerUseCase: FetchBannerUseCase,
-        checkVersionUseCase: CheckVersionUseCase,
-        checkNeedsModifyUserUseCase: CheckNeedsModifyUserUseCase,
+        checkLaunchRequirementsUseCase: CheckLaunchRequirementsUseCase,
         showsBanner: Bool,
         checksLaunchRequirements: Bool
     ) {
@@ -72,8 +69,7 @@ final class HomeViewModel: SwiftUIViewModelProtocol {
         self.sendDeviceTokenIfNeededUseCase = sendDeviceTokenIfNeededUseCase
         self.logAnalyticsEventUseCase = logAnalyticsEventUseCase
         self.fetchBannerUseCase = fetchBannerUseCase
-        self.checkVersionUseCase = checkVersionUseCase
-        self.checkNeedsModifyUserUseCase = checkNeedsModifyUserUseCase
+        self.checkLaunchRequirementsUseCase = checkLaunchRequirementsUseCase
         self.showsBanner = showsBanner
         self.checksLaunchRequirements = checksLaunchRequirements
     }
@@ -169,42 +165,12 @@ extension HomeViewModel {
     private func checkLaunchRequirements() {
         guard checksLaunchRequirements else { return }
 
-        checkVersion()
-            .flatMap { [weak self] needsForceUpdate -> AnyPublisher<(needsForceUpdate: Bool, needsForceModifyUser: Bool), Never> in
-                guard let self, !needsForceUpdate else {
-                    return Just((needsForceUpdate, false)).eraseToAnyPublisher()
-                }
-                return checkForceModifyUser()
-                    .map { (false, $0) }
-                    .eraseToAnyPublisher()
-            }
+        checkLaunchRequirementsUseCase.execute()
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] result in
-                self?.needsForceUpdate = result.needsForceUpdate
-                self?.needsForceModifyUser = result.needsForceModifyUser
+            .sink { [weak self] launchRequirement in
+                self?.launchRequirement = launchRequirement
             }
             .store(in: &subscriptions)
-    }
-
-    private func checkVersion() -> AnyPublisher<Bool, Never> {
-        checkVersionUseCase.execute()
-            .map { $0.needsUpdate }
-            .catch { _ in
-                Just(false)
-            }
-            .replaceEmpty(with: false)
-            .eraseToAnyPublisher()
-    }
-
-    private func checkForceModifyUser() -> AnyPublisher<Bool, Never> {
-        guard !UserDefaults.standard.bool(forKey: "forceModal") else {
-            return Just(false).eraseToAnyPublisher()
-        }
-
-        return checkNeedsModifyUserUseCase.execute()
-            .replaceError(with: false)
-            .replaceEmpty(with: false)
-            .eraseToAnyPublisher()
     }
 
     private func makeLogAnalyticsEvent(

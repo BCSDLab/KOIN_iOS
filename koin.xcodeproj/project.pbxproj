@@ -1029,6 +1029,7 @@
 		D208A7BF2CAB97A9007040E7 /* ForceUpdateResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D208A7BE2CAB97A9007040E7 /* ForceUpdateResponse.swift */; };
 		D208A7C62CABB426007040E7 /* CoreRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D208A7C52CABB426007040E7 /* CoreRepository.swift */; };
 		D208A7C92CABB486007040E7 /* CheckVersionUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D208A7C82CABB486007040E7 /* CheckVersionUseCase.swift */; };
+		7E1A2C3D4B5F60718293A4B2 /* CheckLaunchRequirementsUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1A2C3D4B5F60718293A4B1 /* CheckLaunchRequirementsUseCase.swift */; };
 		D208A7CB2CABB755007040E7 /* CoreService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D208A7CA2CABB755007040E7 /* CoreService.swift */; };
 		D208A7CD2CABB7A3007040E7 /* CoreAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D208A7CC2CABB7A3007040E7 /* CoreAPI.swift */; };
 		D208A7CF2CABB85B007040E7 /* DefaultCoreRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D208A7CE2CABB85B007040E7 /* DefaultCoreRepository.swift */; };
@@ -2309,6 +2310,7 @@
 		D208A7BE2CAB97A9007040E7 /* ForceUpdateResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForceUpdateResponse.swift; sourceTree = "<group>"; };
 		D208A7C52CABB426007040E7 /* CoreRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreRepository.swift; sourceTree = "<group>"; };
 		D208A7C82CABB486007040E7 /* CheckVersionUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckVersionUseCase.swift; sourceTree = "<group>"; };
+		7E1A2C3D4B5F60718293A4B1 /* CheckLaunchRequirementsUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckLaunchRequirementsUseCase.swift; sourceTree = "<group>"; };
 		D208A7CA2CABB755007040E7 /* CoreService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreService.swift; sourceTree = "<group>"; };
 		D208A7CC2CABB7A3007040E7 /* CoreAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAPI.swift; sourceTree = "<group>"; };
 		D208A7CE2CABB85B007040E7 /* DefaultCoreRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultCoreRepository.swift; sourceTree = "<group>"; };
@@ -5929,6 +5931,7 @@
 		D208A7C72CABB467007040E7 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				7E1A2C3D4B5F60718293A4B1 /* CheckLaunchRequirementsUseCase.swift */,
 				D208A7C82CABB486007040E7 /* CheckVersionUseCase.swift */,
 				D223D61A2D9C0FEC00C29BE6 /* FetchBannerUseCase.swift */,
 				D22C54822C6A59C4000826DA /* UploadFileUseCase.swift */,
@@ -7901,6 +7904,7 @@
 				D22C54812C6A5957000826DA /* FileUploadResponse.swift in Sources */,
 				D2D380FD2BA7415C009AD5A9 /* ErrorResponseDto.swift in Sources */,
 				D208A7C92CABB486007040E7 /* CheckVersionUseCase.swift in Sources */,
+				7E1A2C3D4B5F60718293A4B2 /* CheckLaunchRequirementsUseCase.swift in Sources */,
 				D2FB23512BFD47A40098BA2B /* FetchEventListUseCase.swift in Sources */,
 				83E770F42D04A21500EB3F84 /* ShuttleRouteDto.swift in Sources */,
 				B438AEE42E756AB600E889C4 /* ShopImage.swift in Sources */,
