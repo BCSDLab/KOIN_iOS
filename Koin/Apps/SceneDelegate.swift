@@ -90,6 +90,15 @@ extension SceneDelegate {
             handleLostItemNavigation(navigationController: navigationController)
             return
         }
+
+        // URL 경로가 "/lost-item/{id}"인 경우 분실물 상세로 이동
+        if url.pathComponents.count == 3,
+           url.pathComponents[1] == "lost-item",
+           let lostItemId = Int(url.pathComponents[2]) {
+            let viewController = makeLostItemData(lostItemId: lostItemId)
+            navigationController?.pushViewController(viewController, animated: true)
+            return
+        }
         
         // 카카오톡 식단공유
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
